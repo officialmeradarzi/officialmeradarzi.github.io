@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+ <link rel="manifest" href="manifest.json">
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+<meta charset="utf-8">
+<title>Mera Darzi</title>
+<meta name="claude:search" content="Mera Darzi is a tailor shop app for ladies and gents tailors. It stores customer measurements, takes orders with several suits per order, lets the tailor add custom stitching types and accessories, makes a slip with the shop name, tracks stitching and sends WhatsApp reminders. It supports Hindi, English, Punjabi and Hinglish and looks like a stitched maroon and gold tailor's bill book with the thread, needle, scissors and tape measure logo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Sans:wght@400;600;700&family=Rozha+One&display=swap" rel="stylesheet">
+<script>window.MD_FIREBASE={apiKey:"AIzaSyDz1bi4xESLaKeyPcoZgn17wzc06upxnKo",authDomain:"official-mera-darzi.firebaseapp.com",projectId:"official-mera-darzi",storageBucket:"official-mera-darzi.firebasestorage.app",messagingSenderId:"84784983938",appId:"1:84784983938:web:263d146f9d7ef1a37a299b"};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<style>
+:root{--ink:#6b1426;--tape:#e0b04f;--bg:#f7efe0;--card:#fffaf0;--line:#c4a25a;--txt:#6b1426;--mut:#7a6a58;--ok:#1f8a4c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#3a0a15;--bg:#1c0e13;--card:#2a141b;--line:#7a5a2a;--txt:#f7efe0;--mut:#b9a98c;--ok:#4cc585;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#3a0a15;--bg:#1c0e13;--card:#2a141b;--line:#7a5a2a;--txt:#f7efe0;--mut:#b9a98c;--ok:#4cc585;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0 auto;background:var(--bg);color:var(--txt);font:16px/1.45 "Noto Sans","Noto Sans Devanagari","Noto Sans Gurmukhi",system-ui,sans-serif;max-width:720px;padding-bottom:84px}
+header{background:var(--ink);color:#fff;padding:0 14px 10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.tape{height:12px;background:repeating-linear-gradient(90deg,var(--tape) 0 2px,transparent 2px 8px) top/100% 8px no-repeat,linear-gradient(var(--tape),var(--tape)) bottom/100% 3px no-repeat;margin:0 -14px 8px}
+.br{font-size:22px;font-weight:700;letter-spacing:.2px}.br small{font-weight:400;font-size:14px;opacity:.8;margin-left:8px}
+.sn{font-size:13px;opacity:.85}
+main{padding:14px}
+.card{background:var(--card);border:2px dashed var(--line);border-radius:10px;padding:14px;margin-bottom:14px;outline:3px solid var(--card);outline-offset:-1px}
+h2{font-size:18px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 2px}
+input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--txt);font:inherit}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mrow{display:flex;align-items:center;gap:5px;margin:6px 0}.mrow span{flex:1}.mrow input{width:78px;text-align:center}
+.mrow button{width:40px;height:40px;font-size:17px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt)}
+.btn{background:var(--tape);color:#4a0d1a;border:0;border-radius:8px;padding:12px 16px;font:inherit;font-weight:700;width:100%;margin-top:10px;display:block;text-align:center;text-decoration:none}
+.btn.sec{background:transparent;border:1px solid var(--line);color:var(--txt)}.btn.sm{width:auto;padding:7px 12px;margin:0;font-size:14px;display:inline-block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px dashed var(--line);border-radius:20px;padding:7px 13px;background:var(--card);color:var(--txt);font:inherit;font-size:15px}
+.chip.on{background:var(--ink);color:#fff;border:1.5px solid var(--ink)}.chip.ed b{margin-left:8px;color:#c8323c}.chip.add{border-style:solid;font-weight:700}
+.item{border-bottom:1px dashed var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}.item:last-child{border:0}.mut{color:var(--mut);font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:720px;margin:auto;background:var(--ink);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;border:0;color:#fffa;padding:8px 2px;font:inherit;font-size:13px}nav button i{display:block;font-style:normal;font-size:20px}
+nav button.on{color:var(--tape);font-weight:700;box-shadow:inset 0 3px var(--tape)}
+.ov{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20}.ov.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:16px}
+.st{display:inline-block;padding:2px 10px;border-radius:12px;background:var(--tape);color:#4a0d1a;font-size:13px;font-weight:700}.st.d{background:var(--ok);color:#fff}
+#rc{background:#fff;color:#000;width:100%;max-width:300px;margin:auto;padding:10px;font-size:13px;border:1px dashed #888}
+#rc h3{text-align:center;margin:2px 0 0;font:400 22px "Rozha One",serif}#rc svg{display:block;margin:0 auto 4px}#rc .c{text-align:center}#rc table{width:100%;border-collapse:collapse}#rc td{padding:1px 0;vertical-align:top}#rc td:last-child{text-align:right;font-weight:700}#rc hr{border:0;border-top:1px dashed #000;margin:6px 0}
+#sp{position:fixed;inset:0;background:#f7efe0;color:#6b1426;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s;text-align:center}#sp.h{opacity:0;pointer-events:none}
+#sp svg{width:200px;height:200px;display:block;margin-bottom:14px}
+#sp .s1{font:400 44px/1 "Rozha One",serif;animation:up .6s 2s both}#sp .s2{font:400 24px "Rozha One",serif;color:#83580a;margin-top:6px;animation:up .6s 2.2s both}#sp .s3{font:600 13px Noto Sans,sans-serif;letter-spacing:4px;margin-top:12px;animation:up .6s 2.4s both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}@keyframes dr{to{stroke-dashoffset:0}}@keyframes fi{from{opacity:0}}@keyframes march{to{stroke-dashoffset:-24}}
+#sp .m-b{animation:fi .5s both,march 3s linear infinite}
+#sp .m-t{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.5s .3s ease-in-out forwards}
+#sp .m-n{animation:nd .7s 1.4s cubic-bezier(.2,.8,.2,1) both}@keyframes nd{from{transform:translate(70px,-130px);opacity:0}}
+#sp .m-s1,#sp .m-s2{transform-box:view-box;transform-origin:200px 277px}
+#sp .m-s1{animation:sa .4s 2s 2 ease-in-out}#sp .m-s2{animation:sb .4s 2s 2 ease-in-out}@keyframes sa{50%{transform:rotate(-14deg)}}@keyframes sb{50%{transform:rotate(14deg)}}
+#sp .m-k{transform-box:view-box;transform-origin:74px 365px;animation:tk 1s .2s ease-out both}@keyframes tk{from{transform:scaleX(0)}}
+.hd{display:flex;gap:10px;align-items:center}#hl svg{width:44px;height:44px;display:block;border-radius:11px;box-shadow:0 0 0 1.5px #e0b04f66}
+.br{font-family:"Rozha One",serif;font-weight:400}
+#tz{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:24px;padding:10px 18px;display:flex;gap:10px;align-items:center;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}#tz.on{opacity:1}
+#tz path{stroke-dasharray:1;stroke-dashoffset:1}#tz.on path{animation:dr .6s .1s forwards}
+@media(prefers-reduced-motion:reduce){#sp *{animation:none!important}#sp .m-t{stroke-dashoffset:0}#tz path{stroke-dashoffset:0;animation:none!important}}
+@media print{body>*:not(#md){display:none!important}#md{position:static;background:none;display:block}.sheet{padding:0;max-height:none}.np{display:none!important}}
+.fg{width:34px;height:52px;flex:none}.hg{stroke:#d6334a}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}.sb{background:var(--card);border:2px dashed var(--line);border-radius:10px;padding:8px 2px;text-align:center;font-size:12px}.sb b{display:block;font-size:22px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kp button{padding:14px;font-size:20px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt)}
+#rc .big{font:400 20px "Rozha One",serif;margin:4px 0}
+.pr{border-top:1px dashed var(--line);padding:8px 0}.dots{display:flex;gap:4px;margin:6px 0}.dots i{flex:1;height:8px;border-radius:4px;background:var(--line);opacity:.5}.dots i.dn{background:var(--ok);opacity:1}.dots i.on{background:var(--tape);opacity:1;animation:pu 1s ease-in-out infinite alternate}@keyframes pu{to{transform:scaleY(1.7)}}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar b{display:block;height:100%;background:var(--ok);transition:width .6s}
+.bd{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;background:var(--tape);color:#4a0d1a}.bd.p{background:var(--ok);color:#fff}.bd.u{background:#c8323c;color:#fff}
+.hd input{flex:1;min-width:0;padding:9px 12px;border-radius:20px;border:0}.sc{background:var(--tape);border:0;border-radius:50%;width:42px;height:42px;font-size:20px;flex:none}
+.br2{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:6px}.br2 .br{font-size:18px}
+#sr{position:absolute;left:0;right:0;top:100%;background:var(--card);color:var(--txt);max-height:60vh;overflow:auto;display:none;border-bottom:3px solid var(--tape);padding:0 14px}#sr.on{display:block}#sr h4{margin:10px 0 0;color:var(--mut)}
+#of{background:#c8323c;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px}
+.bg{background:#c8323c;color:#fff;border-radius:8px;font-size:11px;padding:0 5px;margin-left:2px}.th{max-width:100%;max-height:140px;border-radius:8px;margin-top:6px;display:block}
+#rc{max-width:none!important;width:384px!important;padding:8px!important;font-size:15px!important;font-weight:600;line-height:1.25;color:#000!important;background:#fff!important}#rc td:last-child{font-weight:800}
+#rc .big{font:400 26px "Rozha One",serif}#rc td.big{font-size:24px}.qr{text-align:center;margin-top:6px}.qr svg{width:176px;height:176px}
+.cut{text-align:center;border-top:2px dashed #000;margin:12px 0 14px;line-height:0}.cut span{background:#fff;padding:0 8px;font-size:20px;position:relative;top:-10px}
+.rul{height:9px;background:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 7px);margin:2px 0}
+.tg{display:inline-block;background:#000;color:#fff;padding:2px 10px;font-weight:800;font-size:15px;letter-spacing:.5px}
+.ono{font:400 58px/1.05 "Rozha One",serif}.dd{font:400 32px/1.1 "Rozha One",serif}
+.bx{border:2px solid #000;border-radius:8px;padding:3px 8px;margin:5px 0}.bx.bl{background:#000;color:#fff}
+.rw{display:flex;justify-content:space-between;border-bottom:1px dotted #000;font-size:17px;padding:2px 0}.rw.bk{background:#000;color:#fff;padding:5px 8px;font-size:22px;border:0;margin-top:5px}
+.hr2{display:flex;align-items:center;gap:8px;margin-top:6px}.hr2 .qr{margin:0}.hr2 .qr svg{width:170px;height:170px}
+.g3{display:flex;gap:8px}.g3 .bx{flex:1;font-size:17px}
+.st2{border:2px solid #000;border-radius:8px;padding:3px 8px;margin:5px 0;font-size:19px}.st2 .m2{font-size:14px}.st2 .ac{font-size:15px;font-weight:700}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin:6px 0}.mg div{display:flex;justify-content:space-between;border-bottom:1px dotted #000;font-size:15px}.mg b{font-size:20px}
+.cut{border-top:3px dotted #000!important;text-align:left!important;margin:14px 0 16px!important}.cut span{margin-left:16px;font-size:22px!important}
+.pwwrap{position:relative}.pwwrap input{padding-right:40px}.pweye{position:absolute;right:4px;top:4px;bottom:4px;width:34px;border:0;background:none;font-size:17px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="sp"><span id="sl"></span><span class="s1">Mera Darzi</span><span class="s2">मेरा दर्ज़ी</span><span class="s3">NAAP SE STYLE TAK</span></div>
+<header><div class="tape"></div><div class="hd"><span id="hl"></span><input id="gs" type="search" oninput="gs()"><button class="sc" onclick="scan()" aria-label="QR">📷</button></div><div class="br2"><span class="br">मेरा दर्ज़ी<small>Mera Darzi</small></span><span class="sn" id="sn"></span><span id="of" hidden></span></div><div id="sr"></div></header><div id="rcb"></div>
+<main id="mn"></main><nav id="nv"></nav>
+<div class="ov" id="md"><div class="sheet" id="sh"></div></div>
+<div id="tz"><svg width="22" height="22" viewBox="0 0 24 24"><path pathLength="1" d="M4 12l5 5L20 6" stroke="#e0b04f" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span id="tzt"></span></div>
+<div class="ov" id="lk" style="z-index:40;background:var(--bg);align-items:stretch"><div class="sheet" id="sh3" style="border-radius:0;max-height:none;background:transparent"></div></div>
+<div class="ov" id="md2"><div class="sheet" id="sh2"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const BR={bg:'#6b1426',ln:'#fff6e4',ac:'#e0b04f',cu:'#6b1426',rx:96},BW={bg:'#fff',ln:'#111',ac:'#111',cu:'#fff',rx:44};
+function mark(o,z){let k='';for(let i=0;i<22;i++)k+=`<path d="M${74+i*12} 352v${i%5?15:26}"/>`;
+return `<svg width="${z}" height="${z}" viewBox="0 0 400 400" role="img" aria-label="Mera Darzi"><rect width="400" height="400" rx="${o.rx}" fill="${o.bg}"/><rect class="m-b" x="22" y="22" width="356" height="356" rx="${o.rx*.8}" fill="none" stroke="${o.ac}" stroke-width="3" stroke-dasharray="14 10"/><path class="m-t" pathLength="1" d="M82 282C90 180 98 105 130 100C162 100 172 190 200 220C228 190 238 100 270 100C302 105 310 180 318 270C325 320 270 330 240 300" fill="none" stroke="${o.ac}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><g class="m-n"><g transform="translate(200 154) rotate(38)"><path d="M0 118L-8 -96Q0 -122 8 -96Z" fill="${o.ln}"/><ellipse cy="-82" rx="3.5" ry="16" fill="${o.cu}"/></g></g><g fill="none" stroke="${o.ln}" stroke-width="8" stroke-linecap="round"><circle cx="176" cy="318" r="19"/><circle cx="224" cy="318" r="19"/><path class="m-s1" d="M189 304L235 250"/><path class="m-s2" d="M211 304L165 250"/></g><g class="m-k" stroke="${o.ln}" stroke-width="3" opacity=".65">${k}</g></svg>`}
+let tzT=0;function toast(k){$('#tzt').textContent=t(k);const e=$('#tz');e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(tzT);tzT=setTimeout(()=>e.classList.remove('on'),1900)}
+const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MS=[['len','लम्बाई|Length|ਲੰਬਾਈ|Lambai'],['chest','छाती|Chest|ਛਾਤੀ|Chhati'],['waist','कमर|Waist|ਕਮਰ|Kamar'],['hip','हिप|Hip|ਹਿੱਪ|Hip'],['sleeve','बाजू|Sleeve|ਬਾਂਹ|Baju'],['mohri','मोहरी|Sleeve opening|ਮੋਹਰੀ|Mohri'],['chak','चाक|Slit|ਚਾਕ|Chak'],['salwar','सलवार|Salwar|ਸਲਵਾਰ|Salwar'],['poncha','पौंचा|Bottom|ਪੌਂਚਾ|Poncha'],['gf','गला फ्रंट|Neck front|ਗਲਾ ਫਰੰਟ|Gala front'],['gb','गला बैक|Neck back|ਗਲਾ ਬੈਕ|Gala back']].map(a=>({k:a[0],n:a[1],g:'m'})).concat([['shoulder','कंधा|Shoulder|ਮੋਢਾ|Kandha'],['armhole','आर्महोल|Armhole|ਆਰਮਹੋਲ|Armhole'],['bicep','बाजू मोटाई|Bicep|ਬਾਂਹ ਮੋਟਾਈ|Baju motai'],['thigh','जांघ|Thigh|ਪੱਟ|Jaangh'],['knee','घुटना|Knee|ਗੋਡਾ|Ghutna'],['collar','कॉलर|Collar|ਕਾਲਰ|Collar'],['plen','पैंट लम्बाई|Pant length|ਪੈਂਟ ਲੰਬਾਈ|Pant lambai'],['paj','पजामा लम्बाई|Pajama length|ਪਜਾਮਾ ਲੰਬਾਈ|Pajama lambai'],['note','नोट|Note|ਨੋਟ|Note']].map(a=>({k:a[0],n:a[1],g:'x'}))).concat([['bl','ब्लाउज़ लम्बाई|Blouse length|ਬਲਾਊਜ਼ ਲੰਬਾਈ|Blouse lambai'],['bc','ब्लाउज़ छाती|Blouse chest|ਬਲਾਊਜ਼ ਛਾਤੀ|Blouse chhati'],['bw','ब्लाउज़ कमर|Blouse waist|ਬਲਾਊਜ਼ ਕਮਰ|Blouse kamar'],['bs','ब्लाउज़ कंधा|Blouse shoulder|ਬਲਾਊਜ਼ ਮੋਢਾ|Blouse kandha'],['bsl','ब्लाउज़ बाजू|Blouse sleeve|ਬਲਾਊਜ਼ ਬਾਂਹ|Blouse baju'],['fd','आगे गला गहराई|Front neck depth|ਅੱਗੇ ਗਲਾ ਡੂੰਘਾਈ|Front gala depth'],['bd','पीछे गला गहराई|Back neck depth|ਪਿੱਛੇ ਗਲਾ ਡੂੰਘਾਈ|Back gala depth'],['dp','डार्ट पॉइंट|Dart point|ਡਾਰਟ ਪੁਆਇੰਟ|Dart point'],['pl','पेटीकोट लम्बाई|Petticoat length|ਪੇਟੀਕੋਟ ਲੰਬਾਈ|Petticoat lambai'],['pw','पेटीकोट कमर|Petticoat waist|ਪੇਟੀਕੋਟ ਕਮਰ|Petticoat kamar']].map(a=>({k:a[0],n:a[1],g:'s'})));
+const T=x=>[x,x,x,x].join('|');
+const SUF=['सादा सूट|Simple suit|ਸਾਦਾ ਸੂਟ|Simple suit','लाइनिंग सूट|Lining suit|ਲਾਈਨਿੰਗ ਸੂਟ|Lining suit','फुल लाइनिंग सूट|Full lining suit|ਫੁੱਲ ਲਾਈਨਿੰਗ ਸੂਟ|Full lining suit','अम्ब्रेला सूट|Umbrella suit|ਅੰਬਰੇਲਾ ਸੂਟ|Umbrella suit','फरसी सूट|Farsi suit|ਫਰਸੀ ਸੂਟ|Farsi suit','फैंसी सूट|Fancy suit|ਫੈਂਸੀ ਸੂਟ|Fancy suit','अनारकली|Anarkali|ਅਨਾਰਕਲੀ|Anarkali','कुर्ती|Kurti|ਕੁਰਤੀ|Kurti','ब्लाउज़|Blouse|ਬਲਾਊਜ਼|Blouse','लहंगा|Lehenga|ਲਹਿੰਗਾ|Lehenga','गाउन|Gown|ਗਾਊਨ|Gown'];
+const BTF=['सलवार|Salwar|ਸਲਵਾਰ|Salwar','प्लाज़ो|Plazzo|ਪਲਾਜ਼ੋ|Plazzo','अम्ब्रेला सलवार|Umbrella salwar|ਅੰਬਰੇਲਾ ਸਲਵਾਰ|Umbrella salwar','फरसी प्लाज़ो|Farsi plazzo|ਫਰਸੀ ਪਲਾਜ਼ੋ|Farsi plazzo','पटियाला|Patiala|ਪਟਿਆਲਾ|Patiala','चूड़ीदार|Churidar|ਚੂੜੀਦਾਰ|Churidar','शरारा|Sharara|ਸ਼ਰਾਰਾ|Sharara','कैप्री|Capri|ਕੈਪਰੀ|Capri','पेटीकोट|Petticoat|ਪੇਟੀਕੋਟ|Petticoat'];
+const ACF=['लेस|Lace|ਲੇਸ|Lace','पाइपिंग|Piping|ਪਾਈਪਿੰਗ|Piping','बटन|Buttons|ਬਟਨ|Buttons','लेग कफ|Leg cuff|ਲੈੱਗ ਕਫ਼|Leg cuff','साइज़ डिज़ाइनर|Size designer|ਸਾਈਜ਼ ਡਿਜ਼ਾਈਨਰ|Size designer','गला डिज़ाइन|Gala design|ਗਲਾ ਡਿਜ਼ਾਈਨ|Gala design','लटकन|Latkan|ਲਟਕਣ|Latkan','डोरी|Dori|ਡੋਰੀ|Dori','कढ़ाई|Embroidery|ਕਢਾਈ|Embroidery','स्टोन वर्क|Stone work|ਸਟੋਨ ਵਰਕ|Stone work'];
+const SUM=['कुर्ता|Kurta|ਕੁਰਤਾ|Kurta','शर्ट|Shirt|ਸ਼ਰਟ|Shirt','शेरवानी|Sherwani|ਸ਼ੇਰਵਾਨੀ|Sherwani','वेस्टकोट|Waistcoat|ਵੇਸਟਕੋਟ|Waistcoat','ब्लेज़र / कोट|Blazer / coat|ਬਲੇਜ਼ਰ / ਕੋਟ|Blazer / coat','जोधपुरी सूट|Jodhpuri suit|ਜੋਧਪੁਰੀ ਸੂਟ|Jodhpuri suit','पठानी सूट|Pathani suit|ਪਠਾਨੀ ਸੂਟ|Pathani suit','नेहरू जैकेट|Nehru jacket|ਨਹਿਰੂ ਜੈਕਟ|Nehru jacket','बंदगला|Bandhgala|ਬੰਦਗਲਾ|Bandhgala'];
+const BTM=['पजामा|Pajama|ਪਜਾਮਾ|Pajama','पैंट|Pant|ਪੈਂਟ|Pant','चूड़ीदार|Churidar|ਚੂੜੀਦਾਰ|Churidar','धोती|Dhoti|ਧੋਤੀ|Dhoti','पठानी सलवार|Pathani salwar|ਪਠਾਨੀ ਸਲਵਾਰ|Pathani salwar','ट्राउज़र|Trouser|ਟਰਾਊਜ਼ਰ|Trouser'];
+const ACM=['बटन|Buttons|ਬਟਨ|Buttons','छाती जेब|Chest pocket|ਛਾਤੀ ਜੇਬ|Chest pocket','साइड जेब|Side pocket|ਸਾਈਡ ਜੇਬ|Side pocket','पाइपिंग|Piping|ਪਾਈਪਿੰਗ|Piping','लाइनिंग|Lining|ਲਾਈਨਿੰਗ|Lining','शोल्डर पैड|Shoulder pad|ਸ਼ੋਲਡਰ ਪੈਡ|Shoulder pad','ज़िप|Zip|ਜ਼ਿਪ|Zip','कढ़ाई|Embroidery|ਕਢਾਈ|Embroidery'];
+const DEF=()=>({s:{shop:'',own:'',ph:'',ad:'',em:'',dob:'',L:0,bn:0,cn:0,pro:1,tp:'',setup:0,lastBk:0},c:[],o:[],ms:MS.map(x=>({...x})),w:[],pn:['1.5"','2"','2.5"','3"','3.5"','4"'],
+stg:['ऑर्डर मिला|Order placed|ਆਰਡਰ ਮਿਲਿਆ|Order mila','कटाई|Cutting|ਕਟਾਈ|Katai','सिलाई|Stitching|ਸਿਲਾਈ|Silai','फिनिशिंग|Finishing|ਫਿਨਿਸ਼ਿੰਗ|Finishing','तैयार|Ready|ਤਿਆਰ|Taiyar','डिलीवर|Delivered|ਡਿਲੀਵਰ|Delivered'],
+su_f:[...SUF],bt_f:[...BTF],ac_f_t:[...ACF],ac_f_b:ACF.filter(x=>!['Gala design','Latkan','Size designer'].includes(x.split('|')[1])).concat(['लाइनिंग|Lining|ਲਾਈਨਿੰਗ|Lining']),su_m:[...SUM],bt_m:[...BTM],ac_m_t:[...ACM],ac_m_b:ACM.filter(x=>!['Chest pocket','Shoulder pad'].includes(x.split('|')[1])),
+sl_f:['आधी|Half|ਅੱਧੀ|Half','पूरी|Full|ਪੂਰੀ|Full','बिना बाजू|No sleeve|ਬਿਨਾਂ ਬਾਂਹ|No sleeve','कैप|Cap|ਕੈਪ|Cap'],sl_m:['आधी|Half|ਅੱਧੀ|Half','पूरी|Full|ਪੂਰੀ|Full'],
+nk_f:['U-Neck','V-Neck','Boat neck','Basket','Wide square','Halter','Collar','Round','Deep U','5 corner','Sweetheart'].map(T),nk_m:['Spread collar','Button-down','Band (Mandarin)','Nehru collar','Round neck','V-neck'].map(T)});
+let D=DEF();
+const LN=['हिंदी','English','ਪੰਜਾਬੀ','Hinglish'];
+const S={rep:'रिपोर्ट|Reports|ਰਿਪੋਰਟ|Reports',rd:'रोज़|Daily|ਰੋਜ਼|Daily',rw:'हफ़्ता|Weekly|ਹਫ਼ਤਾ|Weekly',rm:'महीना|Monthly|ਮਹੀਨਾ|Monthly',ry:'साल|Yearly|ਸਾਲ|Yearly',rp:'भुगतान रिपोर्ट|Payments report|ਭੁਗਤਾਨ ਰਿਪੋਰਟ|Payments report',rs:'बिक्री रिपोर्ट|Sales report|ਵਿਕਰੀ ਰਿਪੋਰਟ|Sales report',pend:'कुल बाकी|Total pending|ਕੁੱਲ ਬਾਕੀ|Total pending',
+pn:'पौंचा / लेग कफ साइज़|Poncha / leg cuff size|ਪੌਂਚਾ / ਲੈੱਗ ਕਫ਼ ਸਾਈਜ਼|Poncha / leg cuff size',sl:'बाजू का प्रकार|Sleeve type|ਬਾਂਹ ਦੀ ਕਿਸਮ|Baju type',nk:'आगे का गला डिज़ाइन|Front neck design|ਅੱਗੇ ਦਾ ਗਲਾ ਡਿਜ਼ਾਈਨ|Aage ka gala design',l_pn:'पौंचा साइज़|Poncha sizes|ਪੌਂਚਾ ਸਾਈਜ਼|Poncha sizes',l_sl:'बाजू के प्रकार|Sleeve types|ਬਾਂਹ ਦੀਆਂ ਕਿਸਮਾਂ|Baju types',l_nk:'गला डिज़ाइन|Neck designs|ਗਲਾ ਡਿਜ਼ਾਈਨ|Gala designs',l_w:'कारीगर / स्टाफ|Workers / staff|ਕਾਰੀਗਰ / ਸਟਾਫ|Karigar / staff',w:'कारीगर|Worker|ਕਾਰੀਗਰ|Karigar',
+tf_all:'सब|All|ਸਾਰੇ|All',tf_td:'आज|Today|ਅੱਜ|Aaj',tf_late:'लेट|Overdue|ਲੇਟ|Late',urg:'जल्दी|Urgent|ਜਲਦੀ|Urgent',sq:'नाम या ऑर्डर नं. से खोजें|Search name or order no.|ਨਾਮ ਜਾਂ ਆਰਡਰ ਨੰ. ਨਾਲ ਲੱਭੋ|Naam ya order no. se search',
+calc:'कैलकुलेटर|Calculator|ਕੈਲਕੂਲੇਟਰ|Calculator',usea:'एडवांस में डालें|Use as advance|ਐਡਵਾਂਸ ਵਿੱਚ ਪਾਓ|Advance me daalo',
+ob:'अपनी प्रोफ़ाइल बनाएँ|Create your profile|ਆਪਣੀ ਪ੍ਰੋਫ਼ਾਈਲ ਬਣਾਓ|Apni profile banao',em:'ईमेल|Email|ਈਮੇਲ|Email',tp:'दर्ज़ी का प्रकार|Tailor type|ਦਰਜ਼ੀ ਦੀ ਕਿਸਮ|Tailor type',tl:'लेडीज़|Ladies|ਲੇਡੀਜ਼|Ladies',tg_:'जेंट्स|Gents|ਜੈਂਟਸ|Gents',tb:'दोनों|Both|ਦੋਵੇਂ|Dono',
+pin:'PIN (4-6 अंक)|PIN (4-6 digits)|PIN (4-6 ਅੰਕ)|PIN (4-6 digit)',enter:'खोलें|Open|ਖੋਲ੍ਹੋ|Open',wrong:'गलत PIN|Wrong PIN|ਗਲਤ PIN|Galat PIN',forgot:'PIN भूल गए? क्लाउड सिंक के बाद ईमेल से रीसेट होगा।|Forgot PIN? Email reset will come with Cloud Sync.|PIN ਭੁੱਲ ਗਏ? ਕਲਾਊਡ ਸਿੰਕ ਤੋਂ ਬਾਅਦ ਈਮੇਲ ਨਾਲ ਰੀਸੈੱਟ ਹੋਵੇਗਾ।|PIN bhool gaye? Cloud Sync ke baad email se reset hoga.',lockn:'लॉक करें|Lock now|ਲਾਕ ਕਰੋ|Lock karo',fill:'नाम, मोबाइल और PIN भरें|Fill name, mobile and PIN|ਨਾਮ, ਮੋਬਾਈਲ ਤੇ PIN ਭਰੋ|Naam, mobile aur PIN bharo',
+sf:'पूरी पर्ची|Full slip|ਪੂਰੀ ਪਰਚੀ|Full slip',stp:'ऊपर की पर्ची|Top slip|ਉੱਪਰ ਦੀ ਪਰਚੀ|Upar ki slip',sbt:'नीचे की पर्ची|Bottom slip|ਥੱਲੇ ਦੀ ਪਰਚੀ|Neeche ki slip',ono:'ऑर्डर नं.|Order no.|ਆਰਡਰ ਨੰ.|Order no.',home:'ग्राहक|Customers|ਗਾਹਕ|Customers',order:'नया ऑर्डर|New order|ਨਵਾਂ ਆਰਡਰ|Naya order',track:'ट्रैकिंग|Tracking|ਟ੍ਰੈਕਿੰਗ|Tracking',set:'सेटिंग|Settings|ਸੈਟਿੰਗ|Setting',
+addc:'नया ग्राहक जोड़ें|Add customer|ਨਵਾਂ ਗਾਹਕ ਜੋੜੋ|Naya customer jodo',editc:'ग्राहक बदलें|Edit customer|ਗਾਹਕ ਬਦਲੋ|Customer edit karo',name:'नाम|Name|ਨਾਮ|Naam',phone:'मोबाइल नंबर|Mobile number|ਮੋਬਾਈਲ ਨੰਬਰ|Mobile number',addr:'पता|Address|ਪਤਾ|Pata',mdate:'नाप की तारीख|Date of measurement|ਮਾਪ ਦੀ ਤਾਰੀਖ|Naap ki date',
+meas:'नाप (इंच)|Measurements (inch)|ਮਾਪ (ਇੰਚ)|Naap (inch)',addf:'+ और नाप जोड़ें|+ Add field|+ ਹੋਰ ਮਾਪ ਜੋੜੋ|+ Aur naap jodo',cust:'अपना नाप बनाएँ…|Custom…|ਆਪਣਾ ਮਾਪ ਬਣਾਓ…|Apna naap banao…',gx:'और नाप|More|ਹੋਰ ਮਾਪ|Aur naap',gs:'साड़ी / ब्लाउज़|Saree / blouse|ਸਾੜ੍ਹੀ / ਬਲਾਊਜ਼|Saree / blouse',
+saveb:'सेव करें|Save|ਸੇਵ ਕਰੋ|Save karo',search:'नाम से खोजें|Search by name|ਨਾਮ ਨਾਲ ਲੱਭੋ|Naam se search karo',noc:'कोई ग्राहक नहीं मिला|No customer found|ਕੋਈ ਗਾਹਕ ਨਹੀਂ ਮਿਲਿਆ|Koi customer nahi mila',
+lock:'ऑर्डर बनाना प्रो फ़ीचर है।|Creating orders is a Pro feature.|ਆਰਡਰ ਬਣਾਉਣਾ ਪ੍ਰੋ ਫ਼ੀਚਰ ਹੈ।|Order banana Pro feature hai.',unlock:'प्रो चालू करें (डेमो)|Unlock Pro (demo)|ਪ੍ਰੋ ਚਾਲੂ ਕਰੋ (ਡੈਮੋ)|Pro chalu karo (demo)',
+confT:'नाप जाँचें|Confirm measurement|ਮਾਪ ਜਾਂਚੋ|Naap check karo',confQ:'क्या सेव नाप सही है? ज़रूरत हो तो आधा या 1 इंच घटाएँ/बढ़ाएँ।|Is the saved measurement correct? Adjust by ½ or 1 inch if needed.|ਕੀ ਸੇਵ ਮਾਪ ਸਹੀ ਹੈ? ਲੋੜ ਹੋਵੇ ਤਾਂ ਅੱਧਾ ਜਾਂ 1 ਇੰਚ ਘਟਾਓ/ਵਧਾਓ।|Saved naap sahi hai? Zaroorat ho to aadha ya 1 inch ghatao/badhao.',
+cont:'जारी रखें|Continue|ਜਾਰੀ ਰੱਖੋ|Continue',updc:'नाप अपडेट करें और जारी रखें|Update & continue|ਮਾਪ ਅੱਪਡੇਟ ਕਰੋ ਤੇ ਜਾਰੀ ਰੱਖੋ|Naap update karo & continue',
+suit:'सूट|Suit|ਸੂਟ|Suit',bot:'नीचे (सलवार/प्लाज़ो)|Bottom (salwar/plazzo)|ਥੱਲੇ (ਸਲਵਾਰ/ਪਲਾਜ਼ੋ)|Neeche (salwar/plazzo)',none:'कोई नहीं|None|ਕੋਈ ਨਹੀਂ|None',acc:'एक्सेसरीज़|Accessories|ਐਕਸੈਸਰੀਜ਼|Accessories',price:'सिलाई (₹)|Price (₹)|ਸਿਲਾਈ (₹)|Silai (₹)',
+anot:'+ एक और सूट जोड़ें|+ Add another suit|+ ਇੱਕ ਹੋਰ ਸੂਟ ਜੋੜੋ|+ Ek aur suit jodo',rm:'हटाएँ|Remove|ਹਟਾਓ|Hatao',adv:'एडवांस (₹)|Advance (₹)|ਐਡਵਾਂਸ (₹)|Advance (₹)',tot:'कुल|Total|ਕੁੱਲ|Total',bal:'बाकी|Balance|ਬਾਕੀ|Baaki',dl:'डिलीवरी तारीख|Delivery date|ਡਿਲੀਵਰੀ ਤਾਰੀਖ|Delivery date',
+create:'ऑर्डर बनाएँ|Create order|ਆਰਡਰ ਬਣਾਓ|Order banao',bill:'बिल नं.|Bill no.|ਬਿੱਲ ਨੰ.|Bill no.',mno:'नाप नं.|Measurement no.|ਮਾਪ ਨੰ.|Naap no.',date:'तारीख|Date|ਤਾਰੀਖ|Date',
+next:'आगे बढ़ाएँ|Next stage|ਅਗਲਾ ਪੜਾਅ|Next stage',rcpt:'पर्ची|Slip|ਪਰਚੀ|Slip',close:'बंद करें|Close|ਬੰਦ ਕਰੋ|Close',cancel:'रद्द करें|Cancel|ਰੱਦ ਕਰੋ|Cancel',ok:'ठीक है|OK|ਠੀਕ ਹੈ|OK',paid:'पैसे मिले|Payment received|ਪੈਸੇ ਮਿਲੇ|Paisa mila',
+prof:'दर्ज़ी की प्रोफ़ाइल|Tailor profile|ਦਰਜ਼ੀ ਦੀ ਪ੍ਰੋਫ਼ਾਈਲ|Tailor profile',shop:'दुकान का नाम|Shop name|ਦੁਕਾਨ ਦਾ ਨਾਮ|Dukaan ka naam',own:'मालिक का नाम|Owner name|ਮਾਲਕ ਦਾ ਨਾਮ|Malik ka naam',shopph:'दुकान का मोबाइल|Shop mobile|ਦੁਕਾਨ ਦਾ ਮੋਬਾਈਲ|Dukaan ka mobile',shopad:'दुकान का पता|Shop address|ਦੁਕਾਨ ਦਾ ਪਤਾ|Dukaan ka pata',
+lang:'भाषा|Language|ਭਾਸ਼ਾ|Language',lists:'अपनी लिस्ट बदलें (नाम दबाएँ = बदलें, ✕ = हटाएँ)|Edit your lists (tap name to rename, ✕ to delete)|ਆਪਣੀ ਲਿਸਟ ਬਦਲੋ (ਨਾਮ ਦਬਾਓ = ਬਦਲੋ, ✕ = ਹਟਾਓ)|Apni list badlo (naam dabao = rename, ✕ = delete)',
+l_su:'सिलाई के प्रकार|Stitching types|ਸਿਲਾਈ ਦੀਆਂ ਕਿਸਮਾਂ|Stitching types',l_bt:'सलवार / प्लाज़ो के प्रकार|Bottom types|ਸਲਵਾਰ / ਪਲਾਜ਼ੋ ਦੀਆਂ ਕਿਸਮਾਂ|Bottom types',l_ac:'एक्सेसरीज़|Accessories|ਐਕਸੈਸਰੀਜ਼|Accessories',
+newn:'नया नाम लिखें|Type new name|ਨਵਾਂ ਨਾਮ ਲਿਖੋ|Naya naam likho',bk:'बैकअप|Backup|ਬੈਕਅੱਪ|Backup',copy:'बैकअप कॉपी करें|Copy backup|ਬੈਕਅੱਪ ਕਾਪੀ ਕਰੋ|Backup copy karo',rest:'बैकअप से वापस लाएँ|Restore|ਬੈਕਅੱਪ ਤੋਂ ਵਾਪਸ ਲਿਆਓ|Backup se restore karo',
+cloud:'क्लाउड बैकअप और OTP लॉगिन सर्वर के साथ आएँगे। अभी डेटा इसी फ़ोन में है।|Cloud backup and OTP login need the server version. For now data stays on this device.|ਕਲਾਊਡ ਬੈਕਅੱਪ ਤੇ OTP ਲੌਗਇਨ ਸਰਵਰ ਨਾਲ ਆਉਣਗੇ। ਹੁਣ ਡੇਟਾ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ ਹੈ।|Cloud backup aur OTP login server ke saath aayenge. Abhi data isi phone me hai.',
+oc:'ऑर्डर बन गया|Order created|ਆਰਡਰ ਬਣ ਗਿਆ|Order ban gaya',saved:'सेव हो गया|Saved|ਸੇਵ ਹੋ ਗਿਆ|Save ho gaya',printn:'प्रिंट: ऊपर Export → PDF (थर्मल प्रिंटर के लिए ऐप चाहिए)।|Print: use Export → PDF above (thermal printer needs the app).|ਪ੍ਰਿੰਟ: ਉੱਪਰ Export → PDF (ਥਰਮਲ ਪ੍ਰਿੰਟਰ ਲਈ ਐਪ ਚਾਹੀਦੀ)।|Print: upar Export → PDF (thermal printer ke liye app chahiye).',
+orders:'ऑर्डर|Orders|ਆਰਡਰ|Orders',nn:'अभी कुछ नहीं|Nothing yet|ਹਾਲੇ ਕੁਝ ਨਹੀਂ|Abhi kuch nahi',sign:'ग्राहक के हस्ताक्षर|Customer signature|ਗਾਹਕ ਦੇ ਦਸਤਖ਼ਤ|Customer signature',theme:'डार्क/लाइट|Dark / Light|ਡਾਰਕ/ਲਾਈਟ|Dark / Light',
+wa:'व्हाट्सऐप भेजें|Send WhatsApp|ਵਟਸਐਪ ਭੇਜੋ|WhatsApp bhejo',st0:'नया|New|ਨਵਾਂ|Naya',st1:'कटाई|Cutting|ਕਟਾਈ|Katai',st2:'सिलाई|Stitching|ਸਿਲਾਈ|Silai',st3:'तैयार|Ready|ਤਿਆਰ|Taiyar',st4:'डिलीवर|Delivered|ਡਿਲੀਵਰ|Delivered',
+pickg:'पहले महिला / पुरुष चुनें|Choose Female / Male first|ਪਹਿਲਾਂ ਮਹਿਲਾ / ਪੁਰਸ਼ ਚੁਣੋ|Pehle Female / Male chuno',fem:'महिला|Female|ਮਹਿਲਾ|Female',mal:'पुरुष|Male|ਪੁਰਸ਼|Male',gend:'ग्राहक|Customer|ਗਾਹਕ|Customer',pickit:'कम से कम एक ऊपर/नीचे चुनें|Pick at least one top or bottom',nof:'ऑर्डर नहीं मिला|Order not found',err:'फोटो नहीं बनी|Could not make image',
+pcs:'पीस|piece(s)|ਪੀਸ|piece(s)',pcs1:'पीस|Piece|ਪੀਸ|Piece',topm:'ऊपर (कुर्ता / शर्ट)|Top (kurta / shirt)',botm:'नीचे (पजामा / पैंट)|Bottom (pajama / pant)',nkm:'कॉलर / गला डिज़ाइन|Collar / neck design',
+dtoday:'आज की डिलीवरी|Today deliveries|ਅੱਜ ਦੀ ਡਿਲੀਵਰੀ|Aaj ki delivery',dtom:'कल की डिलीवरी|Tomorrow deliveries|ਕੱਲ੍ਹ ਦੀ ਡਿਲੀਵਰੀ|Kal ki delivery',dlate:'लेट ऑर्डर|Overdue orders|ਲੇਟ ਆਰਡਰ|Late orders',
+fr:'तैयार|Ready|ਤਿਆਰ|Taiyar',fdl:'डिलीवर हुए|Delivered|ਡਿਲੀਵਰ ਹੋਏ|Delivered',fim:'ज़रूरी ★|Important ★',gsp:'नाम, नंबर, पता, ऑर्डर नं.|Name, phone, address, order no.',scan:'QR स्कैन|Scan QR',und:'वापस|Undo',
+payq:'रकम (₹)|Amount (₹)',addp:'पेमेंट जोड़ें|Add payment',unp:'बाकी|Unpaid',par:'आधा चुका|Part paid',pdd:'चुका हुआ|Paid',cfd:'बाकी रकम ₹{b} है। फिर भी डिलीवर करें?|Balance ₹{b} is still due. Deliver anyway?',yes:'हाँ|Yes|ਹਾਂ|Haan',no:'नहीं|No|ਨਹੀਂ|Nahi',
+wa_r:'तैयार है (WhatsApp)|Ready (WhatsApp)',wa_b:'बाकी रकम (WhatsApp)|Balance (WhatsApp)',thanks:'धन्यवाद|Thank you|ਧੰਨਵਾਦ|Dhanyavaad',pendt:'बाकी पेमेंट|Pending payments',earn:'कमाई|Earnings',col:'जमा|Collected',
+lastm:'पिछला नाप|Last measurements',cuh:'पुराने ऑर्डर|Past orders',cloth:'कपड़े की फोटो|Cloth photo',dsgn:'डिज़ाइन की फोटो|Design photo',nt:'नोट|Note|ਨੋਟ|Note',
+sgn:'साइन आउट|Sign out|ਸਾਈਨ ਆਉਟ|Sign out',gl:'Google से लॉगिन|Sign in with Google',pw:'पासवर्ड|Password',cra:'नया अकाउंट|Create account',phn:'फोन OTP (वैकल्पिक)|Phone OTP (optional)',sotp:'OTP भेजें|Send OTP',cotp:'OTP जाँचें|Verify OTP',
+offl:'ऑफ़लाइन — नेट आने पर सिंक होगा|Offline — will sync when online',coff:'ऑफ़लाइन चलाएँ (पिछला अकाउंट)|Continue offline (last account)',stgs:'स्टेज के नाम|Stage names',
+px:'ऑर्डर प्रीफ़िक्स|Order prefix|ਆਰਡਰ ਪ੍ਰੀਫ਼ਿਕਸ|Order prefix',pxh:'हर ऑर्डर नंबर से पहले लगेगा, जैसे ABC-123|Shown before every order number, e.g. ABC-123|ਹਰ ਆਰਡਰ ਨੰਬਰ ਤੋਂ ਪਹਿਲਾਂ ਲੱਗੇਗਾ, ਜਿਵੇਂ ABC-123|Har order number se pehle lagega, jaise ABC-123',
+cuthere:'यहाँ से काटें|cut here|ਇੱਥੋਂ ਕੱਟੋ|yahan se kaato',longpress:'फोटो दबाकर रखें और सेव करें, या नीचे डाउनलोड/शेयर करें|Press and hold the image to save it, or use Download / Share below|ਫੋਟੋ ਦਬਾ ਕੇ ਰੱਖੋ ਤੇ ਸੇਵ ਕਰੋ, ਜਾਂ ਹੇਠਾਂ Download/Share ਵਰਤੋ|Photo daba ke rakho aur save karo, ya neeche Download/Share use karo',download:'डाउनलोड|Download|ਡਾਊਨਲੋਡ|Download',shareb:'शेयर|Share|ਸ਼ੇਅਰ|Share',
+phbad:'मोबाइल नंबर 10 अंकों का होना चाहिए|Mobile number must be exactly 10 digits|ਮੋਬਾਈਲ ਨੰਬਰ 10 ਅੰਕਾਂ ਦਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ|Mobile number 10 digit ka hona chahiye',
+back:'पीछे|Back|ਪਿੱਛੇ|Peeche',unsaved:'बिना सेव किए बदलाव हैं। छोड़ें?|You have unsaved changes. Discard them?|ਬਿਨਾਂ ਸੇਵ ਕੀਤੇ ਬਦਲਾਅ ਹਨ। ਛੱਡੀਏ?|Bina save kiye badlav hain. Chhodein?',
+prevbal:'पिछला बाकी|Previous balance|ਪਿਛਲਾ ਬਾਕੀ|Pichla baaki',grand:'कुल देय|Grand total due|ਕੁੱਲ ਦੇਣਯੋਗ|Kul deya',receive:'पैसे मिले|Receive|ਪੈਸੇ ਮਿਲੇ|Paise mile',
+dob:'जन्म तारीख|Date of birth|ਜਨਮ ਤਾਰੀਖ|Janam tareekh',
+byEmail:'ईमेल से|By email|ਈਮੇਲ ਨਾਲ|Email se',byMobile:'मोबाइल से|By mobile|ਮੋਬਾਈਲ ਨਾਲ|Mobile se',
+cpw:'पासवर्ड दोबारा लिखें|Confirm password|ਪਾਸਵਰਡ ਦੁਬਾਰਾ ਲਿਖੋ|Password dobara likho',
+haveacc:'पहले से खाता है? लॉगिन करें|Already have an account? Login|ਪਹਿਲਾਂ ਤੋਂ ਖਾਤਾ ਹੈ? ਲੌਗਇਨ ਕਰੋ|Pehle se khata hai? Login karo',
+newhere:'नए हैं? रजिस्टर करें|New here? Register|ਨਵੇਂ ਹੋ? ਰਜਿਸਟਰ ਕਰੋ|Naye hain? Register karo',
+fpw:'पासवर्ड भूल गए?|Forgot password?|ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?|Password bhool gaye?',
+bademail:'सही ईमेल लिखें|Enter a valid email|ਸਹੀ ਈਮੇਲ ਲਿਖੋ|Sahi email likho',
+weakpw:'पासवर्ड कम से कम 8 अक्षर का हो|Password must be at least 8 characters|ਪਾਸਵਰਡ ਘੱਟੋ-ਘੱਟ 8 ਅੱਖਰ ਦਾ ਹੋਵੇ|Password kam se kam 8 akshar ka ho',
+nomatch:'दोनों पासवर्ड एक जैसे नहीं हैं|Passwords do not match|ਦੋਵੇਂ ਪਾਸਵਰਡ ਇੱਕੋ ਜਿਹੇ ਨਹੀਂ ਹਨ|Dono password same nahi hain',
+ealready:'यह नंबर/ईमेल पहले से रजिस्टर है|This number/email is already registered|ਇਹ ਨੰਬਰ/ਈਮੇਲ ਪਹਿਲਾਂ ਤੋਂ ਰਜਿਸਟਰ ਹੈ|Yeh number/email pehle se register hai',
+wrongpw:'गलत पासवर्ड या खाता नहीं मिला|Wrong password, or no such account|ਗਲਤ ਪਾਸਵਰਡ ਜਾਂ ਖਾਤਾ ਨਹੀਂ ਮਿਲਿਆ|Galat password ya khata nahi mila',
+toomany:'बहुत बार गलत कोशिश हुई, थोड़ी देर बाद फिर कोशिश करें|Too many attempts, try again later|ਬਹੁਤ ਵਾਰ ਗਲਤ ਕੋਸ਼ਿਸ਼ ਹੋਈ, ਥੋੜੀ ਦੇਰ ਬਾਅਦ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ|Bahut baar galat koshish hui, thodi der baad phir koshish karo',
+autherr:'कुछ गलत हुआ, फिर कोशिश करें|Something went wrong, try again|ਕੁਝ ਗਲਤ ਹੋਇਆ, ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ|Kuch galat hua, phir koshish karo',
+resetsent:'रीसेट लिंक ईमेल पर भेज दिया गया|Reset link sent to your email|ਰੀਸੈੱਟ ਲਿੰਕ ਈਮੇਲ ਤੇ ਭੇਜ ਦਿੱਤਾ ਗਿਆ|Reset link email par bhej diya gaya',
+account:'खाता|Account|ਖਾਤਾ|Khata',signedas:'लॉगिन है|Signed in as|ਲੌਗਇਨ ਹੈ|Login hai',
+recov:'रिकवरी|Recovery|ਰਿਕਵਰੀ|Recovery',linked:'Google से जुड़ा है|Linked to Google|Google ਨਾਲ ਜੁੜਿਆ ਹੈ|Google se juda hai',
+notlinked:'जुड़ा नहीं है|Not linked|ਜੁੜਿਆ ਨਹੀਂ ਹੈ|Juda nahi hai',linkg:'Google जोड़ें|Link Google|Google ਜੋੜੋ|Google jodo',
+chpw:'पासवर्ड बदलें|Change password|ਪਾਸਵਰਡ ਬਦਲੋ|Password badlo',curpw:'मौजूदा पासवर्ड|Current password|ਮੌਜੂਦਾ ਪਾਸਵਰਡ|Maujooda password',
+newpw:'नया पासवर्ड|New password|ਨਵਾਂ ਪਾਸਵਰਡ|Naya password',update:'अपडेट करें|Update|ਅੱਪਡੇਟ ਕਰੋ|Update karo',
+setpwinfo:'आपका Google से लॉगिन है। यहाँ एक पासवर्ड बना लें ताकि नंबर/ईमेल से भी लॉगिन हो सके।|You signed in with Google. Set a password here so you can also log in with your number or email.|ਤੁਸੀਂ Google ਨਾਲ ਲੌਗਇਨ ਕੀਤਾ ਹੈ। ਇੱਥੇ ਪਾਸਵਰਡ ਬਣਾਓ ਤਾਂ ਜੋ ਨੰਬਰ/ਈਮੇਲ ਨਾਲ ਵੀ ਲੌਗਇਨ ਹੋ ਸਕੇ।|Aap Google se login hain. Yahan password banao taaki number/email se bhi login ho sake.',
+setpw:'पासवर्ड बनाएँ|Set password|ਪਾਸਵਰਡ ਬਣਾਓ|Password banao',
+logout:'लॉगआउट|Logout|ਲੌਗਆਉਟ|Logout',logoutq:'क्या आप लॉगआउट करना चाहते हैं?|Do you want to log out?|ਕੀ ਤੁਸੀਂ ਲੌਗਆਉਟ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?|Kya aap logout karna chahte hain?',
+bkexplain:'आपका डेटा पहले से क्लाउड में सेव है। बैकअप आपकी अपनी एक्स्ट्रा कॉपी है।|Your data is already saved in the cloud. A backup is your own extra copy.|ਤੁਹਾਡਾ ਡੇਟਾ ਪਹਿਲਾਂ ਤੋਂ ਕਲਾਊਡ ਵਿੱਚ ਸੇਵ ਹੈ। ਬੈਕਅੱਪ ਤੁਹਾਡੀ ਆਪਣੀ ਵਾਧੂ ਕਾਪੀ ਹੈ।|Aapka data pehle se cloud me save hai. Backup aapki apni extra copy hai.',
+lastbk:'पिछला बैकअप|Last backup|ਪਿਛਲਾ ਬੈਕਅੱਪ|Pichla backup',bkstale:'7 दिन से बैकअप नहीं लिया|No backup in 7 days|7 ਦਿਨ ਤੋਂ ਬੈਕਅੱਪ ਨਹੀਂ ਲਿਆ|7 din se backup nahi liya',
+never:'कभी नहीं|Never|ਕਦੇ ਨਹੀਂ|Kabhi nahi',fullbk:'पूरा बैकअप फ़ाइल डाउनलोड करें|Download full backup file|ਪੂਰਾ ਬੈਕਅੱਪ ਫ਼ਾਈਲ ਡਾਊਨਲੋਡ ਕਰੋ|Pura backup file download karo',
+pasteh:'यहाँ बैकअप टेक्स्ट पेस्ट करें|Paste backup text here|ਇੱਥੇ ਬੈਕਅੱਪ ਟੈਕਸਟ ਪੇਸਟ ਕਰੋ|Yahan backup text paste karo',
+cust2:'ग्राहक|customers|ਗਾਹਕ|customers',restoreq:'वापस लाएँ?|Restore this?|ਵਾਪਸ ਲਿਆਈਏ?|Wapas laayein?',
+useb:'बाकी में डालें|Use as balance|ਬਾਕੀ ਵਿੱਚ ਪਾਓ|Baaki me daalo',
+delo:'ऑर्डर हटाएँ|Delete order|ਆਰਡਰ ਹਟਾਓ|Order hatao',delq:'क्या इस ऑर्डर को हटाना है? यह वापस नहीं आएगा।|Delete this order? This cannot be undone.|ਕੀ ਇਸ ਆਰਡਰ ਨੂੰ ਹਟਾਉਣਾ ਹੈ? ਇਹ ਵਾਪਸ ਨਹੀਂ ਆਵੇਗਾ।|Kya is order ko hatana hai? Yeh wapas nahi aayega.',
+nocp:'यह फ़ोन/ब्राउज़र कॉन्टैक्ट्स से नंबर लेने को सपोर्ट नहीं करता, नंबर खुद लिखें|This phone/browser can\'t pick from contacts, please type the number|ਇਹ ਫ਼ੋਨ/ਬ੍ਰਾਊਜ਼ਰ ਕਾਂਟੈਕਟਸ ਤੋਂ ਨੰਬਰ ਲੈਣ ਨੂੰ ਸਪੋਰਟ ਨਹੀਂ ਕਰਦਾ, ਨੰਬਰ ਖੁਦ ਲਿਖੋ|Yeh phone/browser contacts se number lene ko support nahi karta, number khud likho',
+viewo:'ऑर्डर देखें|View order|ਆਰਡਰ ਵੇਖੋ|Order dekho',duebal:'बकाया|Due / balance|ਬਕਾਇਆ|Bakaya',
+recp:'ग्राहक रसीद|Customer receipt',tslip:'दर्ज़ी पर्ची|Tailor slip',shimg:'फोटो शेयर / डाउनलोड|Share / download image',wsend:'WhatsApp खोलें|Open WhatsApp',done:'पूरा|Done',pay1:'पेमेंट|Payments',
+cloudon:'क्लाउड सिंक चालू है।|Cloud sync is on.',locsave:'डेटा सिर्फ इस फ़ोन में है (Firebase सेट नहीं)।|Data is on this phone only (Firebase not set up).',
+chlang:'भाषा बदलें|Change language|ਭਾਸ਼ਾ ਬਦਲੋ|Language badlo',scopen:'कैमरा QR पर रखें|Point camera at QR|ਕੈਮਰਾ QR ਤੇ ਰੱਖੋ|Camera QR par rakho',scerr:'स्कैनर लोड नहीं हुआ, नीचे नंबर डालें|Scanner failed to load, type the number below|ਸਕੈਨਰ ਲੋਡ ਨਹੀਂ ਹੋਇਆ, ਹੇਠਾਂ ਨੰਬਰ ਪਾਓ|Scanner load nahi hua, neeche number daalo',scnocam:'कैमरा नहीं मिला, नीचे नंबर डालें|Camera not available, type the number below|ਕੈਮਰਾ ਨਹੀਂ ਮਿਲਿਆ, ਹੇਠਾਂ ਨੰਬਰ ਪਾਓ|Camera nahi mila, neeche number daalo',ortyp:'या ऑर्डर नं. टाइप करें|Or type order no.|ਜਾਂ ਆਰਡਰ ਨੰ. ਟਾਈਪ ਕਰੋ|Ya order no. type karo',reprint:'दोबारा प्रिंट|Reprint|ਦੁਬਾਰਾ ਪ੍ਰਿੰਟ|Dobara print',acct:'एक्सेसरीज़ (ऊपर)|Accessories (top)|ਐਕਸੈਸਰੀਜ਼ (ਉੱਪਰ)|Accessories (top)',accb:'एक्सेसरीज़ (नीचे)|Accessories (bottom)|ਐਕਸੈਸਰੀਜ਼ (ਥੱਲੇ)|Accessories (bottom)',
+l_su:'सूट / ऊपर के प्रकार|Suit / top types|ਸੂਟ / ਉੱਪਰ ਦੀਆਂ ਕਿਸਮਾਂ|Suit / top types',l_bt:'नीचे के प्रकार|Bottom types|ਥੱਲੇ ਦੀਆਂ ਕਿਸਮਾਂ|Bottom types'};
+const L=()=>D.s.L;
+const ln=s=>{const a=String(s).split('|');return a[L()]||(L()==3?a[1]:a[0])};
+const t=k=>ln(S[k]||k);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const today=()=>iso(new Date());
+const fd=d=>d?d.split('-').reverse().join('/'):'';
+let tab='track',editId=0,OD=null,W={},WG='',CG='',SHW=new Set(),EM=0,U=null,TF='all',TQ='',RP='d',CE='',VW=0,STM=null,UN=[];
+const CFG=window.MD_FIREBASE,ON=!!(CFG&&CFG.apiKey&&!/^PASTE/.test(CFG.apiKey));
+const KEY=()=>'md3_'+(U?U.uid:'local'),trio=T;
+const cust=o=>D.c.find(x=>x.id==o.cid)||{n:'?',p:'',a:'',m:{},g:'f',no:'-'},ord=n=>D.o.find(x=>x.n==n);
+const tot=o=>o.it.reduce((a,i)=>a+i.pr,0),bal=o=>tot(o)-o.adv,sym=g=>g=='m'?'♂':'♀';
+const custBal=(cid,excl)=>D.o.filter(o=>o.cid==cid&&o.n!==excl).reduce((a,o)=>a+Math.max(0,bal(o)),0);
+const onum=n=>(D.s.px?D.s.px+'-':'')+n;
+function cleanPhone(v){v=String(v||'').replace(/[\s-]/g,'');if(v.startsWith('+91'))v=v.slice(3);else if(v.startsWith('0091'))v=v.slice(4);v=v.replace(/\D/g,'');if(v.length==12&&v.startsWith('91'))v=v.slice(2);else if(v.length==11&&v.startsWith('0'))v=v.slice(1);return v}
+const validPhone=v=>/^\d{10}$/.test(cleanPhone(v));
+const suggestPx=(s1,s2)=>{const w=(s1||s2||'').toUpperCase().replace(/[^A-Z]/g,'');return (w.slice(0,3)||'MD')}
+const hasT=o=>o.it.some(i=>i.su),hasB=o=>o.it.some(i=>i.bt);
+const os=o=>{const a=[];if(hasT(o))a.push(o.s1||0);if(hasB(o))a.push(o.s2||0);return a.length?Math.min(...a):0};
+const sn=i=>ln(D.stg[i]||''),ft=ms=>new Date(ms).toLocaleString([],{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const gOf=c=>D.s.tp=='g'?'m':D.s.tp=='l'?'f':(c&&c.g)||CG;
+/* ---- storage + cloud sync ---- */
+const SY={},sj=r=>JSON.stringify(r,(k,v)=>k=='u'?undefined:v),strip=(k,v)=>k=='ph1'||k=='ph2'?undefined:v;
+const cfgO=()=>{const {c,o,...r}=D;return r};
+function fix(){
+ if(D.ac_m&&!D.ac_m_t){D.ac_m_t=[...D.ac_m];D.ac_m_b=D.ac_m.filter(x=>!['Chest pocket','Shoulder pad'].includes(String(x).split('|')[1]))}
+ if(D.ac_f&&!D.ac_f_t){D.ac_f_t=[...D.ac_f];D.ac_f_b=D.ac_f.filter(x=>!['Gala design','Latkan','Size designer'].includes(String(x).split('|')[1]))}
+ if(D.ac_f_b&&!D.ac_f_b.some(x=>String(x).split('|')[1]==='Lining'))D.ac_f_b.push('लाइनिंग|Lining|ਲਾਈਨਿੰਗ|Lining');
+ const d=DEF();for(const k in d)if(D[k]===undefined)D[k]=d[k];for(const k in d.s)if(D.s[k]===undefined)D.s[k]=d.s[k];MS.forEach(m=>{if(!D.ms.some(x=>x.k==m.k))D.ms.push({...m})})}
+function prime(){for(const k in SY)delete SY[k];D.c.forEach(c=>SY['customers'+c.id]=sj(c));D.o.forEach(o=>SY['orders'+o.n]=sj(o));SY.cfg=sj(cfgO())}
+function loadD(k){try{const r=localStorage.getItem(k);D=r?JSON.parse(r):DEF()}catch(_){D=DEF()}fix();prime()}
+const lsave=()=>{try{localStorage.setItem(KEY(),JSON.stringify(D,strip))}catch(_){}};
+function cloudPush(){if(!ON||!U||!window.CLOUD)return;
+ const w=(p,id,r)=>{const j=sj(r),k=p+id;if(SY[k]!==j){SY[k]=j;r.u=Date.now();try{CLOUD.set(p,id,JSON.parse(JSON.stringify(r))).catch(()=>{})}catch(_){}}};
+ D.c.forEach(c=>w('customers',c.id,c));D.o.forEach(o=>w('orders',o.n,o));
+ if(SY.cfg!==sj(cfgO())){SY.cfg=sj(cfgO());D.u=Date.now();try{CLOUD.set('cfg','main',JSON.parse(JSON.stringify(cfgO()))).catch(()=>{})}catch(_){}}}
+const save=()=>{cloudPush();lsave()};
+function soft(){if(D.s.setup)$('#lk').classList.remove('on');const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.id!='gs')return;render()}
+function listen(){UN.forEach(f=>f());UN=[];if(!ON||!window.CLOUD)return;
+ UN.push(CLOUD.listen('customers',rs=>{let ch=0;rs.forEach(r=>{const i=D.c.findIndex(x=>x.id==r.id);if(i<0){D.c.push(r);ch=1}else if((r.u||0)>(D.c[i].u||0)){D.c[i]=r;ch=1}SY['customers'+r.id]=sj(r)});if(ch){lsave();soft()}}));
+ UN.push(CLOUD.listen('orders',rs=>{let ch=0;rs.forEach(r=>{const i=D.o.findIndex(x=>x.n==r.n);if(i<0){D.o.push(r);ch=1}else if((r.u||0)>(D.o[i].u||0)){D.o[i]=r;ch=1}else if(!D.o[i].ph1&&r.ph1){D.o[i].ph1=r.ph1;D.o[i].ph2=r.ph2;ch=1}SY['orders'+r.n]=sj(D.o.find(x=>x.n==r.n))});if(ch){lsave();soft()}}));
+ UN.push(CLOUD.listen('cfg',rs=>{const r=rs[0];if(r&&(r.u||0)>(D.u||0)){const bn=Math.max(D.s.bn,r.s.bn),cn=Math.max(D.s.cn,r.s.cn);for(const k in r)if(k!='c'&&k!='o')D[k]=r[k];D.s.bn=bn;D.s.cn=cn;fix();SY.cfg=sj(cfgO());lsave();soft()}}))}
+window.onAuth=u=>{U=u;if(u){try{localStorage.setItem('md_last',u.uid)}catch(_){}loadD(KEY());listen()}else{UN.forEach(f=>f());UN=[];D=DEF()}lock();render()};
+if(!ON)loadD(KEY());
+/* ---- helpers ---- */
+function ask(title,cb,val){$('#sh2').innerHTML=`<h2>${title}</h2><input id="ai" value="${E(val||'')}"><button class="btn" id="ao">${t('ok')}</button><button class="btn sec" onclick="$('#md2').classList.remove('on')">${t('cancel')}</button>`;$('#md2').classList.add('on');$('#ai').focus();$('#ao').onclick=()=>{const v=$('#ai').value.trim();$('#md2').classList.remove('on');if(v)cb(v)}}
+function cf(msg,cb){$('#sh2').innerHTML=`<h2>${msg}</h2><button class="btn" id="yo">${t('yes')}</button><button class="btn sec" onclick="$('#md2').classList.remove('on')">${t('no')}</button>`;$('#md2').classList.add('on');$('#yo').onclick=()=>{$('#md2').classList.remove('on');cb()}}
+function mclose(){$('#md').classList.remove('on');VW=0}
+const FG={len:'<path d="M30 14V88"/>',shoulder:'<path d="M13 21Q30 14 47 21"/>',chest:'<ellipse cx="30" cy="31" rx="15" ry="3"/>',waist:'<ellipse cx="30" cy="43" rx="11" ry="2.5"/>',hip:'<ellipse cx="30" cy="54" rx="14" ry="3"/>',sleeve:'<path d="M48 21L53 55"/>',mohri:'<ellipse cx="52" cy="55" rx="4" ry="1.5"/>',chak:'<path d="M44 50V74"/>',salwar:'<path d="M24 48V88"/>',poncha:'<ellipse cx="25" cy="86" rx="5" ry="1.5"/>',thigh:'<ellipse cx="25" cy="62" rx="6" ry="2"/>',knee:'<ellipse cx="25" cy="74" rx="5" ry="2"/>',gf:'<ellipse cx="30" cy="17" rx="6" ry="2.5"/>'};
+Object.assign(FG,{plen:FG.salwar,paj:FG.salwar,pl:FG.salwar,gb:FG.gf,collar:FG.gf,fd:FG.gf,bd:FG.gf,bl:FG.len,bc:FG.chest,bw:FG.waist,pw:FG.waist,bs:FG.shoulder,armhole:FG.shoulder,bsl:FG.sleeve,bicep:FG.sleeve,dp:FG.chest});
+const fig=k=>`<svg class="fg" viewBox="0 0 60 92"><g fill="#c9bfa8" opacity=".75"><circle cx="30" cy="8" r="6"/><path d="M14 20Q30 14 46 20L53 56L45 57L40 44V90H31L30 62L29 90H20V44L15 57L7 56Z"/></g><g fill="none" stroke-width="2.6" stroke-linecap="round" class="hg">${FG[k]||''}</g></svg>`;
+/* ---- gender-aware measurements ---- */
+const FO=new Set(['mohri','chak','salwar','gf','gb','bl','bc','bw','bs','bsl','fd','bd','dp','pl','pw']),MO=new Set(['collar','plen','paj']);
+const FM=['len','chest','waist','hip','sleeve','mohri','chak','salwar','poncha','gf','gb'],MM=['len','shoulder','chest','waist','hip','sleeve','collar','plen','paj','thigh','knee','poncha'];
+const alw=(d,g)=>!(g=='f'&&MO.has(d.k))&&!(g=='m'&&FO.has(d.k))&&!(d.o&&d.o!=g),main=(d,g)=>(g=='m'?MM:FM).includes(d.k);
+const lab=(d,g)=>d.k=='chest'?(g=='m'?'छाती|Chest|ਛਾਤੀ|Chhati':'छाती (बस्ट)|Chest (Bust)|ਛਾਤੀ (ਬਸਟ)|Chhati (Bust)'):d.n;
+function mrows(pm){if(!WG)return `<p class="mut">${t('pickg')}</p>`;
+ const ix=d=>{const i=(WG=='m'?MM:FM).indexOf(d.k);return i<0?99:i},A=D.ms.filter(d=>alw(d,WG)),vis=A.filter(d=>main(d,WG)||(W[d.k]!==undefined&&W[d.k]!=='')||SHW.has(d.k)).sort((a,b)=>ix(a)-ix(b)),hid=A.filter(d=>!vis.includes(d));
+ const grp=g=>{const h=hid.filter(d=>d.g==g);return h.length?`<optgroup label="${t('g'+g)}">${h.map(d=>`<option value="${d.k}">${E(ln(d.n))}</option>`).join('')}</optgroup>`:''};
+ return vis.map(d=>`<div class="mrow">${fig(d.k)}<span>${E(ln(lab(d,WG)))}</span>${pm?`<button onclick="adj('${d.k}',-1)">−1</button><button onclick="adj('${d.k}',-.5)">−½</button>`:''}<input id="mi_${d.k}" inputmode="${d.k=='note'?'text':'decimal'}" value="${E(W[d.k]||'')}" oninput="W['${d.k}']=this.value">${pm?`<button onclick="adj('${d.k}',.5)">+½</button><button onclick="adj('${d.k}',1)">+1</button>`:''}</div>`).join('')+`<select onchange="addF(this.value)"><option value="">${t('addf')}</option>${grp('x')}${grp('s')}<option value="__c">${t('cust')}</option></select>`}
+function RE(){$('#mr').innerHTML=mrows(RE.pm)}
+function addF(k){if(!k)return;if(k=='__c')return ask(t('newn'),n=>{const kk='c'+Date.now();D.ms.push({k:kk,n:trio(n),g:'x',o:WG});save();SHW.add(kk);RE()});SHW.add(k);RE()}
+function adj(k,d){W[k]=String(Math.max(0,(parseFloat(W[k])||0)+d));$('#mi_'+k).value=W[k];chg()}
+const mfilter=(m,g)=>{const r={};D.ms.forEach(d=>{if(alw(d,g)&&m[d.k]!==undefined&&m[d.k]!=='')r[d.k]=m[d.k]});return r};
+/* ---- shell ---- */
+function render(){if(D.s.th)document.documentElement.dataset.theme=D.s.th;
+ $('#sn').textContent=[D.s.shop,D.s.ph].filter(Boolean).join(' · ');$('#gs').placeholder='🔍 '+t('gsp');
+ document.documentElement.lang=['hi','en','pa','hi'][L()];$('#of').textContent=t('offl');$('#of').hidden=navigator.onLine;
+ const al=D.o.filter(o=>os(o)<5&&o.dl&&o.dl<=today()).length;
+ $('#nv').innerHTML=[['home','👥'],['order','🧵'],['track','📋'],['rep','📊'],['set','⚙️']].map(x=>`<button class="${tab==x[0]?'on':''}" onclick="go('${x[0]}')"><i>${x[1]}${x[0]=='track'&&al?`<sup class="bg">${al}</sup>`:''}</i>${t(x[0])}</button>`).join('');
+ ({home:vHome,order:vOrder,track:vTrack,rep:vRep,set:vSet})[tab]();
+}
+function go(x){if(tab=='set'&&SET&&dirtySet()){cf(t('unsaved'),()=>{SET=null;SD=null;tab=x;if(x!='order')OD=null;if(x!='home')editId=0;EM=0;render()});return}tab=x;SET=null;SD=null;if(x!='order')OD=null;if(x!='home')editId=0;EM=0;render()}
+addEventListener('online',render);addEventListener('offline',render);
+/* ---- global search ---- */
+function gs(){const q=$('#gs').value.trim().toLowerCase(),r=$('#sr');if(!q){r.classList.remove('on');return}
+ const dg=q.replace(/\D/g,''),cs=D.c.filter(c=>c.n.toLowerCase().includes(q)||(c.a||'').toLowerCase().includes(q)||(dg&&(c.p||'').replace(/\D/g,'').includes(dg))).slice(0,8),
+ od=D.o.filter(o=>(dg&&(String(o.n).includes(dg)||onum(o.n).toLowerCase().replace(/[^a-z0-9]/g,'').includes(dg)))||onum(o.n).toLowerCase().includes(q)||cust(o).n.toLowerCase().includes(q)).slice(0,8);
+ r.innerHTML=(cs.length?`<h4>${t('home')}</h4>`+cs.map(c=>`<div class="item" onclick="gsx();cuView(${c.id})"><div><b>${sym(c.g)} ${E(c.n)}</b><div class="mut">${E(c.p)} · ${E(c.a)}</div></div></div>`).join(''):'')+(od.length?`<h4>${t('orders')}</h4>`+od.map(o=>`<div class="item" onclick="gsx();ordView(${o.n})"><div><b>#${onum(o.n)} ${E(cust(o).n)}</b><div class="mut">${fd(o.dl)} · ₹${bal(o)}</div></div></div>`).join(''):'')||`<p class="mut" style="padding:10px">${t('noc')}</p>`;r.classList.add('on')}
+function gsx(){$('#gs').value='';$('#sr').classList.remove('on')}
+/* ---- QR scan ---- */
+function scan(){$('#sh2').innerHTML=`<h2>📷 ${t('scan')}</h2><div style="position:relative"><video id="vd" playsinline muted autoplay style="width:100%;border-radius:8px;background:#000"></video><div id="sc_st" class="mut" style="position:absolute;left:8px;bottom:8px;background:#0008;color:#fff;padding:2px 8px;border-radius:6px;font-size:12px">${t('scopen')}</div></div><canvas id="cv" hidden></canvas><label style="margin-top:10px">${t('ortyp')}</label><input id="mn2" inputmode="numeric" onkeydown="if(event.key=='Enter')gon(this.value)"><button class="btn" onclick="gon($('#mn2').value)">${t('ok')}</button><button class="btn sec" onclick="scx()">${t('close')}</button>`;$('#md2').classList.add('on');STM=null;
+ if(!window.jsQR){$('#sc_st').textContent=t('scerr');return}
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){$('#sc_st').textContent=t('scnocam');return}
+ navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(s=>{STM=s;const v=$('#vd');v.srcObject=s;v.onloadedmetadata=()=>{v.play().catch(()=>{});requestAnimationFrame(lp)}}).catch(()=>{const e=$('#sc_st');if(e)e.textContent=t('scnocam')})}
+function lp(){const v=$('#vd');if(!STM||!v||!$('#md2').classList.contains('on'))return;if(v.videoWidth){const cv=$('#cv');cv.width=v.videoWidth;cv.height=v.videoHeight;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0);const im=x.getImageData(0,0,cv.width,cv.height),r=jsQR(im.data,im.width,im.height,{inversionAttempts:'attemptBoth'});if(r&&r.data&&/\d+\s*$/.test(r.data.trim())){gon(r.data.trim());return}}requestAnimationFrame(lp)}
+function scx(){if(STM){STM.getTracks().forEach(k=>k.stop());STM=null}$('#md2').classList.remove('on')}
+function gon(v){v=String(v).trim();const m=v.match(/(\d+)\s*$/);if(!m)return;scx();const o=ord(+m[1]);if(o)ordView(o.n);else toast('nof')}
+/* ---- home: deliveries + add customer ---- */
+function dlv(){const td=today(),tm=iso(new Date(Date.now()+864e5)),a=D.o.filter(o=>os(o)<5);
+ const row=o=>`<div class="item" onclick="ordView(${o.n})" style="cursor:pointer"><div><b>#${onum(o.n)} ${E(cust(o).n)}</b><div class="mut">${hasT(o)?sn(o.s1)+' ':''}${hasB(o)?'/ '+sn(o.s2):''}</div></div><b>₹${bal(o)}</b></div>`;
+ const G=[['dtoday',a.filter(o=>o.dl==td),''],['dtom',a.filter(o=>o.dl==tm),''],['dlate',a.filter(o=>o.dl&&o.dl<td),'color:#c8323c']];
+ return `<div class="card"><h2>📅 ${t('dtoday')}</h2>${G.map(g=>`<div class="mut" style="margin-top:8px;font-weight:700;${g[2]}">${t(g[0])} (${g[1].length})</div>${g[1].map(row).join('')}`).join('')}</div>`}
+function vHome(){const c=D.c.find(x=>x.id==editId)||{m:{}};WG=gOf(c);W={...c.m};SHW=new Set();RE.pm=0;
+ const gc=D.s.tp=='b'?`<label>${t('gend')}</label><div class="chips" id="gc">${[['f','fem'],['m','mal']].map(x=>`<button class="chip ${WG==x[0]?'on':''}" onclick="setG('${x[0]}')">${sym(x[0])} ${t(x[1])}</button>`).join('')}</div>`:'';
+ $('#mn').innerHTML=dlv()+`<div class="card"><h2>${t(editId?'editc':'addc')} ${D.s.tp!='b'?sym(WG):''}</h2>
+ <label>${t('name')}</label><input id="cn" value="${E(c.n||'')}"><label>${t('phone')}</label><div class="g2" style="grid-template-columns:1fr auto;align-items:end"><input id="cp" inputmode="numeric" maxlength="10" value="${E(c.p||'')}" oninput="this.value=cleanPhone(this.value).slice(0,10)"><button type="button" class="btn sm sec" onclick="pickContact()">📇</button></div><p id="cpe" class="mut" style="color:#c8323c;display:none"></p><label>${t('addr')}</label><input id="ca" value="${E(c.a||'')}"><label>${t('mdate')}</label><input id="cd" type="date" value="${c.d||today()}">${gc}
+ <label style="margin-top:14px">${t('meas')}</label><div id="mr">${mrows(0)}</div><button class="btn" onclick="saveC()">${t('saveb')}</button></div>
+ <div class="card"><h2>${t('home')} (${D.c.length})</h2><input id="q" placeholder="${t('search')}" oninput="fillC()"><div id="cl"></div></div>`;fillC()}
+function setG(g){CG=g;WG=g;SHW=new Set();document.querySelectorAll('#gc .chip').forEach((b,i)=>b.classList.toggle('on',['f','m'][i]==g));RE.pm=0;RE()}
+async function pickContact(){if(!(navigator.contacts&&navigator.contacts.select)){toast('nocp');return}
+ try{const [c]=await navigator.contacts.select(['name','tel'],{multiple:false});if(!c)return;
+  if(c.tel&&c.tel[0])$('#cp').value=cleanPhone(c.tel[0]).slice(0,10);
+  if(c.name&&c.name[0]&&!$('#cn').value.trim())$('#cn').value=c.name[0];
+ }catch(_){}}
+function saveC(){const n=$('#cn').value.trim();if(!n){$('#cn').focus();return}if(!WG){toast('pickg');return}
+ const rawp=$('#cp').value.trim(),ph=cleanPhone(rawp);
+ if(rawp&&!validPhone(rawp)){const e=$('#cpe');e.style.display='block';e.textContent=t('phbad');$('#cp').focus();return}
+ const o={n,p:ph,a:$('#ca').value.trim(),d:$('#cd').value||today(),g:WG,m:mfilter(W,WG)};
+ if(editId)Object.assign(D.c.find(x=>x.id==editId),o);else{o.id=Date.now();o.no=++D.s.cn;D.c.push(o)}
+ editId=0;CG='';save();vHome();toast('saved')}
+function fillC(){const q=($('#q')?$('#q').value:'').toLowerCase(),l=D.c.filter(c=>c.n.toLowerCase().includes(q)||(c.p||'').includes(q));
+ $('#cl').innerHTML=l.length?l.map(c=>`<div class="item"><div onclick="cuView(${c.id})" style="cursor:pointer"><b>${sym(c.g)} ${E(c.n)}</b><div class="mut">${E(c.p)} · ${E(c.a)}</div><div class="mut">${t('mno')} M-${c.no} · ${fd(c.d)}</div></div><button class="btn sm sec" onclick="editId=${c.id};vHome();scrollTo(0,0)">✎</button></div>`).join(''):`<p class="mut">${t('noc')}</p>`}
+function cuView(id){const c=D.c.find(x=>x.id==id),os2=D.o.filter(o=>o.cid==id).reverse();
+ $('#sh').innerHTML=`<h2>${sym(c.g)} ${E(c.n)}</h2><p class="mut">${E(c.p)} · ${E(c.a)}<br>${t('mno')} M-${c.no} · ${fd(c.d)}</p>
+ <div class="chips"><button class="chip on" onclick="mclose();go('order');pick(${id})">🧵 ${t('order')}</button><button class="chip" onclick="mclose();tab='home';editId=${id};render();scrollTo(0,0)">✎ ${t('editc')}</button></div>
+ <h3>${t('lastm')}</h3>${D.ms.filter(d=>alw(d,c.g)&&c.m[d.k]).map(d=>`<div class="item"><span>${E(ln(lab(d,c.g)))}</span><b>${E(c.m[d.k])}</b></div>`).join('')||`<p class="mut">${t('nn')}</p>`}
+ <h3>${t('cuh')} (${os2.length})</h3>${os2.map(o=>`<div class="item" onclick="ordView(${o.n})" style="cursor:pointer"><div><b>#${onum(o.n)}</b> ${fd(o.d)}<div class="mut">${o.it.map(i=>E(ln(i.su||i.bt))).join(', ')}</div></div><b>₹${tot(o)}</b></div>`).join('')}
+ <button class="btn sec" onclick="mclose()">${t('close')}</button>`;$('#md').classList.add('on')}
+/* ---- new order ---- */
+function vOrder(){if(!D.s.pro){$('#mn').innerHTML=`<div class="card"><h2>★ Pro</h2><p>${t('lock')}</p><button class="btn" onclick="D.s.pro=1;save();render()">${t('unlock')}</button></div>`;return}
+ if(OD&&OD.step==2)return vStep2();
+ $('#mn').innerHTML=`<div class="card"><h2>${t('order')}</h2><input id="q" placeholder="${t('search')}" oninput="fillO()"><div id="ol"></div></div>`;fillO()}
+function fillO(){const q=$('#q').value.trim().toLowerCase(),l=q?D.c.filter(c=>c.n.toLowerCase().includes(q)||(c.p||'').includes(q)):D.c;
+ $('#ol').innerHTML=l.length?l.map(c=>`<div class="item" onclick="pick(${c.id})" style="cursor:pointer"><div><b>${sym(c.g)} ${E(c.n)}</b><div class="mut">${E(c.p)} · ${E(c.a)}</div></div><span class="st">M-${c.no}</span></div>`).join(''):`<p class="mut">${t('noc')}</p>`}
+const NI=()=>({su:'',bt:'',ac:[],ab:[],pr:'',pn:'',sl:'',nk:''});
+function pick(id){const c=D.c.find(x=>x.id==id);WG=c.g||gOf(c)||'f';W={...c.m};SHW=new Set();RE.pm=1;
+ OD={cid:id,g:WG,orig:{...c.m},it:[NI()],adv:'',dl:'',nt:'',step:1};
+ $('#sh').innerHTML=`<h2>${t('confT')}</h2><p><b>${sym(WG)} ${E(c.n)}</b> · ${E(c.p)}<br><span class="mut">${t('mdate')}: ${fd(c.d)}</span></p><p class="mut">${t('confQ')}</p><div id="mr">${mrows(1)}</div><button class="btn" id="cb" onclick="conf()">${t('cont')}</button><button class="btn sec" onclick="mclose()">${t('cancel')}</button>`;$('#md').classList.add('on')}
+function chg(){const ch=D.ms.some(d=>(W[d.k]||'')!=(OD.orig[d.k]||''));$('#cb').textContent=t(ch?'updc':'cont')}
+function conf(){const c=D.c.find(x=>x.id==OD.cid);if(D.ms.some(d=>(W[d.k]||'')!=(OD.orig[d.k]||''))){c.m=mfilter(W,WG);c.d=today();save()}OD.m={...c.m};OD.step=2;mclose();render()}
+function chips(l,isOn,click,ed){return D[l].map((s,j)=>ed?`<span class="chip ed"><span onclick="ren('${l}',${j})">${E(ln(s))}</span><b onclick="del('${l}',${j})">✕</b></span>`:`<button class="chip ${isOn(s)?'on':''}" onclick="${click(j)}">${E(ln(s))}</button>`).join('')+`<button class="chip add" onclick="addL('${l}')">＋</button>`}
+function addL(l){ask(t('newn'),n=>{D[l].push(trio(n));save();render()})}
+function ren(l,j){ask(t('newn'),n=>{D[l][j]=trio(n);save();render()},ln(D[l][j]))}
+function del(l,j){D[l].splice(j,1);save();render()}
+function vStep2(){const c=D.c.find(x=>x.id==OD.cid),g=OD.g,K=l=>l+'_'+g,tt=OD.it.reduce((a,i)=>a+(+i.pr||0),0);
+ const sel=(i,f,l,it)=>`<div class="chips">${chips(K(l),s=>it[f]==s,j=>`OD.it[${i}].${f}=OD.it[${i}].${f}==D.${K(l)}[${j}]?'':D.${K(l)}[${j}];vStep2()`,EM)}</div>`;
+ $('#mn').innerHTML=`<div class="card"><h2>${sym(g)} ${E(c.n)} <span class="st">M-${c.no}</span> <button class="chip" style="float:right" onclick="EM=!EM;vStep2()">✎</button></h2></div>`+OD.it.map((it,i)=>`<div class="card"><h2>${t('pcs1')} ${i+1} ${OD.it.length>1?`<button class="btn sm sec" style="float:right" onclick="OD.it.splice(${i},1);vStep2()">${t('rm')}</button>`:''}</h2>
+ <label>${t(g=='m'?'topm':'suit')}</label><div class="chips"><button class="chip ${it.su?'':'on'}" onclick="OD.it[${i}].su='';vStep2()">${t('none')}</button>${chips(K('su'),s=>it.su==s,j=>`OD.it[${i}].su=D.${K('su')}[${j}];vStep2()`,EM)}</div>
+ <label style="margin-top:12px">${t(g=='m'?'botm':'bot')}</label><div class="chips"><button class="chip ${it.bt?'':'on'}" onclick="OD.it[${i}].bt='';vStep2()">${t('none')}</button>${chips(K('bt'),s=>it.bt==s,j=>`OD.it[${i}].bt=D.${K('bt')}[${j}];vStep2()`,EM)}</div>
+
+ ${it.su?`<label style="margin-top:12px">${t('sl')}</label>${sel(i,'sl','sl',it)}<label style="margin-top:12px">${t(g=='m'?'nkm':'nk')}</label>${sel(i,'nk','nk',it)}<label style="margin-top:12px">${t('acct')}</label><div class="chips">${accChips(K('ac')+'_t',it.ac,s=>g!='m'||s.split('|')[1]!=='Lining'||(it.su&&it.su.split('|')[1]==='Blazer / coat'),j=>`tg(${i},${j},'ac')`)}</div>`:''}
+ ${it.bt?`<label style="margin-top:12px">${t('pn')}</label><div class="chips">${chips('pn',s=>it.pn==s,j=>`OD.it[${i}].pn=OD.it[${i}].pn==D.pn[${j}]?'':D.pn[${j}];vStep2()`,EM)}</div><label style="margin-top:12px">${t('accb')}</label><div class="chips">${accChips(K('ac')+'_b',it.ab||[],s=>s.split('|')[1]!=='Lining'||(g=='f'&&it.bt&&['Salwar','Plazzo','Umbrella salwar','Farsi plazzo'].includes(it.bt.split('|')[1])),j=>`tg(${i},${j},'ab')`)}</div>`:''}
+ <label>${t('price')}</label><input inputmode="numeric" value="${E(it.pr)}" oninput="OD.it[${i}].pr=this.value;bl()"></div>`).join('')+
+ `<button class="btn sec" onclick="OD.it.push(NI());vStep2()">${t('anot')}</button>
+ <div class="card" style="margin-top:14px"><div class="g2"><div><label>${t('dl')}</label><input type="date" value="${OD.dl}" oninput="OD.dl=this.value"></div><div><label>${t('adv')}</label><input inputmode="numeric" value="${E(OD.adv)}" oninput="OD.adv=this.value;bl()"></div></div>
+ <p><b>${t('tot')}: ₹<span id="tt">${tt}</span> · ${t('bal')}: ₹<span id="bl">${tt-(+OD.adv||0)}</span></b> <button class="btn sm sec" onclick="calc()">🧮</button></p>
+ ${custBal(OD.cid)>0?`<p class="mut">${t('prevbal')}: ₹${custBal(OD.cid)} · <b>${t('grand')}: ₹${tt-(+OD.adv||0)+custBal(OD.cid)}</b></p>`:''}
+ <label>${t('nt')}</label><textarea rows="2" oninput="OD.nt=this.value">${E(OD.nt)}</textarea>
+ 
+ <button class="btn" onclick="mk()">${t('create')}</button></div>`}
+function tg(i,j,f){f=f||'ac';const a=OD.it[i][f]=OD.it[i][f]||[],s=D['ac_'+OD.g+(f=='ab'?'_b':'_t')][j],k=a.indexOf(s);k<0?a.push(s):a.splice(k,1);vStep2()}
+function accChips(list,selArr,filterFn,mkClick){const src=D[list];return src.filter(filterFn).map(s=>{const j=src.indexOf(s);return `<button class="chip ${selArr.includes(s)?'on':''}" onclick="${mkClick(j)}">${E(ln(s))}</button>`}).join('')+`<button class="chip add" onclick="addL('${list}')">＋</button>`}
+function bl(){const tt=OD.it.reduce((a,i)=>a+(+i.pr||0),0);$('#tt').textContent=tt;$('#bl').textContent=tt-(+OD.adv||0)}
+function mk(){const it=OD.it.filter(i=>i.su||i.bt).map(i=>({...i,pr:+i.pr||0}));if(!it.length){toast('pickit');return}
+ const a=+OD.adv||0,o={n:++D.s.bn,cid:OD.cid,g:OD.g,d:today(),dl:OD.dl,it,m:{...OD.m},adv:a,s1:0,s2:0,h:[],pay:a?[{d:today(),a}]:[],nt:OD.nt||'',ur:0,w:''};
+ D.o.push(o);save();OD=null;tab='track';render();flow(o.n,1);toast('oc')}
+/* calculator */
+function calc(){CE=String(OD.it.reduce((a,i)=>a+(+i.pr||0),0));$('#sh2').innerHTML=`<h2>🧮 ${t('calc')}</h2><input id="cd2" readonly value="${CE}" style="font-size:24px;text-align:right"><div class="kp" style="margin-top:10px">${['7','8','9','/','4','5','6','*','1','2','3','-','0','.','C','+','⌫','='].map(k=>`<button onclick="kp('${k}')">${k=='/'?'÷':k=='*'?'×':k}</button>`).join('')}</div><div class="g2" style="margin-top:10px"><button class="btn" onclick="kuseBal()">${t('useb')}</button><button class="btn sec" onclick="kuse()">${t('usea')}</button></div><button class="btn sec" onclick="$('#md2').classList.remove('on')">${t('close')}</button>`;$('#md2').classList.add('on')}
+function kp(k){if(k=='C')CE='';else if(k=='⌫')CE=CE.slice(0,-1);else if(k=='=')CE=String(ev(CE));else CE+=k;$('#cd2').value=CE}
+function ev(s){const k=s.match(/\d*\.?\d+|[+\-*\/]/g)||[],a=[+k[0]];if(isNaN(a[0]))return '';for(let i=1;i<k.length;i+=2){const n=+k[i+1];if(isNaN(n))return '';if(k[i]=='*')a[a.length-1]*=n;else if(k[i]=='/')a[a.length-1]/=n;else a.push(k[i]=='-'?-n:n)}const r=a.reduce((x,y)=>x+y,0);return isFinite(r)?Math.round(r*100)/100:''}
+function kuse(){const v=ev(CE);if(v!==''){OD.adv=String(v);$('#md2').classList.remove('on');vStep2()}}
+function kuseBal(){const v=ev(CE);if(v!==''){const tt=OD.it.reduce((a,i)=>a+(+i.pr||0),0);OD.adv=String(Math.max(0,tt-v));$('#md2').classList.remove('on');vStep2()}}
+/* ---- WhatsApp ---- */
+const WM={n:['नमस्ते {n}, आपका ऑर्डर नं. {o} मिल गया: {p}। डिलीवरी: {d}। कुल ₹{t}, जमा ₹{a}, बाकी ₹{b}। धन्यवाद। - {s}','Hello {n}, we have received your order no. {o}: {p}. Delivery: {d}. Total ₹{t}, paid ₹{a}, balance ₹{b}. Thank you. - {s}','ਸਤ ਸ੍ਰੀ ਅਕਾਲ {n}, ਤੁਹਾਡਾ ਆਰਡਰ ਨੰ. {o} ਮਿਲ ਗਿਆ: {p}। ਡਿਲੀਵਰੀ: {d}। ਕੁੱਲ ₹{t}, ਜਮ੍ਹਾ ₹{a}, ਬਾਕੀ ₹{b}। ਧੰਨਵਾਦ। - {s}','Namaste {n}, aapka order no. {o} mil gaya: {p}. Delivery: {d}. Total ₹{t}, jama ₹{a}, baaki ₹{b}. Dhanyavaad. - {s}'],
+r:['नमस्ते {n}, आपका ऑर्डर नं. {o} तैयार है। कृपया ले जाएँ।{x} - {s}','Hello {n}, your order no. {o} is ready. Please collect it.{x} - {s}','ਸਤ ਸ੍ਰੀ ਅਕਾਲ {n}, ਤੁਹਾਡਾ ਆਰਡਰ ਨੰ. {o} ਤਿਆਰ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਲੈ ਜਾਓ।{x} - {s}','Namaste {n}, aapka order no. {o} taiyar hai. Kripya le jaiye.{x} - {s}'],
+b:['नमस्ते {n}, ऑर्डर नं. {o} की बाकी रकम ₹{b} है। कृपया जमा करें। - {s}','Hello {n}, balance ₹{b} is pending for order no. {o}. Please pay. - {s}','ਸਤ ਸ੍ਰੀ ਅਕਾਲ {n}, ਆਰਡਰ ਨੰ. {o} ਦੀ ਬਾਕੀ ਰਕਮ ₹{b} ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਜਮ੍ਹਾ ਕਰੋ। - {s}','Namaste {n}, order no. {o} ka baaki ₹{b} hai. Kripya jama karein. - {s}']};
+function waurl(o,c,k){const b=bal(o),V={n:c.n,o:o.n,p:o.it.length+' '+t('pcs'),d:fd(o.dl),t:tot(o),a:o.adv,b,s:D.s.shop||'Mera Darzi',x:b>0?[' बाकी ₹'+b+'।',' Balance ₹'+b+'.',' ਬਾਕੀ ₹'+b+'।',' Baaki ₹'+b+'.'][L()]:''};
+ V.o=onum(o.n);const m=WM[k][L()].replace(/\{(\w)\}/g,(_,z)=>V[z]);return 'https://wa.me/91'+String(c.p||'').replace(/\D/g,'').slice(-10)+'?text='+encodeURIComponent(m)}
+/* ---- receipt + tailor slip (58 mm) ---- */
+const BK=['salwar','paj','plen','poncha','thigh','knee','pl','pw'],BB=BK.concat(['hip','waist']);
+/* ---- bulletproof canvas renderer: draws the exact pixels that get shared/downloaded, no DOM capture, no fonts/CORS risk ---- */
+const PXW=384; // standard 58mm thermal printer pixel width
+function qrMat(data){try{const q=qrcode(0,'M');q.addData(String(data));q.make();const n=q.getModuleCount();return {n,get:(r,c)=>q.isDark(r,c)}}catch(_){return null}}
+function newDrawer(w){const PAD=16;const cv=document.createElement('canvas');cv.width=w;cv.height=2600;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,2600);x.textBaseline='top';let y=16;
+ const wrap=(s,font,maxW)=>{x.font=font;const words=String(s).split(' '),out=[];let line='';for(const wd of words){const test=line?line+' '+wd:wd;if(x.measureText(test).width>maxW&&line){out.push(line);line=wd}else line=test}if(line)out.push(line);return out};
+ const D2={cv,x,y:()=>y};
+ D2.text=(s,o)=>{o=o||{};const font=o.font||'15px sans-serif';x.font=font;x.textAlign=o.align||'left';x.fillStyle=o.color||'#000';
+  const maxW=w-PAD*2,lines=o.nowrap?[String(s)]:wrap(s,font,maxW),lh=o.lh||Math.round(parseInt(font.match(/\d+/)||[15])*1.32);
+  for(const ln2 of lines){const xx=o.align=='center'?w/2:(o.align=='right'?w-PAD:PAD);x.fillText(ln2,xx,y);y+=lh}
+  return y};
+ D2.gap=px=>{y+=px};
+ D2.hr=dashed=>{x.save();x.strokeStyle='#000';x.lineWidth=dashed?2.5:1.2;if(dashed)x.setLineDash([7,5]);x.beginPath();x.moveTo(PAD,y+4);x.lineTo(w-PAD,y+4);x.stroke();x.restore();y+=14};
+ D2.row=(a,b,o)=>{o=o||{};const font=o.font||'14px sans-serif';x.font=font;x.textAlign='left';x.fillStyle='#000';x.fillText(a,PAD,y);x.font='bold '+font;x.textAlign='right';x.fillText(String(b),w-PAD,y);y+=o.lh||20};
+ D2.box=(label,val,o)=>{o=o||{};const h=o.h||44;x.save();x.lineWidth=2;x.strokeStyle='#000';if(o.fill){x.fillStyle='#000';x.fillRect(PAD,y,w-PAD*2,h)}x.strokeRect(PAD,y,w-PAD*2,h);
+  x.fillStyle=o.fill?'#fff':'#000';x.font='11px sans-serif';x.textAlign='center';x.fillText(label,w/2,y+6);
+  x.font=o.vfont||'bold 22px sans-serif';x.fillText(String(val),w/2,y+20);y+=h+10};
+ D2.qr=(data,size)=>{const m=qrMat(data),px0=(w-size)/2;x.fillStyle='#000';if(!m){x.font='bold 12px sans-serif';x.textAlign='center';x.fillText(String(data),w/2,y);y+=20;return}
+  const cell=size/m.n;for(let r=0;r<m.n;r++)for(let c=0;c<m.n;c++)if(m.get(r,c))x.fillRect(px0+c*cell,y+r*cell,cell+0.6,cell+0.6);y+=size+8};
+ D2.finish=()=>{const out=document.createElement('canvas');out.width=w;out.height=Math.ceil(y+16);const ox=out.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,w,out.height);ox.drawImage(cv,0,0);return out};
+ return D2}
+function recCanvas(o,c){const d=newDrawer(PXW);
+ d.text('Mera Darzi',{font:'bold 28px serif',align:'center'});d.text('मेरा दर्ज़ी',{font:'16px sans-serif',align:'center'});d.gap(4);
+ d.text(D.s.shop||'—',{font:'bold 15px sans-serif',align:'center'});if(D.s.ph)d.text(D.s.ph,{font:'12px sans-serif',align:'center'});
+ d.gap(6);d.hr();d.box(t('ono'),onum(o.n),{h:52,vfont:'bold 30px sans-serif'});
+ d.row(t('name'),c.n);d.row(t('pcs1'),o.it.length+' '+t('pcs'));d.row(t('date'),fd(o.d));d.gap(4);
+ d.box(t('dl'),fd(o.dl)||'—',{fill:true,h:42,vfont:'bold 22px sans-serif'});d.hr();
+ d.row(t('tot'),'₹'+tot(o));d.row(t('adv'),'₹'+o.adv);d.gap(4);
+ d.box(t('bal'),'₹'+bal(o),{fill:true,h:44,vfont:'bold 24px sans-serif'});d.gap(6);
+ const pb=custBal(o.cid,o.n);
+ if(pb>0){d.row(t('prevbal'),'₹'+pb);d.gap(2);d.box(t('grand'),'₹'+(bal(o)+pb),{fill:true,h:44,vfont:'bold 24px sans-serif'});d.gap(4)}
+ d.text(t('thanks'),{align:'center',font:'13px sans-serif'});
+ return d.finish()}
+function slipCanvas(o,c){const d=newDrawer(PXW),mv=b=>D.ms.filter(dd=>o.m[dd.k]&&alw(dd,o.g)&&(b?BB.includes(dd.k):!BK.includes(dd.k)));
+ const part=b=>{d.text(t(b?(o.g=='m'?'botm':'bot'):(o.g=='m'?'topm':'suit')),{font:'bold 13px sans-serif',align:'center'});d.gap(2);
+  d.text(onum(o.n),{font:'bold 34px sans-serif',align:'center'});d.text(c.n,{font:'bold 17px sans-serif',align:'center'});d.gap(4);
+  d.row(t('date'),fd(o.d));d.row(t('dl'),fd(o.dl)||'—');d.hr();
+  o.it.forEach((i,x)=>{if(b?!i.bt:!i.su)return;
+   const nm=b?ln(i.bt)+(i.pn?' ('+ln(i.pn)+')':''):ln(i.su);
+   d.text((o.it.length>1?(x+1)+'. ':'')+nm,{font:'bold 16px sans-serif'});
+   const ex=b?[]:[i.sl&&ln(i.sl),i.nk&&ln(i.nk)].filter(Boolean);if(ex.length)d.text(ex.join(' · '),{font:'13px sans-serif',color:'#333'});
+   const ac=(b?(i.ab||[]):i.ac).map(a=>ln(a));if(ac.length)d.text('■ '+ac.join('   ■ '),{font:'13px sans-serif'});
+   d.gap(4)});
+  d.hr();mv(b).forEach(dd=>d.row(ln(lab(dd,o.g)),o.m[dd.k],{font:'13px sans-serif',lh:19}));
+  if(o.nt)d.text('📝 '+o.nt,{font:'12px sans-serif'});
+  d.gap(6);d.qr(onum(o.n),126);d.gap(8)};
+ if(hasT(o))part(false);
+ if(hasT(o)&&hasB(o)){d.hr(true);d.text('✂ '+t('cuthere'),{font:'11px sans-serif',align:'center',color:'#555'});d.gap(6)}
+ if(hasB(o))part(true);
+ return d.finish()}
+let EXC=null;
+function exportShow(title,cv,name){EXC=cv;$('#sh').innerHTML=`<h3 class="np">${title}</h3><div style="overflow:auto;border:1px solid #0002;border-radius:8px"><img id="exim" src="${cv.toDataURL('image/png')}" style="width:100%;display:block"></div><p class="mut np">${t('longpress')}</p><div class="np g2"><button class="btn" onclick="exDl('${name}')">⬇ ${t('download')}</button><button class="btn sec" onclick="exSh('${name}')">📤 ${t('shareb')}</button></div>`}
+function exDl(name){if(!EXC)return;try{const a=document.createElement('a');a.href=EXC.toDataURL('image/png');a.download=name+'.png';document.body.appendChild(a);a.click();a.remove();toast('saved')}catch(_){toast('err')}}
+function exSh(name){if(!EXC)return;EXC.toBlob(async b=>{if(!b)return toast('err');const f=new File([b],name+'.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e&&e.name=='AbortError')return}}
+ try{window.open(EXC.toDataURL('image/png'),'_blank')}catch(_){toast('err')}})}
+function flow(n,s){const o=ord(n),c=cust(o);
+ if(s==1){exportShow('1/3 · '+t('recp'),recCanvas(o,c),'receipt-'+onum(n));$('#sh').insertAdjacentHTML('beforeend',`<button class="btn" onclick="flow(${n},2)">${t('next')} ›</button>`)}
+ if(s==2)$('#sh').innerHTML=`<h3>2/3 · WhatsApp</h3><p class="mut">${E(decodeURIComponent(waurl(o,c,'n').split('text=')[1]))}</p><a class="btn" target="_blank" rel="noopener" href="${waurl(o,c,'n')}">${t('wsend')}</a><button class="btn" onclick="flow(${n},3)">${t('next')} ›</button>`;
+ if(s==3){exportShow('3/3 · '+t('tslip'),slipCanvas(o,c),'slip-'+onum(n));$('#sh').insertAdjacentHTML('beforeend',`<button class="btn" onclick="mclose()">${t('done')}</button>`)}
+ $('#md').classList.add('on')}
+function showSl(n,k){const o=ord(n),c=cust(o);
+ exportShow('🧾 '+t(k=='r'?'recp':'tslip')+' — '+t('reprint'),k=='r'?recCanvas(o,c):slipCanvas(o,c),(k=='r'?'receipt':'slip')+'-'+onum(n));
+ $('#sh').insertAdjacentHTML('beforeend',`<button class="btn sec" onclick="ordView(${n})">${t('close')}</button>`);$('#md').classList.add('on')}
+/* ---- tracking ---- */
+const pst=o=>bal(o)<=0?'pdd':o.adv>0?'par':'unp';
+function trk(o,p){const k=p=='t'?'s1':'s2',cur=o[k]||0,h=[...o.h].reverse().find(x=>x.p==p),nm=p=='t'?t(o.g=='m'?'topm':'suit'):t(o.g=='m'?'botm':'bot');
+ return `<div class="pr"><b>${nm}</b> · ${E(sn(cur))}${h?` <span class="mut">${ft(h.t)}</span>`:''}<div class="dots">${D.stg.map((x,i)=>`<i class="${i<cur?'dn':i==cur?'on':''}"></i>`).join('')}</div><div class="bar"><b style="width:${cur/5*100}%"></b></div><div class="g2" style="margin-top:6px">${cur<5?`<button class="btn" style="margin:0" onclick="stp(${o.n},'${p}')">${t('next')}: ${E(sn(cur+1))}</button>`:'<span></span>'}${h?`<button class="btn sec" style="margin:0" onclick="und(${o.n},'${p}')">↶ ${t('und')}</button>`:''}</div></div>`}
+function ref(n){if(VW==n&&$('#md').classList.contains('on'))ordView(n);if(tab=='track')vTrack()}
+function stp(n,p){const o=ord(n),k=p=='t'?'s1':'s2';if((o[k]||0)>=5)return;const go2=()=>{o[k]=(o[k]||0)+1;o.h.push({p,s:o[k],t:Date.now()});save();ref(n);if(o[k]==5)toast('st4')};
+ if(o[k]==4&&bal(o)>0)cf(t('cfd').replace('{b}',bal(o)),go2);else go2()}
+function und(n,p){const o=ord(n),k=p=='t'?'s1':'s2',i=o.h.map(x=>x.p).lastIndexOf(p);if(i<0)return;o.h.splice(i,1);o[k]=Math.max(0,(o[k]||0)-1);save();ref(n)}
+function ur(n){const o=ord(n);o.ur=!o.ur;save();ref(n)}
+function delOrder(n){cf(t('delq'),()=>{const i=D.o.findIndex(x=>x.n==n);if(i>=0)D.o.splice(i,1);save();mclose();if(tab=='track')vTrack();else if(tab=='rep')vRep();toast('saved')})}
+function sw(n,v){ord(n).w=v;save();fillT()}
+let PCB=null;
+function askPay(title,ref,cb){PCB=cb;
+ $('#sh2').innerHTML=`<h2>${title}</h2><p class="mut">${t('duebal')}: ₹${ref}</p><input id="ai" inputmode="decimal" placeholder="0" style="font-size:22px;text-align:right"><div class="kp" style="margin-top:10px">${['7','8','9','/','4','5','6','*','1','2','3','-','0','.','C','+','⌫','='].map(k=>`<button onclick="pkp('${k}')">${k=='/'?'÷':k=='*'?'×':k}</button>`).join('')}</div><button class="btn" id="ao">${t('ok')}</button><button class="btn sec" onclick="$('#md2').classList.remove('on')">${t('cancel')}</button>`;
+ $('#md2').classList.add('on');$('#ai').focus();
+ $('#ao').onclick=()=>{const v=ev($('#ai').value);$('#md2').classList.remove('on');if(v!==''&&+v>0)PCB(+v)};
+}
+function pkp(k){const e=$('#ai');if(!e)return;if(k=='C')e.value='';else if(k=='⌫')e.value=e.value.slice(0,-1);else if(k=='=')e.value=String(ev(e.value));else e.value+=k}
+function addPay(n){const o=ord(n);askPay(t('addp'),bal(o),v=>{o.pay=(o.pay||[]).concat({d:today(),a:v});o.adv=o.pay.reduce((x,p)=>x+p.a,0);save();ref(n)})}
+function payCust(cid){const owed=D.o.filter(o=>o.cid==cid&&bal(o)>0).reduce((a,o)=>a+bal(o),0);
+ askPay(t('receive'),owed,amt=>{let rem=amt;const ords=D.o.filter(o=>o.cid==cid&&bal(o)>0).sort((a,b)=>a.n-b.n);
+  for(const o of ords){if(rem<=0)break;const take=Math.min(bal(o),rem);o.pay=(o.pay||[]).concat({d:today(),a:take});o.adv=(o.adv||0)+take;rem-=take}
+  save();toast('saved');vRep()});
+}
+function ordView(n){const o=ord(n),c=cust(o),b=bal(o),rd=os(o)==4;VW=n;
+ $('#sh').innerHTML=`<h2>#${onum(n)} ${sym(o.g)} ${E(c.n)} <button class="chip" style="float:right" onclick="ur(${n})">${o.ur?'★':'☆'}</button></h2><p class="mut">${E(c.p)} · ${E(c.a)}</p>
+ <div class="g2"><div><div class="mut">${t('dl')}</div><b>${fd(o.dl)||'-'}</b></div><div><div class="mut">${t('bal')}</div><b>₹${b}</b> <span class="bd ${b<=0?'p':o.adv>0?'':'u'}">${t(pst(o))}</span></div></div>
+ <p>${t('tot')} ₹${tot(o)} · ${t('adv')} ₹${o.adv} <button class="btn sm sec" onclick="addPay(${n})">＋ ${t('addp')}</button></p>${(o.pay||[]).map(p=>`<div class="mut">${fd(p.d)} — ₹${p.a}</div>`).join('')}${custBal(o.cid,o.n)>0?`<p class="mut">${t('prevbal')}: ₹${custBal(o.cid,o.n)}</p>`:''}
+ ${hasT(o)?trk(o,'t'):''}${hasB(o)?trk(o,'b'):''}
+ <h3>${t('orders')}</h3>${o.it.map(i=>`<div class="item"><div><b>${E(ln(i.su||'—'))}${i.bt?' + '+E(ln(i.bt)):''}${i.pn?' ('+E(ln(i.pn))+')':''}</b><div class="mut">${[i.ac.map(a=>ln(a)).join(', '),i.sl&&ln(i.sl),i.nk&&ln(i.nk)].filter(Boolean).map(E).join(' · ')}${(i.ab||[]).length?' | '+(i.ab||[]).map(a=>E(ln(a))).join(', '):''}</div></div><b>₹${i.pr}</b></div>`).join('')}
+ <h3>${t('meas')}</h3>${D.ms.filter(d=>o.m[d.k]&&alw(d,o.g)).map(d=>`<div class="item"><span>${E(ln(lab(d,o.g)))}</span><b>${E(o.m[d.k])}</b></div>`).join('')}${o.nt?`<p>📝 ${E(o.nt)}</p>`:''}
+ <div class="chips" style="margin-top:10px"><button class="chip" onclick="showSl(${n},'s')">🧾 ${t('tslip')}</button><button class="chip" onclick="showSl(${n},'r')">🧾 ${t('recp')}</button>${rd&&c.p?`<a class="chip on" target="_blank" rel="noopener" href="${waurl(o,c,'r')}">💬 ${t('wa_r')}</a>`:''}${b>0&&c.p?`<a class="chip" target="_blank" rel="noopener" href="${waurl(o,c,'b')}">💬 ${t('wa_b')}</a>`:''}</div><div class="g2" style="margin-top:10px"><button class="btn sec" onclick="mclose()">${t('close')}</button><button class="btn sec" style="color:#c8323c" onclick="delOrder(${n})">🗑 ${t('delo')}</button></div>`;$('#md').classList.add('on')}
+function vTrack(){const td=today(),a=D.o.filter(o=>os(o)<5),F=[['all','tf_all'],['td','tf_td'],['late','tf_late'],['rd','fr'],['dn','fdl'],['im','fim']].map(x=>[x[0],t(x[1])]);
+ $('#mn').innerHTML=`<div class="sg"><div class="sb"><b>${a.filter(o=>o.dl==td).length}</b>${t('tf_td')}</div><div class="sb"><b style="color:#c8323c">${a.filter(o=>o.dl&&o.dl<td).length}</b>${t('tf_late')}</div><div class="sb"><b>${a.filter(o=>o.ur).length}</b>${t('urg')}</div><div class="sb"><b>${a.filter(o=>os(o)==4).length}</b>${t('fr')}</div></div>
+ <div class="card"><input id="q" placeholder="${t('sq')}" value="${E(TQ)}" oninput="TQ=this.value;fillT()"><div class="chips" style="margin-top:10px">${F.map(f=>`<button class="chip ${TF==f[0]?'on':''}" onclick="TF='${f[0]}';vTrack()">${E(f[1])}</button>`).join('')}</div></div><div id="tl"></div>`;fillT()}
+function fillT(){const td=today(),q=TQ.trim().toLowerCase();
+ const l=D.o.filter(o=>{const c=cust(o),s=os(o);if(q&&!(c.n.toLowerCase().includes(q)||String(o.n)==q||onum(o.n).toLowerCase()==q))return false;
+  if(TF=='td')return s<5&&o.dl==td;if(TF=='late')return s<5&&o.dl&&o.dl<td;if(TF=='rd')return s==4;if(TF=='dn')return s==5;if(TF=='im')return s<5&&o.ur;return true})
+  .sort((x,y)=>(os(x)==5)-(os(y)==5)||(!!y.ur-!!x.ur)||String(x.dl||'9').localeCompare(String(y.dl||'9')));
+ $('#tl').innerHTML=l.length?l.map(o=>{const c=cust(o),b=bal(o),lt=os(o)<5&&o.dl&&o.dl<td;
+  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div onclick="ordView(${o.n})" style="cursor:pointer;flex:1"><b>${o.ur?'★ ':''}#${onum(o.n)} ${sym(o.g)} ${E(c.n)}</b><div class="mut"${lt?' style="color:#c8323c;font-weight:700"':''}>${t('dl')}: ${fd(o.dl)||'-'} · ${t('bal')}: ₹${b} <span class="bd ${b<=0?'p':o.adv>0?'':'u'}">${t(pst(o))}</span></div></div><button class="chip" onclick="ur(${o.n})">${o.ur?'★':'☆'}</button></div>
+  ${hasT(o)?trk(o,'t'):''}${hasB(o)?trk(o,'b'):''}<div class="chips" style="margin-top:8px">${os(o)==4&&c.p?`<a class="chip on" target="_blank" rel="noopener" href="${waurl(o,c,'r')}">💬 ${t('wa_r')}</a>`:''}${b>0&&c.p&&os(o)<5?`<a class="chip" target="_blank" rel="noopener" href="${waurl(o,c,'b')}">💬 ${t('wa_b')}</a>`:''}<button class="chip" onclick="ordView(${o.n})">📋 ${t('viewo')}</button></div></div>`}).join(''):`<p class="mut">${t('nn')}</p>`}
+/* ---- reports + pending ---- */
+const mon=d=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()-(x.getDay()+6)%7);return iso(x)},ky=d=>RP=='d'?d:RP=='w'?mon(d):RP=='m'?d.slice(0,7):d.slice(0,4),pays=o=>o.pay||(o.adv?[{d:o.d,a:o.adv}]:[]);
+function bars(v,lb,c){const m=Math.max(...v,1),w=300/v.length;return `<svg viewBox="0 0 320 160" style="width:100%;color:var(--txt)">`+v.map((x,i)=>{const h=x/m*100,x0=10+i*w;return `<rect x="${x0+w*.15}" y="${125-h}" width="${w*.7}" height="${h}" fill="${c}" rx="2"/><text x="${x0+w/2}" y="${120-h}" font-size="10" text-anchor="middle" fill="currentColor">${x||''}</text><text x="${x0+w/2}" y="145" font-size="10" text-anchor="middle" fill="currentColor">${lb[i]}</text>`}).join('')+`<path d="M10 125H310" stroke="currentColor" opacity=".3"/></svg>`}
+function vRep(){const N={d:7,w:6,m:6,y:3}[RP],ks=[],ls=[],now=new Date();
+ for(let i=N-1;i>=0;i--){let dt=new Date(now.getFullYear(),now.getMonth(),now.getDate());if(RP=='d')dt.setDate(dt.getDate()-i);else if(RP=='w')dt.setDate(dt.getDate()-7*i);else if(RP=='m')dt=new Date(now.getFullYear(),now.getMonth()-i,1);else dt=new Date(now.getFullYear()-i,0,1);const k=ky(iso(dt));ks.push(k);ls.push(RP=='m'?k.slice(5)+'/'+k.slice(2,4):RP=='y'?k:k.slice(8)+'/'+k.slice(5,7))}
+ const sa=ks.map(k=>D.o.filter(o=>ky(o.d)==k).reduce((a,o)=>a+tot(o),0)),pa=ks.map(k=>D.o.reduce((a,o)=>a+pays(o).filter(p=>ky(p.d)==k).reduce((x,p)=>x+p.a,0),0)),cn=D.o.filter(o=>ky(o.d)==ks[N-1]).length;
+ const pend={};D.o.forEach(o=>{const b=bal(o);if(b>0){(pend[o.cid]=pend[o.cid]||{c:cust(o),b:0,o:null}).b+=b;pend[o.cid].o=o}});const pl=Object.values(pend).sort((x,y)=>y.b-x.b);
+ $('#mn').innerHTML=`<div class="card"><div class="chips">${['d','w','m','y'].map(x=>`<button class="chip ${RP==x?'on':''}" onclick="RP='${x}';vRep()">${t('r'+x)}</button>`).join('')}</div>
+ <div class="sg" style="margin:12px 0 0"><div class="sb"><b>${cn}</b>${t('orders')}</div><div class="sb"><b>${sa[N-1]}</b>${t('earn')}</div><div class="sb"><b>${pa[N-1]}</b>${t('col')}</div><div class="sb"><b>${D.o.reduce((a,o)=>a+Math.max(0,bal(o)),0)}</b>${t('pend')}</div></div></div>
+ <div class="card"><h2>${t('rp')}</h2>${bars(pa,ls,'#e0b04f')}</div><div class="card"><h2>${t('rs')}</h2>${bars(sa,ls,'#b8405a')}</div>
+ <div class="card"><h2>${t('pendt')} (${pl.length})</h2>${pl.map(p=>`<div class="item"><div><b>${sym(p.c.g)} ${E(p.c.n)}</b><div class="mut">${E(p.c.p)}</div></div><div style="display:flex;gap:6px;align-items:center"><b>₹${p.b}</b> <button class="chip on" onclick="payCust(${p.c.id})">💰 ${t('receive')}</button>${p.c.p?`<a class="chip" target="_blank" rel="noopener" href="${waurl(p.o,p.c,'b')}">💬</a>`:''}</div></div>`).join('')||`<p class="mut">${t('nn')}</p>`}</div>`}
+/* ---- settings ---- */
+let SD=null,SET=null;
+const sd=()=>{SD={shop:D.s.shop,own:D.s.own,ph:D.s.ph,ad:D.s.ad,em:D.s.em,tp:D.s.tp,px:D.s.px||'',L:D.s.L,stg:D.stg.map(x=>ln(x))}};
+function dirtySet(){if(!SD)return false;
+ if(SET=='lang')return SD.L!==D.s.L;
+ if(SET=='shop')return SD.shop!==D.s.shop||SD.own!==D.s.own||cleanPhone(SD.ph)!==cleanPhone(D.s.ph)||SD.ad!==D.s.ad||SD.em!==D.s.em||SD.tp!==D.s.tp||(SD.px||'').toUpperCase()!==(D.s.px||'');
+ if(SET=='stage')return SD.stg.some((x,i)=>x!==ln(D.stg[i]));
+ return false}
+function openSet(k){SET=k;if(['lang','shop','stage'].includes(k))sd();vSet()}
+function backSet(force){if(!force&&dirtySet()){cf(t('unsaved'),()=>{SET=null;SD=null;vSet()});return}SET=null;SD=null;vSet()}
+function saveLang(){D.s.L=SD.L;save();sd();toast('saved');vSet()}
+function saveProf(){if(SD.ph&&!validPhone(SD.ph)){const e=$('#phe');e.style.display='block';e.textContent=t('phbad');return}Object.assign(D.s,{shop:SD.shop,own:SD.own,ph:cleanPhone(SD.ph),ad:SD.ad,em:SD.em,tp:SD.tp,px:(SD.px||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)});save();sd();toast('saved');vSet()}
+function saveStg(){D.stg=D.stg.map((x,i)=>SD.stg[i]&&SD.stg[i]!==ln(x)?trio(SD.stg[i]):x);save();sd();toast('saved');vSet()}
+const SETMENU=[['lang','🌐'],['shop','🏪'],['suit','🧵'],['stage','📍'],['acct','🔐'],['bk','💾']];
+function vSet(){if(!SET){$('#mn').innerHTML=`<div class="card">${SETMENU.map(x=>`<div class="item" onclick="openSet('${x[0]}')" style="cursor:pointer"><b>${x[1]} ${t(x[0]=='shop'?'prof':x[0]=='suit'?'lists':x[0]=='stage'?'stgs':x[0]=='acct'?'account':x[0])}</b><span class="mut">›</span></div>`).join('')}</div>`;return}
+ const back=`<button class="chip" onclick="backSet()">← ${t('back')}</button>`;
+ if(SET=='lang'){$('#mn').innerHTML=`<div class="card">${back}<h2>🌐 ${t('lang')}</h2><div class="chips">${LN.map((n,i)=>`<button class="chip ${i==SD.L?'on':''}" onclick="SD.L=${i};vSet()">${n}</button>`).join('')}</div><button class="btn" onclick="saveLang()">✔ ${t('saveb')}</button></div>`;return}
+ if(SET=='shop'){const p=(k,f,ty)=>`<label>${t(k)}</label><input ${ty||''} value="${E(SD[f])}" oninput="SD.${f}=${f=='ph'?'cleanPhone(this.value).slice(0,10)':'this.value'};this.value=SD.${f}">`;
+  $('#mn').innerHTML=`<div class="card">${back}<h2>🏪 ${t('prof')}</h2>${p('shop','shop')}${p('own','own')}${p('shopph','ph','inputmode="numeric" maxlength="10"')}<p id="phe" class="mut" style="color:#c8323c;display:none"></p>${p('shopad','ad')}${p('em','em')}<label>${t('px')}</label><input value="${E(SD.px)}" maxlength="5" style="text-transform:uppercase" oninput="SD.px=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"><p class="mut">${t('pxh')}</p><label>${t('tp')}</label><div class="chips">${[['l','tl'],['g','tg_'],['b','tb']].map(x=>`<button class="chip ${SD.tp==x[0]?'on':''}" onclick="SD.tp='${x[0]}';vSet()">${t(x[1])}</button>`).join('')}</div><button class="btn" onclick="saveProf()">✔ ${t('saveb')}</button><button class="btn sec" onclick="th()">🌓 ${t('theme')}</button></div>`;return}
+ if(SET=='suit'){const gl=(D.s.tp!='g'?['f']:[]).concat(D.s.tp!='l'?['m']:[]);
+  $('#mn').innerHTML=`<div class="card">${back}<h2>🧵 ${t('lists')}</h2>${gl.map(g=>['su','bt'].map(l=>`<label>${sym(g)} ${t('l_'+l)}</label><div class="chips">${chips(l+'_'+g,()=>0,()=>'',1)}</div>`).join('')
+  +`<label>${sym(g)} ${t('acct')}</label><div class="chips">${chips('ac_'+g+'_t',()=>0,()=>'',1)}</div>`
+  +`<label>${sym(g)} ${t('accb')}</label><div class="chips">${chips('ac_'+g+'_b',()=>0,()=>'',1)}</div>`
+  +['sl','nk'].map(l=>`<label>${sym(g)} ${t('l_'+l)}</label><div class="chips">${chips(l+'_'+g,()=>0,()=>'',1)}</div>`).join('')).join('')}<label>${t('l_pn')}</label><div class="chips">${chips('pn',()=>0,()=>'',1)}</div></div>`;return}
+ if(SET=='stage'){$('#mn').innerHTML=`<div class="card">${back}<h2>📍 ${t('stgs')}</h2>${SD.stg.map((x,i)=>`<input style="margin:3px 0" value="${E(x)}" oninput="SD.stg[${i}]=this.value">`).join('')}<button class="btn" onclick="saveStg()">✔ ${t('saveb')}</button></div>`;return}
+ if(SET=='acct'){const linked=!!(U&&U.providers&&U.providers.includes('google.com')),hasPw=!!(U&&U.providers&&U.providers.includes('password'));
+  const idShown=U&&U.email&&!U.email.endsWith('@phone.meradarzi.invalid')?U.email:(D.s.ph?D.s.ph:(U&&U.email)||'');
+  $('#mn').innerHTML=`<div class="card">${back}<h2>🔐 ${t('account')}</h2>
+  <p>${t('signedas')}: <b>${E(idShown)}</b></p>
+  <p>${t('recov')}: ${linked?`<b style="color:var(--ok)">${t('linked')}</b>`:`<b style="color:#c8323c">${t('notlinked')}</b> <button class="btn sm sec" onclick="linkG()">${t('linkg')}</button>`}</p>
+  <hr style="opacity:.3;margin:10px 0">
+  <h3>${t('chpw')}</h3>
+  ${hasPw?`<label>${t('curpw')}</label><div class="pwwrap"><input id="cp1" type="password"></div><label>${t('newpw')}</label><div class="pwwrap"><input id="cp2" type="password"></div><label>${t('cpw')}</label><div class="pwwrap"><input id="cp3" type="password"></div><button class="btn" onclick="chPw()">${t('update')}</button>`
+   :`<p class="mut">${t('setpwinfo')}</p><label>${t('newpw')}</label><div class="pwwrap"><input id="cp2" type="password"></div><label>${t('cpw')}</label><div class="pwwrap"><input id="cp3" type="password"></div><button class="btn" onclick="setPw()">${t('setpw')}</button>`}
+  <p id="ae" style="color:#c8323c"></p>
+  <hr style="opacity:.3;margin:14px 0">
+  <button class="btn sec" onclick="doLogout()">🚪 ${t('logout')}</button></div>`;return}
+ if(SET=='bk'){const lastTxt=D.s.lastBk?fd(iso(new Date(D.s.lastBk))):t('never'),stale=!D.s.lastBk||(Date.now()-D.s.lastBk)>7*86400000;
+  $('#mn').innerHTML=`<div class="card">${back}<h2>💾 ${t('bk')}</h2>
+  <p class="mut">${t('bkexplain')}</p>
+  <p>${t(ON?'cloudon':'locsave')}</p>
+  <p>${t('lastbk')}: <b>${lastTxt}</b>${stale?` <span style="color:#c8323c">⚠ ${t('bkstale')}</span>`:''}</p>
+  <button class="btn" onclick="fullBk()">⬇ ${t('fullbk')}</button>
+  <div class="chips" style="margin-top:10px"><button class="chip" onclick="xp('c')">⬇ ${t('home')}</button><button class="chip" onclick="xp('o')">⬇ ${t('orders')}</button><button class="chip" onclick="xp('p')">⬇ ${t('pay1')}</button></div>
+  <button class="btn sec" style="margin-top:14px" onclick="bk()">${t('copy')}</button><textarea id="bt" rows="3" style="margin-top:10px" placeholder="${t('pasteh')}"></textarea>
+  <label style="margin-top:8px">${t('fullbk')}</label><input type="file" id="rf" accept="application/json" onchange="rfPick(this)">
+  <button class="btn sec" style="margin-top:8px" onclick="rs()">${t('rest')}</button></div>`;return}}
+const csv=r=>r.map(x=>x.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\n');
+function xp(k){const dl=(n,r)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv(r)],{type:'text/csv'}));a.download=n;a.click()};
+ if(k=='c')dl('customers-'+today()+'.csv',[['No','Name','Phone','Address','Gender','Date'].concat(D.ms.map(d=>ln(d.n)))].concat(D.c.map(c=>[c.no,c.n,c.p,c.a,c.g,c.d].concat(D.ms.map(d=>(c.m||{})[d.k]||'')))));
+ if(k=='o')dl('orders-'+today()+'.csv',[['Order','Customer','Date','Delivery','Items','Total','Paid','Balance','Top stage','Bottom stage','Note']].concat(D.o.map(o=>[onum(o.n),cust(o).n,o.d,o.dl,o.it.map(i=>ln(i.su)+(i.bt?'+'+ln(i.bt):'')).join('; '),tot(o),o.adv,bal(o),hasT(o)?sn(o.s1):'',hasB(o)?sn(o.s2):'',o.nt])));
+ if(k=='p'){const r=[['Order','Customer','Date','Amount']];D.o.forEach(o=>pays(o).forEach(p=>r.push([onum(o.n),cust(o).n,p.d,p.a])));dl('payments-'+today()+'.csv',r)}}
+function th(){const r=document.documentElement,dk=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dk?'light':'dark';D.s.th=r.dataset.theme;save()}
+function fullBk(){const s=JSON.stringify(D,strip);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+s],{type:'application/json'}));a.download='mera-darzi-backup-'+today()+'.json';a.click();D.s.lastBk=Date.now();save()}
+function bk(){const s=JSON.stringify(D,strip);$('#bt').value=s;$('#bt').select();try{navigator.clipboard.writeText(s)}catch(_){}D.s.lastBk=Date.now();save()}
+let RFILE=null;
+function rfPick(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{RFILE=r.result};r.readAsText(f)}
+function rs(){const raw=RFILE||$('#bt').value;RFILE=null;
+ let d;try{d=JSON.parse(raw)}catch(_){$('#bt').value='';toast('err');return}
+ if(!d||!Array.isArray(d.c)||!Array.isArray(d.o)||!d.s){toast('err');return}
+ const payCount=d.o.reduce((a,o)=>a+((o.pay||[]).length),0);
+ cf(`${d.c.length} ${t('cust2')}, ${d.o.length} ${t('orders')}, ${payCount} ${t('pay1')} — ${t('restoreq')}`,()=>{mergeRestore(d);toast('saved');vSet()});
+}
+function mergeRestore(d){
+ d.c.forEach(ic=>{const ex=D.c.find(x=>x.id==ic.id);if(!ex)D.c.push(ic);else if((ic.u||0)>(ex.u||0))Object.assign(ex,ic)});
+ d.o.forEach(io=>{const ex=D.o.find(x=>x.n==io.n);
+  if(!ex){D.o.push(io);return}
+  const keepPay=ex.pay||[];if((io.u||0)>(ex.u||0))Object.assign(ex,io);ex.pay=keepPay;
+  const seen=new Set((ex.pay||[]).map(p=>p.d+'|'+p.a));
+  (io.pay||[]).forEach(p=>{const k=p.d+'|'+p.a;if(!seen.has(k)){ex.pay=(ex.pay||[]).concat(p);seen.add(k)}});
+  ex.adv=(ex.pay||[]).reduce((a,p)=>a+p.a,0);
+ });
+ D.s.cn=Math.max(D.s.cn,(d.s&&d.s.cn)||0);D.s.bn=Math.max(D.s.bn,(d.s&&d.s.bn)||0);
+ fix();save();render();
+}
+/* ---- login + profile ---- */
+let OB={n:'',p:'',e:'',s:'',a:'',t:'l',px:'',dob:''},OB_PF=false;
+const msg=s=>{const e=$('#le');if(e)e.textContent=s};
+function gl(){window.CLOUD?CLOUD.google().catch(e=>msg(authErr(e))):msg('…')}
+let AK='email',AM='in',PWVIS=0;
+function authErr(e){const c=e&&e.code||'';
+ if(c=='auth/email-already-in-use')return t('ealready');
+ if(c=='auth/weak-password')return t('weakpw');
+ if(c=='auth/invalid-email')return t('bademail');
+ if(c=='auth/wrong-password'||c=='auth/invalid-credential'||c=='auth/user-not-found')return t('wrongpw');
+ if(c=='auth/too-many-requests')return t('toomany');
+ return (e&&e.message)||t('autherr')}
+function authGo(){
+ const id=($('#ai1').value||'').trim(),pw=$('#ai2').value||'';
+ if(AK=='mobile'&&!validPhone(id)){msg(t('phbad'));return}
+ if(AK=='email'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id)){msg(t('bademail'));return}
+ if(AM=='up'){if(pw.length<8){msg(t('weakpw'));return}if(pw!==($('#ai3').value||'')){msg(t('nomatch'));return}}
+ else if(!pw){msg(t('fill'));return}
+ const email=AK=='email'?id:cleanPhone(id)+'@phone.meradarzi.invalid';
+ msg('');
+ window.CLOUD?CLOUD.email(email,pw,AM=='up').catch(e=>msg(authErr(e))):msg('…');
+}
+function fpw(){const id=($('#ai1').value||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id)){msg(t('bademail'));return}
+ window.CLOUD?CLOUD.reset(id).then(()=>msg(t('resetsent'))).catch(e=>msg(authErr(e))):msg('…')}
+function linkG(){if(!window.CLOUD)return;CLOUD.linkGoogle().then(()=>{toast('saved');vSet()}).catch(e=>{const a=$('#ae');if(a)a.textContent=authErr(e)})}
+function chPw(){const cur=$('#cp1').value||'',n1=$('#cp2').value||'',n2=$('#cp3').value||'';if(n1.length<8){$('#ae').textContent=t('weakpw');return}if(n1!==n2){$('#ae').textContent=t('nomatch');return}
+ if(!window.CLOUD)return;CLOUD.changePw(cur,n1).then(()=>{toast('saved');vSet()}).catch(e=>$('#ae').textContent=authErr(e))}
+function setPw(){const n1=$('#cp2').value||'',n2=$('#cp3').value||'';if(n1.length<8){$('#ae').textContent=t('weakpw');return}if(n1!==n2){$('#ae').textContent=t('nomatch');return}
+ if(!window.CLOUD)return;CLOUD.setPw(n1).then(()=>{toast('saved');vSet()}).catch(e=>$('#ae').textContent=authErr(e))}
+function doLogout(){cf(t('logoutq'),()=>{
+ UN.forEach(f=>f());UN=[];
+ try{localStorage.removeItem('md_last')}catch(_){}
+ D=DEF();U=null;tab='track';SET=null;SD=null;OB={n:'',p:'',e:'',s:'',a:'',t:'l',px:'',dob:''};OB_PF=false;
+ if(window.CLOUD)CLOUD.out();
+ render();lock();
+})}
+function offc(){let u='';try{u=localStorage.getItem('md_last')}catch(_){}U={uid:u};loadD(KEY());lock();render()}
+function lock(){const e=$('#lk'),h=$('#sh3');let last='';try{last=localStorage.getItem('md_last')||''}catch(_){}
+ const hd=`<div style="text-align:center">${mark(BR,72)}<div class="br" style="font-size:28px;color:var(--txt)">मेरा दर्ज़ी</div></div>`,lg=`<div class="chips" style="justify-content:center;margin:12px 0">${LN.map((n,i)=>`<button class="chip ${i==L()?'on':''}" onclick="D.s.L=${i};lsave();lock()">${n}</button>`).join('')}</div>`;
+ if(ON&&!U){e.classList.add('on');
+  const idInput=AK=='email'?`<input id="ai1" type="email" placeholder="you@example.com">`:`<input id="ai1" inputmode="numeric" maxlength="10" placeholder="9876543210" oninput="this.value=cleanPhone(this.value).slice(0,10)">`;
+  h.innerHTML=hd+lg+`<button class="btn" onclick="gl()">G &nbsp;${t('gl')}</button>
+  <div class="chips" style="margin:14px 0 4px">${[['email','byEmail'],['mobile','byMobile']].map(x=>`<button class="chip ${AK==x[0]?'on':''}" onclick="AK='${x[0]}';msg('');lock()">${t(x[1])}</button>`).join('')}</div>
+  <label>${AK=='email'?t('em'):t('phone')}</label>${idInput}
+  <label>${t('pw')}</label><div class="pwwrap"><input id="ai2" type="${PWVIS?'text':'password'}"><button type="button" class="pweye" onclick="PWVIS=!PWVIS;lock()">${PWVIS?'🙈':'👁'}</button></div>
+  ${AM=='up'?`<label>${t('cpw')}</label><div class="pwwrap"><input id="ai3" type="${PWVIS?'text':'password'}"></div>`:''}
+  <p id="le" style="color:#c8323c"></p>
+  <button class="btn" onclick="authGo()">${t(AM=='up'?'cra':'enter')}</button>
+  <button class="btn sec" onclick="AM=AM=='up'?'in':'up';msg('');lock()">${t(AM=='up'?'haveacc':'newhere')}</button>
+  ${AK=='email'&&AM=='in'?`<button class="btn sec" onclick="fpw()">${t('fpw')}</button>`:''}
+  ${last?`<button class="btn sec" onclick="offc()">${t('coff')}</button>`:''}`;return}
+ if(!D.s.setup){e.classList.add('on');if(U&&!OB_PF){if(!OB.e)OB.e=U.email||'';if(!OB.p)OB.p=cleanPhone(U.phone||'');if(!OB.n)OB.n=U.name||'';OB_PF=true}if(!OB.px)OB.px=suggestPx(OB.s,OB.n);
+  const f=(k,key,ty)=>`<label>${t(k)}</label><input ${ty||''} value="${E(OB[key])}" oninput="OB.${key}=${key=='p'?'cleanPhone(this.value).slice(0,10)':'this.value'};this.value=OB.${key};${key=='s'?"if(!OB._pxm)OB.px=suggestPx(OB.s,OB.n)":''}">`;
+  h.innerHTML=hd+lg+`<h2>${t('ob')}</h2>${f('own','n')}${f('phone','p','inputmode="numeric" maxlength="10"')}<label>${t('dob')}</label><input type="date" value="${E(OB.dob)}" oninput="OB.dob=this.value">${f('em','e','type="email"')}${f('shop','s')}${f('shopad','a')}<label>${t('px')}</label><input value="${E(OB.px)}" maxlength="5" style="text-transform:uppercase" oninput="OB._pxm=1;OB.px=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"><p class="mut">${t('pxh')}</p><label>${t('tp')}</label><div class="chips">${[['l','tl'],['g','tg_'],['b','tb']].map(x=>`<button class="chip ${OB.t==x[0]?'on':''}" onclick="OB.t='${x[0]}';lock()">${t(x[1])}</button>`).join('')}</div><p id="le" style="color:#c8323c"></p><button class="btn" onclick="obgo()">${t('saveb')}</button>`;return}
+ tab='track';e.classList.remove('on')}
+function obgo(){if(!OB.n.trim()){msg(t('fill'));return}if(!validPhone(OB.p)){msg(t('phbad'));return}OB.p=cleanPhone(OB.p);
+ Object.assign(D.s,{own:OB.n.trim(),ph:OB.p.trim(),dob:OB.dob||'',em:OB.e.trim(),shop:OB.s.trim(),ad:OB.a.trim(),tp:OB.t,px:(OB.px||suggestPx(OB.s,OB.n)).trim(),setup:1});save();tab='track';$('#lk').classList.remove('on');render()}
+/* ---- start ---- */
+$('#hl').innerHTML=mark(BR,44);$('#sl').innerHTML=mark(BR,200);
+try{render();lock()}catch(e){console.error(e)}
+setTimeout(()=>$('#sp').classList.add('h'),3200);
+
+</script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,linkWithPopup,linkWithCredential,EmailAuthProvider,reauthenticateWithCredential,updatePassword,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,setDoc,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const c=window.MD_FIREBASE;
+if(c&&c.apiKey&&!/^PASTE/.test(c.apiKey)){
+ const app=initializeApp(c),auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+ window.CLOUD={google:()=>signInWithPopup(auth,new GoogleAuthProvider()),
+  email:(e,p,mk)=>mk?createUserWithEmailAndPassword(auth,e,p):signInWithEmailAndPassword(auth,e,p),
+  out:()=>signOut(auth),
+  linkGoogle:()=>linkWithPopup(auth.currentUser,new GoogleAuthProvider()),
+  changePw:async(cur,next)=>{const cred=EmailAuthProvider.credential(auth.currentUser.email,cur);await reauthenticateWithCredential(auth.currentUser,cred);await updatePassword(auth.currentUser,next)},
+  setPw:async(next)=>{await linkWithCredential(auth.currentUser,EmailAuthProvider.credential(auth.currentUser.email,next))},
+  reset:e=>sendPasswordResetEmail(auth,e),
+  set:(p,id,o)=>setDoc(doc(db,'users',auth.currentUser.uid,p,String(id)),o),
+  listen:(p,cb)=>onSnapshot(collection(db,'users',auth.currentUser.uid,p),s=>{const r=[];s.docChanges().forEach(ch=>{if(ch.type!='removed'&&!ch.doc.metadata.hasPendingWrites)r.push(ch.doc.data())});if(r.length)cb(r)})};
+ onAuthStateChanged(auth,u=>window.onAuth(u?{uid:u.uid,email:u.email,phone:u.phoneNumber,name:u.displayName,providers:u.providerData.map(p=>p.providerId)}:null));
+}
+</script>
+</body>
+</html>
