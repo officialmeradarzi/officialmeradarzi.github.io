@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.officialmeradarzi.twa",
+        "sha256_cert_fingerprints": ["97:8F:A7:96:10:CC:5A:71:C0:5B:DF:F0:8C:96:5A:21:CD:C9:06:0E:17:5B:7F:50:5D:04:78:78:65:93:BE:5A"]
+      }
+    }]
