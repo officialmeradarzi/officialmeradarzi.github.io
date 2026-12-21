@@ -188,6 +188,8 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 .pseg button{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:inherit;font-size:12px;font-weight:600;padding:7px 2px;border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .pseg button.dn{background:color-mix(in srgb,var(--ok) 16%,var(--bg));border-color:var(--ok);color:var(--ok)}
 .pseg button.on{background:var(--tape);border-color:var(--tape);color:#4a0d1a}
+ .ost{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--line) 18%,transparent)}
+ .ost .wait{margin:6px 0 0;font-size:14px}.ost .btn{margin:8px 0 0}
 @media(max-width:400px){.tots{grid-template-columns:repeat(3,1fr)}.tots .calcb{grid-column:1/-1;flex-direction:row;gap:8px;padding:8px}.tots .calcb span{font-size:13px}.tots b{font-size:16px}}
 </style>
 </head>
@@ -324,7 +326,7 @@ topf:'ऊपर (सूट / कुर्ती / ब्लाउज़)|Top (su
 bot:'नीचे (सलवार / प्लाज़ो)|Bottom (salwar / palazzo)|ਥੱਲੇ (ਸਲਵਾਰ / ਪਲਾਜ਼ੋ)|Neeche (salwar / palazzo)',
 topm:'ऊपर (कुर्ता / शर्ट)|Top (kurta / shirt)|ਉੱਪਰ (ਕੁੜਤਾ / ਸ਼ਰਟ)|Upar (kurta / shirt)',botm:'नीचे (पजामा / पैंट)|Bottom (pajama / pant)|ਥੱਲੇ (ਪਜਾਮਾ / ਪੈਂਟ)|Neeche (pajama / pant)',
 delc:'ग्राहक और नाप हटाएँ|Delete customer & measurements|ਗਾਹਕ ਤੇ ਮਾਪ ਹਟਾਓ|Customer aur naap hatao',delcq:'इस ग्राहक का पूरा रिकॉर्ड और सारे नाप हटाएँ? पुराने ऑर्डर बने रहेंगे।|Delete this customer and all their measurements? Old orders will stay.|ਕੀ ਇਸ ਗਾਹਕ ਦਾ ਪੂਰਾ ਰਿਕਾਰਡ ਤੇ ਸਾਰੇ ਮਾਪ ਹਟਾਈਏ? ਪੁਰਾਣੇ ਆਰਡਰ ਰਹਿਣਗੇ।|Is customer ka poora record aur saare naap hatayein? Purane order rahenge.',
-addt:'कुल बिल में जोड़ें (+)|Add to total bill (+)|ਕੁੱਲ ਬਿੱਲ ਵਿੱਚ ਜੋੜੋ (+)|Total bill me jodo (+)',subo:'सब-ऑर्डर|Sub orders|ਸਬ-ਆਰਡਰ|Sub orders',
+addt:'कुल बिल में जोड़ें (+)|Add to total bill (+)|ਕੁੱਲ ਬਿੱਲ ਵਿੱਚ ਜੋੜੋ (+)|Total bill me jodo (+)',subo:'सब-ऑर्डर|Sub orders|ਸਬ-ਆਰਡਰ|Sub orders',ost:'ऑर्डर स्टेटस|Order status|ਆਰਡਰ ਸਟੇਟਸ|Order status',auto:'अपने आप|auto|ਆਪਣੇ ਆਪ|apne aap',wfor:'इंतज़ार|Waiting for|ਉਡੀਕ|Intezaar',dlvb:'डिलीवर करें|Mark delivered|ਡਿਲੀਵਰ ਕਰੋ|Deliver karo',nrd:'सब तैयार होने पर ही डिलीवरी होगी|Delivery opens when every part is ready|ਸਭ ਤਿਆਰ ਹੋਣ ਤੇ ਹੀ ਡਿਲੀਵਰੀ|Sab taiyar hone par hi delivery',
 tp1:'ऊपर|Top|ਉੱਪਰ|Upar',bt1:'नीचे|Bottom|ਥੱਲੇ|Neeche',anot:'+ एक और पीस जोड़ें|+ Add another piece|+ ਇੱਕ ਹੋਰ ਪੀਸ ਜੋੜੋ|+ Ek aur piece jodo',
 usea:'एडवांस = यह रकम|Set as advance|ਐਡਵਾਂਸ = ਇਹ ਰਕਮ|Advance = yeh rakam',adda:'एडवांस में जोड़ें (+)|Add to advance (+)|ਐਡਵਾਂਸ ਵਿੱਚ ਜੋੜੋ (+)|Advance me jodo (+)',useb:'बाकी = यह रकम|Set as balance|ਬਾਕੀ = ਇਹ ਰਕਮ|Baaki = yeh rakam',
 overamt:'रकम कुल से ज़्यादा है|Amount is more than the total|ਰਕਮ ਕੁੱਲ ਤੋਂ ਵੱਧ ਹੈ|Amount total se zyada hai',noprice:'पहले सिलाई का रेट डालें|Enter the stitching price first|ਪਹਿਲਾਂ ਸਿਲਾਈ ਦਾ ਰੇਟ ਪਾਓ|Pehle silai ka rate daalo',
@@ -677,20 +679,30 @@ const pst=o=>bal(o)<=0?'pdd':o.adv>0?'par':'unp';
 /* Owner tracking shows Cutting → Stitching → Ready → Delivered. Stage numbers stay 0-5 so the worker flow is unchanged; "Finishing" (3) is shown as Stitching. */
 const TV=[1,2,4,5],effS=c=>c==3?2:c,nextS=c=>c<1?1:c<2?2:c<4?4:5,prevS=c=>c>=5?4:c>=4?2:c>=2?1:0;
 const hasP=(i,p)=>p=='t'?!!i.su:!!i.bt,pS=(o,j,k)=>Math.max(o.it[j][k]||0,o[k]||0);
-function trk(o,p){const k=p=='t'?'s1':'s2',cur=o[k]||0,ef=effS(cur),h=[...(o.h||[])].reverse().find(x=>x.p==p&&x.i==null),nm=E(partNm(o,p)),pos=ef?TV.indexOf(ef)+1:0;
- return `<div class="pr"><b>${nm}</b> · ${E(sn(ef))}${h?` <span class="mut">${ft(h.t)}${h.by&&wById(h.by)?' · 👷 '+E(wById(h.by).n):''}</span>`:''}<div class="dots">${TV.map(v=>`<i class="${ef>v?'dn':ef==v?'on':''}" title="${E(sn(v))}"></i>`).join('')}</div><div class="bar"><b style="width:${pos/TV.length*100}%"></b></div><div class="g2" style="margin-top:6px">${cur<5?`<button class="btn" style="margin:0" onclick="stp(${o.n},'${p}')">${t('next')}: ${E(sn(nextS(cur)))}</button>`:'<span></span>'}${h?`<button class="btn sec" style="margin:0" onclick="und(${o.n},'${p}')">↶ ${t('und')}</button>`:''}</div></div>`}
-function pieceTrk(o){if(!o.it||o.it.length<2)return '';
+/* Parts (top/bottom) and sub orders only go up to Ready. Delivery is one action for the whole order and opens only when every part of every sub order is Ready. */
+const TP=[1,2,4],multi=o=>o.it&&o.it.length>1;
+function trk(o,p){const k=p=='t'?'s1':'s2',cur=Math.min(o[k]||0,4),ef=effS(cur),h=[...(o.h||[])].reverse().find(x=>x.p==p&&x.i==null),nm=E(partNm(o,p)),pos=ef?TP.indexOf(ef)+1:0,dl=os(o)>=5;
+ return `<div class="pr"><b>${nm}</b> · ${E(sn(ef))}${h?` <span class="mut">${ft(h.t)}${h.by&&wById(h.by)?' · 👷 '+E(wById(h.by).n):''}</span>`:''}<div class="dots">${TP.map(v=>`<i class="${ef>v?'dn':ef==v?'on':''}" title="${E(sn(v))}"></i>`).join('')}</div><div class="bar"><b style="width:${pos/TP.length*100}%"></b></div>${dl?'':`<div class="g2" style="margin-top:6px">${cur<4?`<button class="btn" style="margin:0" onclick="stp(${o.n},'${p}')">${t('next')}: ${E(sn(nextS(cur)))}</button>`:`<span class="okmsg">✔ ${E(sn(4))}</span>`}${h?`<button class="btn sec" style="margin:0" onclick="und(${o.n},'${p}')">↶ ${t('und')}</button>`:''}</div>`}</div>`}
+function pending(o){const r=[];
+ o.it.forEach((it,j)=>['t','b'].forEach(p=>{const k=p=='t'?'s1':'s2';if(hasP(it,p)&&pS(o,j,k)<4)r.push((multi(o)?'#'+serO(o,j)+' ':'')+t(p=='t'?'tp1':'bt1')+' ('+sn(effS(pS(o,j,k)))+')')}));return r}
+function ordSt(o){const s=os(o),ef=effS(s),pos=ef?TV.indexOf(ef)+1:0,pd=s<4?pending(o):[];
+ return `<div class="ost"><b>📦 ${t('ost')}: ${E(sn(ef))}</b> <span class="mut">(${t('auto')})</span><div class="dots">${TV.map(v=>`<i class="${ef>v?'dn':ef==v?'on':''}" title="${E(sn(v))}"></i>`).join('')}</div><div class="bar"><b style="width:${pos/TV.length*100}%"></b></div>
+ ${s>=5?`<div class="g2"><span class="okmsg">✔ ${E(sn(5))}</span><button class="btn sec" onclick="undlv(${o.n})">↶ ${t('und')}</button></div>`:s==4?`<button class="btn" onclick="dlv(${o.n})">🚚 ${t('dlvb')}</button>`:`<p class="mut wait">⏳ ${t('wfor')}: ${pd.map(E).join(', ')}</p><p class="mut wait">🔒 ${t('nrd')}</p>`}</div>`}
+function dlv(n){const o=ord(n);if(!o||os(o)!=4)return;const go2=()=>{['t','b'].forEach(p=>{const k=p=='t'?'s1':'s2';if(p=='t'?hasT(o):hasB(o)){o[k]=5;o.it.forEach(x=>{if(hasP(x,p))x[k]=5})}});o.h=o.h||[];o.h.push({p:'d',s:5,t:Date.now()});save();ref(n);toast('st4')};
+ if(bal(o)>0)cf(t('cfd').replace('{b}',bal(o)),go2);else go2()}
+function undlv(n){const o=ord(n);if(!o||os(o)<5)return;['s1','s2'].forEach(k=>{if(o[k]>=5)o[k]=4;o.it.forEach(x=>{if(x[k]>=5)x[k]=4})});o.h=o.h||[];o.h.push({p:'d',s:4,t:Date.now()});save();ref(n)}
+function trkAll(o){return (multi(o)?'':(hasT(o)?trk(o,'t'):'')+(hasB(o)?trk(o,'b'):''))+pieceTrk(o)+ordSt(o)}
+function pieceTrk(o){if(!multi(o))return '';
  const done=j=>['t','b'].every(p=>!hasP(o.it[j],p)||pS(o,j,p=='t'?'s1':'s2')>=4),rd=o.it.filter((_,j)=>done(j)).length;
- return `<div class="pcs"><div class="pch"><b>🧩 ${t('subo')}</b><span class="bd ${rd==o.it.length?'p':''}">${rd}/${o.it.length} ${t('fr')}</span></div>${o.it.map((it,j)=>`<div class="pcr"><div class="pcn"><b>${t('pcs1')} ${j+1}</b> <span class="mut">${E([it.su&&ln(it.su),it.bt&&ln(it.bt)].filter(Boolean).join(' + '))}${num(it.qty||1)>1?' × '+num(it.qty||1):''}</span>${done(j)?' <span class="ok">✔</span>':''}</div>
- ${['t','b'].filter(p=>hasP(it,p)).map(p=>{const k=p=='t'?'s1':'s2',ef=effS(pS(o,j,k));return `<div class="pst"><span class="pl">${t(p=='t'?'tp1':'bt1')}</span><div class="pseg" role="group" aria-label="${t('pcs1')} ${j+1} ${t(p=='t'?'tp1':'bt1')}">${TV.slice(0,3).map(v=>`<button class="${ef>v?'dn':ef==v?'on':''}" aria-pressed="${ef>=v}" ${(o[k]||0)>=5?'disabled':''} onclick="pset(${o.n},${j},'${p}',${v})">${ef>v?'✔ ':''}${E(sn(v))}</button>`).join('')}</div></div>`}).join('')}</div>`).join('')}</div>`}
+ return `<div class="pcs"><div class="pch"><b>🧩 ${t('subo')}</b><span class="bd ${rd==o.it.length?'p':''}">${rd}/${o.it.length} ${t('fr')}</span></div>${o.it.map((it,j)=>`<div class="pcr"><div class="pcn"><b>#${E(serO(o,j))}</b> <span class="mut">${E([it.su&&ln(it.su),it.bt&&ln(it.bt)].filter(Boolean).join(' + '))}${num(it.qty||1)>1?' × '+num(it.qty||1):''}</span>${done(j)?' <span class="ok">✔</span>':''}</div>
+ ${['t','b'].filter(p=>hasP(it,p)).map(p=>{const k=p=='t'?'s1':'s2',ef=effS(pS(o,j,k));return `<div class="pst"><span class="pl">${t(p=='t'?'tp1':'bt1')}</span><div class="pseg" role="group" aria-label="${E(serO(o,j))} ${t(p=='t'?'tp1':'bt1')}">${TV.slice(0,3).map(v=>`<button class="${ef>v?'dn':ef==v?'on':''}" aria-pressed="${ef>=v}" ${(o[k]||0)>=5?'disabled':''} onclick="pset(${o.n},${j},'${p}',${v})">${ef>v?'✔ ':''}${E(sn(v))}</button>`).join('')}</div></div>`}).join('')}</div>`).join('')}</div>`}
 function pset(n,j,p,v){const o=ord(n),k=p=='t'?'s1':'s2';if(!o||(o[k]||0)>=5)return;const cur=effS(pS(o,j,k));if(cur==v)v=prevS(v);
  if(v<(o[k]||0)){o.it.forEach((x,i)=>{if(i!=j&&hasP(x,p))x[k]=pS(o,i,k)});o[k]=v}
  o.it[j][k]=v;const m=Math.min(...o.it.map((x,i)=>hasP(x,p)?pS(o,i,k):9));if(m<9&&m>(o[k]||0))o[k]=m;
  o.h=o.h||[];o.h.push({p,s:v,t:Date.now(),i:j});save();ref(n)}
 function ref(n){if(VW==n&&$('#md').classList.contains('on'))ordView(n);if(tab=='track')vTrack()}
-function stp(n,p){const o=ord(n),k=p=='t'?'s1':'s2';if((o[k]||0)>=5)return;const go2=()=>{o[k]=nextS(o[k]||0);o.h=o.h||[];o.h.push({p,s:o[k],t:Date.now()});save();ref(n);if(o[k]==5)toast('st4')};
- if(o[k]==4&&bal(o)>0)cf(t('cfd').replace('{b}',bal(o)),go2);else go2()}
-function und(n,p){const o=ord(n),k=p=='t'?'s1':'s2',i=(o.h||[]).map(x=>x.p==p&&x.i==null).lastIndexOf(true);if(i<0)return;o.h.splice(i,1);o[k]=prevS(o[k]||0);save();ref(n)}
+function stp(n,p){const o=ord(n),k=p=='t'?'s1':'s2';if((o[k]||0)>=4)return;o[k]=nextS(o[k]||0);o.h=o.h||[];o.h.push({p,s:o[k],t:Date.now()});save();ref(n)}
+function und(n,p){const o=ord(n),k=p=='t'?'s1':'s2',i=(o.h||[]).map(x=>x.p==p&&x.i==null).lastIndexOf(true);if(i<0||os(o)>=5)return;o.h.splice(i,1);o[k]=prevS(o[k]||0);save();ref(n)}
 function ur(n){const o=ord(n);o.ur=!o.ur;save();ref(n)}
 function delOrder(n){cf(t('delq'),()=>{const i=D.o.findIndex(x=>x.n==n);if(i>=0)D.o.splice(i,1);delete SY['orders'+n];tombAdd(n);save();tombFlush();mclose();if(tab=='track')vTrack();else if(tab=='rep')vRep();toast('saved')})}
 function asg(n,wid){const o=ord(n),w=wById(wid);if(!o)return;o.w=w?String(w.id):'';o.wn=w?w.n:'';o.cn=cust(o).n;save();ref(n);toast('saved')}
@@ -711,7 +723,7 @@ function ordView(n){const o=ord(n),c=cust(o),b=bal(o),rd=os(o)==4;VW=n;
  $('#sh').innerHTML=`<h2>#${onumO(o)} ${sym(o.g)} ${E(c.n)} <button class="chip" style="float:right" onclick="ur(${n})">${o.ur?'★':'☆'}</button></h2><p class="mut">${E(c.p)} · ${E(c.a)}</p>
  <div class="g2"><div><div class="mut">${t('dl')}</div><b>${fd(o.dl)||'-'}</b></div><div><div class="mut">${t('bal')}</div><b>₹${money(b)}</b> <span class="bd ${b<=0?'p':o.adv>0?'':'u'}">${t(pst(o))}</span></div></div>
  <p>${t('tot')} ₹${money(tot(o))} · ${t('adv')} ₹${money(o.adv)} <button class="btn sm sec" onclick="addPay(${n})">＋ ${t('addp')}</button></p>${(o.pay||[]).map(p=>`<div class="mut">${fd(p.d)} — ₹${p.a}</div>`).join('')}${custBal(o.cid,o.n)>0?`<p class="mut">${t('prevbal')}: ₹${custBal(o.cid,o.n)}</p>`:''}
- ${hasT(o)?trk(o,'t'):''}${hasB(o)?trk(o,'b'):''}${pieceTrk(o)}
+ ${trkAll(o)}
  <h3>👷 ${t('assign')}</h3>${assignChips(o.w,id=>`asg(${n},'${id}')`,1)}
  <h3>${t('orders')}</h3>${o.it.map(i=>`<div class="item"><div><b>${E(ln(i.su||'—'))}${i.bt?' + '+E(ln(i.bt)):''}${i.pn?' ('+E(ln(i.pn))+')':''}${num(i.qty||1)>1?' × '+num(i.qty||1):''}</b><div class="mut">${[(i.ac||[]).map(a=>ln(a)).join(', '),i.sl&&ln(i.sl),i.nk&&ln(i.nk)].filter(Boolean).map(E).join(' · ')}${(i.ab||[]).length?' | '+(i.ab||[]).map(a=>E(ln(a))).join(', '):''}</div></div><b>₹${money(num(i.pr)*num(i.qty||1))}</b></div>`).join('')}${(num(o.extra)>0||num(o.disc)>0)?`<div class="item"><span>${t('extra')}</span><b>₹${money(o.extra)}</b></div><div class="item"><span>${t('disc')}</span><b>-₹${money(o.disc)}</b></div>`:''}
  <h3>${t('meas')}</h3>${D.ms.filter(d=>o.m[d.k]&&alw(d,o.g)).map(d=>`<div class="item"><span>${E(ln(lab(d,o.g)))}</span><b>${E(o.m[d.k])}</b></div>`).join('')}${o.nt?`<p>📝 ${E(o.nt)}</p>`:''}
@@ -725,7 +737,7 @@ function fillT(){const td=today(),q=TQ.trim().toLowerCase();
   .sort((x,y)=>(os(x)==5)-(os(y)==5)||(!!y.ur-!!x.ur)||String(x.dl||'9').localeCompare(String(y.dl||'9')));
  $('#tl').innerHTML=l.length?l.map(o=>{const c=cust(o),b=bal(o),lt=os(o)<5&&o.dl&&o.dl<td;
   return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div onclick="ordView(${o.n})" style="cursor:pointer;flex:1"><b>${o.ur?'★ ':''}#${onumO(o)} ${sym(o.g)} ${E(c.n)}</b>${wName(o)?`<span class="bd w">👷 ${E(wName(o))}</span>`:''}<div class="mut"${lt?' style="color:#c8323c;font-weight:700"':''}>${t('dl')}: ${fd(o.dl)||'-'} · ${t('bal')}: ₹${money(b)} <span class="bd ${b<=0?'p':o.adv>0?'':'u'}">${t(pst(o))}</span></div></div><button class="chip" onclick="ur(${o.n})">${o.ur?'★':'☆'}</button></div>
-  ${hasT(o)?trk(o,'t'):''}${hasB(o)?trk(o,'b'):''}${pieceTrk(o)}<div class="chips" style="margin-top:8px">${os(o)==4&&c.p?`<a class="chip on" target="_blank" rel="noopener" href="${waurl(o,c,'r')}">💬 ${t('wa_r')}</a>`:''}${b>0&&c.p&&os(o)<5?`<a class="chip" target="_blank" rel="noopener" href="${waurl(o,c,'b')}">💬 ${t('wa_b')}</a>`:''}<button class="chip" onclick="printSlip(${o.n})">🖨 ${t('printb')}</button><button class="chip" onclick="ordView(${o.n})">📋 ${t('viewo')}</button></div></div>`}).join(''):`<p class="mut">${t('nn')}</p>`}
+  ${trkAll(o)}<div class="chips" style="margin-top:8px">${os(o)==4&&c.p?`<a class="chip on" target="_blank" rel="noopener" href="${waurl(o,c,'r')}">💬 ${t('wa_r')}</a>`:''}${b>0&&c.p&&os(o)<5?`<a class="chip" target="_blank" rel="noopener" href="${waurl(o,c,'b')}">💬 ${t('wa_b')}</a>`:''}<button class="chip" onclick="printSlip(${o.n})">🖨 ${t('printb')}</button><button class="chip" onclick="ordView(${o.n})">📋 ${t('viewo')}</button></div></div>`}).join(''):`<p class="mut">${t('nn')}</p>`}
 /* ---- reports + pending ---- */
 const mon=d=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()-(x.getDay()+6)%7);return iso(x)},ky=d=>RP=='d'?d:RP=='w'?mon(d):RP=='m'?d.slice(0,7):d.slice(0,4),pays=o=>o.pay||(o.adv?[{d:o.d,a:o.adv}]:[]);
 function bars(v,lb,c){const m=Math.max(...v,1),w=300/v.length;return `<svg viewBox="0 0 320 160" style="width:100%;color:var(--txt)">`+v.map((x,i)=>{const h=x/m*100,x0=10+i*w;return `<rect x="${x0+w*.15}" y="${125-h}" width="${w*.7}" height="${h}" fill="${c}" rx="2"/><text x="${x0+w/2}" y="${120-h}" font-size="10" text-anchor="middle" fill="currentColor">${x||''}</text><text x="${x0+w/2}" y="145" font-size="10" text-anchor="middle" fill="currentColor">${lb[i]}</text>`}).join('')+`<path d="M10 125H310" stroke="currentColor" opacity=".3"/></svg>`}
