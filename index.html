@@ -154,6 +154,10 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .hint{font-size:12px;text-align:center;margin:6px 0 0}
 .btn.dark{background:var(--ink);color:#fff;box-shadow:0 3px 0 #000a}.btn.wa{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
 .g2>.btn{margin-top:10px}
+.skl{margin:4px 0 8px}.skr{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;margin:0;border-bottom:1px dashed var(--line);color:var(--txt);font-size:15px;font-weight:400;cursor:pointer}.skr:last-child{border:0}
+.skr input{width:22px;height:22px;padding:0;flex:none;margin:1px 0 0;accent-color:var(--ink)}.skr .ski{width:22px;text-align:center;flex:none}.skr small{display:block;font-size:13px;color:var(--mut);font-weight:400}
+.wsk{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.wsk .bd.w{margin:0;font-weight:600}
+body.wk.wkn nav{display:flex}body.wk.wkn{padding-bottom:84px}
 .sthd h2{margin:6px 0 10px}.stp{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}.stp b{font-weight:600}.stp span{flex:1;height:2px;background:var(--line);opacity:.5;border-radius:1px}
 .stp i{font-style:normal;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--line);font-weight:700;font-size:12px}
 .stp i.on{background:var(--tape);border-color:var(--tape);color:#4a0d1a}.stp i.dn{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -342,7 +346,7 @@ const fd=d=>d?d.split('-').reverse().join('/'):'';
 let tab='home',editId=0,OD=null,W={},WG='',CG='',SHW=new Set(),EM=0,U=null,TF='all',TQ='',RP='d',CE='',VW=0,STM=null,UN=[];
 const CFG=window.MD_FIREBASE,ON=!!(CFG&&CFG.apiKey&&!/^PASTE/.test(CFG.apiKey));
 const KEY=()=>'md3_'+(U?U.uid:'local'),trio=T;
-const APP_VERSION='2026.12.27';
+const APP_VERSION='2026.12.28';
 function draftSave(k,o){try{localStorage.setItem(KEY()+'_'+k,JSON.stringify(o))}catch(_){}}
 function draftLoad(k){try{const r=localStorage.getItem(KEY()+'_'+k);return r?JSON.parse(r):null}catch(_){return null}}
 function draftClear(k){try{localStorage.removeItem(KEY()+'_'+k)}catch(_){}}
@@ -380,9 +384,9 @@ function cloudPush(){if(!ON||!U||!window.CLOUD||WK)return;
  const w=(p,id,r)=>{const j=sj(r),k=p+id;if(SY[k]!==j){SY[k]=j;r.u=Date.now();try{CLOUD.set(p,id,JSON.parse(JSON.stringify(r))).catch(()=>{})}catch(_){}}};
  D.c.forEach(c=>w('customers',c.id,c));D.o.forEach(o=>w('orders',o.n,o));
  (D.w||[]).forEach(x=>{w('workers',x.id,x);if(!CLOUD.setIdx||!x.em)return;
-  const ik='idx'+x.em,iv={owner:U.uid,wid:String(x.id),n:x.n,role:x.role||'',shop:D.s.shop||''},j=JSON.stringify(iv);
+  const ik='idx'+x.em,iv={owner:U.uid,wid:String(x.id),n:x.n,role:x.role||'',shop:D.s.shop||'',sk:skOf(x)},j=JSON.stringify(iv);
   if(SY[ik]!==j){SY[ik]=j;try{CLOUD.setIdx(x.em,iv).catch(e=>{if(e&&e.code=='permission-denied')toast('wtaken')})}catch(_){}}});
- if((D.w||[]).length){const j=JSON.stringify({shop:D.s.shop||'',px:D.s.px||'',stg:D.stg,ms:D.ms});
+ if((D.w||[]).length){const mo={shop:D.s.shop||'',px:D.s.px||'',tp:D.s.tp||'',pro:D.s.pro?1:0,bn:num(D.s.bn),cn:num(D.s.cn)};ML.forEach(k=>mo[k]=D[k]);const j=JSON.stringify(mo);
   if(SY.meta!==j){SY.meta=j;try{CLOUD.set('meta','staff',{...JSON.parse(j),u:Date.now()}).catch(()=>{})}catch(_){}}}
  if(SY.cfg!==sj(cfgO())){SY.cfg=sj(cfgO());D.u=Date.now();try{CLOUD.set('cfg','main',JSON.parse(JSON.stringify(cfgO()))).catch(()=>{})}catch(_){}}}
 /* deleted orders: remember locally until Firestore confirms the delete, so they can never come back */
@@ -398,11 +402,11 @@ function ctombSet(a){try{localStorage.setItem(CTK(),JSON.stringify(a))}catch(_){
 function ctombAdd(id){const a=ctombGet();if(!a.some(z=>String(z)==String(id))){a.push(id);ctombSet(a)}}
 function ctombFlush(){if(!ON||!U||!window.CLOUD||!CLOUD.del)return;
  ctombGet().forEach(id=>{try{CLOUD.del('customers',id).then(()=>ctombSet(ctombGet().filter(z=>String(z)!=String(id)))).catch(()=>{})}catch(_){}})}
-const save=()=>{if(WK)return;cloudPush();lsave()};
+const save=()=>{if(WK)return wkPush();cloudPush();lsave()};
 function soft(){if(D.s.setup)$('#lk').classList.remove('on');const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.id!='gs')return;render()}
 function listen(){UN.forEach(f=>f());UN=[];if(!ON||!window.CLOUD)return;
- UN.push(CLOUD.listen('customers',(rs,rm)=>{const tb=ctombGet();let ch=0;(rm||[]).forEach(id=>{const i=D.c.findIndex(x=>String(x.id)==String(id));if(i>=0){D.c.splice(i,1);delete SY['customers'+id];ch=1}});rs.forEach(r=>{if(tb.some(z=>String(z)==String(r.id)))return;const i=D.c.findIndex(x=>x.id==r.id);if(i<0){D.c.push(r);ch=1}else if((r.u||0)>(D.c[i].u||0)){D.c[i]=r;ch=1}SY['customers'+r.id]=sj(r)});if(ch){lsave();soft()}}));
- UN.push(CLOUD.listen('orders',(rs,rm)=>{const tb=tombGet();let ch=0;(rm||[]).forEach(id=>{const i=D.o.findIndex(x=>String(x.n)==String(id));if(i>=0){D.o.splice(i,1);delete SY['orders'+id];ch=1}});rs.forEach(r=>{if(tb.some(z=>String(z)==String(r.n)))return;const i=D.o.findIndex(x=>x.n==r.n);if(i<0){D.o.push(r);ch=1}else if((r.u||0)>(D.o[i].u||0)){D.o[i]=r;ch=1}else if(!D.o[i].ph1&&r.ph1){D.o[i].ph1=r.ph1;D.o[i].ph2=r.ph2;ch=1}SY['orders'+r.n]=sj(D.o.find(x=>x.n==r.n))});if(ch){lsave();soft()}}));
+ UN.push(CLOUD.listen('customers',(rs,rm)=>{const tb=ctombGet();let ch=0;(rm||[]).forEach(id=>{const i=D.c.findIndex(x=>String(x.id)==String(id));if(i>=0){D.c.splice(i,1);delete SY['customers'+id];ch=1}});rs.forEach(r=>{if(tb.some(z=>String(z)==String(r.id)))return;if(num(r.no)>num(D.s.cn)){D.s.cn=num(r.no);ch=1}const i=D.c.findIndex(x=>x.id==r.id);if(i<0){D.c.push(r);ch=1}else if((r.u||0)>(D.c[i].u||0)){D.c[i]=r;ch=1}SY['customers'+r.id]=sj(r)});if(ch){lsave();soft()}}));
+ UN.push(CLOUD.listen('orders',(rs,rm)=>{const tb=tombGet();let ch=0;(rm||[]).forEach(id=>{const i=D.o.findIndex(x=>String(x.n)==String(id));if(i>=0){D.o.splice(i,1);delete SY['orders'+id];ch=1}});rs.forEach(r=>{if(tb.some(z=>String(z)==String(r.n)))return;if(num(r.n)>num(D.s.bn)){D.s.bn=num(r.n);ch=1}const i=D.o.findIndex(x=>x.n==r.n);if(i<0){D.o.push(r);ch=1}else if((r.u||0)>(D.o[i].u||0)){D.o[i]=r;ch=1}else if(!D.o[i].ph1&&r.ph1){D.o[i].ph1=r.ph1;D.o[i].ph2=r.ph2;ch=1}SY['orders'+r.n]=sj(D.o.find(x=>x.n==r.n))});if(ch){lsave();soft()}}));
  UN.push(CLOUD.listen('cfg',rs=>{const r=rs[0];if(r&&(r.u||0)>(D.u||0)){const bn=Math.max(D.s.bn,r.s.bn),cn=Math.max(D.s.cn,r.s.cn);for(const k in r)if(k!='c'&&k!='o'&&k!='w')D[k]=r[k];D.s.bn=bn;D.s.cn=cn;fix();SY.cfg=sj(cfgO());lsave();soft()}}));
  UN.push(CLOUD.listen('workers',(rs,rm)=>{let ch=0;(rm||[]).forEach(id=>{const i=D.w.findIndex(x=>String(x.id)==String(id));if(i>=0){D.w.splice(i,1);delete SY['workers'+id];ch=1}});rs.forEach(r=>{const i=D.w.findIndex(x=>String(x.id)==String(r.id));if(i<0){D.w.push(r);ch=1}else if((r.u||0)>(D.w[i].u||0)){D.w[i]=r;ch=1}SY['workers'+r.id]=sj(r)});if(ch){lsave();soft()}}));tombFlush();ctombFlush()}
 var LPICK=null;
@@ -423,7 +427,7 @@ const lab=(d,g)=>d.k=='chest'?(g=='m'?'छाती|Chest|ਛਾਤੀ|Chhati':'
 function mrows(pm,sd){if(!WG)return `<p class="mut">${t('pickg')}</p>`;
  const ix=d=>{const i=(WG=='m'?MM:FM).indexOf(d.k);return i<0?99:i},A=D.ms.filter(d=>alw(d,WG)),vis=A.filter(d=>main(d,WG)||(W[d.k]!==undefined&&W[d.k]!=='')||SHW.has(d.k)).sort((a,b)=>ix(a)-ix(b)),hid=A.filter(d=>!vis.includes(d));
  const grp=g=>{const h=hid.filter(d=>d.g==g);return h.length?`<optgroup label="${t('g'+g)}">${h.map(d=>`<option value="${d.k}">${E(ln(d.n))}</option>`).join('')}</optgroup>`:''};
- return vis.map(d=>`<div class="mrow${pm?' pm':''}">${fig(d.k)}<span>${E(ln(lab(d,WG)))}</span>${pm?`<button onclick="adj('${d.k}',-1)" aria-label="-1">−1</button><button onclick="adj('${d.k}',-.5)" aria-label="-0.5">−½</button>`:''}<input id="mi_${d.k}" inputmode="${d.k=='note'?'text':'decimal'}" value="${E(W[d.k]||'')}" aria-label="${E(ln(lab(d,WG)))}" oninput="W['${d.k}']=this.value${sd?';saveCDraft()':''}${pm?';chg()':''}">${pm?`<button onclick="adj('${d.k}',.5)" aria-label="+0.5">+½</button><button onclick="adj('${d.k}',1)" aria-label="+1">+1</button>`:''}</div>`).join('')+`<select onchange="addF(this.value)${sd?';saveCDraft()':''}"><option value="">${t('addf')}</option>${grp('x')}${grp('s')}<option value="__c">${t('cust')}</option></select>`}
+ return vis.map(d=>`<div class="mrow${pm?' pm':''}">${fig(d.k)}<span>${E(ln(lab(d,WG)))}</span>${pm?`<button onclick="adj('${d.k}',-1)" aria-label="-1">−1</button><button onclick="adj('${d.k}',-.5)" aria-label="-0.5">−½</button>`:''}<input id="mi_${d.k}" inputmode="${d.k=='note'?'text':'decimal'}" value="${E(W[d.k]||'')}" aria-label="${E(ln(lab(d,WG)))}" oninput="W['${d.k}']=this.value${sd?';saveCDraft()':''}${pm?';chg()':''}">${pm?`<button onclick="adj('${d.k}',.5)" aria-label="+0.5">+½</button><button onclick="adj('${d.k}',1)" aria-label="+1">+1</button>`:''}</div>`).join('')+`<select onchange="addF(this.value)${sd?';saveCDraft()':''}"><option value="">${t('addf')}</option>${grp('x')}${grp('s')}${WK?'':`<option value="__c">${t('cust')}</option>`}</select>`}
 function RE(){$('#mr').innerHTML=mrows(RE.pm,RE.sd)}
 function addF(k){if(!k)return;if(k=='__c')return ask(t('newn'),n=>{const kk='c'+Date.now();D.ms.push({k:kk,n:trio(n),g:'x',o:WG});save();SHW.add(kk);RE()});SHW.add(k);RE()}
 function adj(k,d){W[k]=String(Math.max(0,(parseFloat(W[k])||0)+d));$('#mi_'+k).value=W[k];chg()}
@@ -432,7 +436,7 @@ const mfilter=(m,g)=>{const r={};D.ms.forEach(d=>{if(alw(d,g)&&m[d.k]!==undefine
 function render(){if(D.s.th)document.documentElement.dataset.theme=D.s.th;
  $('#sn').textContent=[D.s.shop,D.s.ph].filter(Boolean).join(' · ');$('#gs').placeholder='🔍 '+t('gsp');
  document.documentElement.lang=['hi','en','pa','hi'][L()];$('#of').textContent=t('offl');$('#of').hidden=navigator.onLine;
- if(WK){$('#nv').innerHTML='';vWorker();return}
+ if(WK)return wkRender();
  const al=D.o.filter(o=>os(o)<5&&o.dl&&o.dl<=today()).length;
  $('#nv').innerHTML=[['home','👥'],['order','🧵'],['track','📋'],['rep','📊'],['set','⚙️']].map(x=>`<button class="${tab==x[0]?'on':''}" onclick="go('${x[0]}')"><i>${x[1]}${x[0]=='track'&&al?`<sup class="bg">${al}</sup>`:''}</i>${t(x[0])}</button>`).join('');
  ({home:vHome,order:vOrder,track:vTrack,rep:vRep,set:vSet})[tab]();
@@ -465,9 +469,9 @@ function vHome(){let c=D.c.find(x=>x.id==editId)||{m:{}};WG=gOf(c);W={...c.m};SH
  let dft=null;
  if(!editId){dft=draftLoad('cdraft');if(dft){c={...c,n:dft.n||'',p:dft.p||'',a:dft.a||'',d:dft.d||c.d};if(dft.g){WG=CG=dft.g}W={...W,...(dft.m||{})}}}
  const gc=D.s.tp=='b'?`<label>${t('gend')}</label><div class="chips" id="gc">${[['f','fem'],['m','mal']].map(x=>`<button class="chip ${WG==x[0]?'on':''}" onclick="setG('${x[0]}')">${sym(x[0])} ${t(x[1])}</button>`).join('')}</div>`:'';
- $('#mn').innerHTML=dlv()+(dft?`<div class="card" style="border-color:var(--ok)"><b>📝 ${t('draftrestored')}</b><button class="chip" style="float:right" onclick="draftClear('cdraft');editId=0;CG='';vHome()">✕ ${t('discard')}</button></div>`:'')+`<div class="card"><h2>${t(editId?'editc':'addc')} ${D.s.tp!='b'?sym(WG):''}</h2>
+ $('#mn').innerHTML=(WK?'':dlv())+(dft?`<div class="card" style="border-color:var(--ok)"><b>📝 ${t('draftrestored')}</b><button class="chip" style="float:right" onclick="draftClear('cdraft');editId=0;CG='';vHome()">✕ ${t('discard')}</button></div>`:'')+`<div class="card"><h2>${t(editId?'editc':'addc')} ${D.s.tp!='b'?sym(WG):''}</h2>
  <label>${t('name')}</label><input id="cn" value="${E(c.n||'')}" oninput="saveCDraft()"><label>${t('phone')}</label><div class="g2" style="grid-template-columns:1fr auto;align-items:end"><input id="cp" inputmode="numeric" maxlength="10" value="${E(c.p||'')}" oninput="this.value=cleanPhone(this.value).slice(0,10);saveCDraft()"><button type="button" class="btn sm sec" onclick="pickContact()">📇</button></div><p id="cpe" class="mut" style="color:#c8323c;display:none"></p><label>${t('addr')}</label><input id="ca" value="${E(c.a||'')}" oninput="saveCDraft()"><label>${t('mdate')}</label><input id="cd" type="date" value="${c.d||today()}" oninput="saveCDraft()">${gc}
- <label style="margin-top:14px">${t('meas')}</label><div id="mr">${mrows(0,1)}</div><button class="btn" onclick="saveC()">${t('saveb')}</button>${editId?`<button class="btn sec" style="color:#c8323c" onclick="delCust(${editId})">🗑 ${t('delc')}</button>`:''}</div>
+ <label style="margin-top:14px">${t('meas')}</label><div id="mr">${mrows(0,1)}</div><button class="btn" onclick="saveC()">${t('saveb')}</button>${editId&&!WK?`<button class="btn sec" style="color:#c8323c" onclick="delCust(${editId})">🗑 ${t('delc')}</button>`:''}</div>
  <div class="card"><h2>${t('home')} (${D.c.length})</h2><input id="q" placeholder="${t('search')}" oninput="fillC()"><div id="cl"></div></div>`;fillC()}
 function saveCDraft(){if(editId)return;try{draftSave('cdraft',{n:$('#cn').value,p:$('#cp').value,a:$('#ca').value,d:$('#cd').value,g:CG||WG,m:{...W}})}catch(_){}}
 function setG(g){CG=g;WG=g;SHW=new Set();document.querySelectorAll('#gc .chip').forEach((b,i)=>b.classList.toggle('on',['f','m'][i]==g));RE.pm=0;RE.sd=1;RE();saveCDraft()}
@@ -480,16 +484,16 @@ function saveC(){const n=$('#cn').value.trim();if(!n){$('#cn').focus();return}if
  const rawp=$('#cp').value.trim(),ph=cleanPhone(rawp);
  if(rawp&&!validPhone(rawp)){const e=$('#cpe');e.style.display='block';e.textContent=t('phbad');$('#cp').focus();return}
  const o={n,p:ph,a:$('#ca').value.trim(),d:$('#cd').value||today(),g:WG,m:mfilter(W,WG)};
- if(editId){Object.assign(D.c.find(x=>x.id==editId),o);D.o.forEach(x=>{if(x.cid==editId&&x.w)x.cn=n})}else{o.id=Date.now();o.no=++D.s.cn;D.c.push(o);draftClear('cdraft')}
+ if(editId){Object.assign(D.c.find(x=>x.id==editId),o);if(!WK)D.o.forEach(x=>{if(x.cid==editId&&x.w)x.cn=n})}else{o.id=Date.now();o.no=WK?wkNextC():++D.s.cn;D.c.push(o);draftClear('cdraft')}
  editId=0;CG='';save();vHome();toast('saved')}
 function fillC(){const q=($('#q')?$('#q').value:'').toLowerCase(),l=D.c.filter(c=>c.n.toLowerCase().includes(q)||(c.p||'').includes(q));
  $('#cl').innerHTML=l.length?l.map(c=>`<div class="item"><div onclick="cuView(${c.id})" style="cursor:pointer"><b>${sym(c.g)} ${E(c.n)}</b><div class="mut">${E(c.p)} · ${E(c.a)}</div><div class="mut">${t('mno')} M-${c.no} · ${fd(c.d)}</div></div><button class="btn sm sec" onclick="editId=${c.id};vHome();scrollTo(0,0)">✎</button></div>`).join(''):`<p class="mut">${t('noc')}</p>`}
 function cuView(id){const c=D.c.find(x=>x.id==id),os2=D.o.filter(o=>o.cid==id).reverse();
  $('#sh').innerHTML=`<h2>${sym(c.g)} ${E(c.n)}</h2><p class="mut">${E(c.p)} · ${E(c.a)}<br>${t('mno')} M-${c.no} · ${fd(c.d)}</p>
- <div class="chips"><button class="chip on" onclick="mclose();go('order');pick(${id})">🧵 ${t('order')}</button><button class="chip" onclick="mclose();tab='home';editId=${id};render();scrollTo(0,0)">✎ ${t('editc')}</button></div>
+ <div class="chips">${wcan('order')?`<button class="chip on" onclick="mclose();go('order');pick(${id})">🧵 ${t('order')}</button>`:''}<button class="chip" onclick="mclose();tab='home';editId=${id};render();scrollTo(0,0)">✎ ${t('editc')}</button></div>
  <h3>${t('lastm')}</h3>${D.ms.filter(d=>alw(d,c.g)&&c.m[d.k]).map(d=>`<div class="item"><span>${E(ln(lab(d,c.g)))}</span><span style="display:flex;gap:10px;align-items:center"><b>${E(c.m[d.k])}</b></span></div>`).join('')||`<p class="mut">${t('nn')}</p>`}
- <h3>${t('cuh')} (${os2.length})</h3>${os2.map(o=>`<div class="item" onclick="ordView(${o.n})" style="cursor:pointer"><div><b>#${onumO(o)}</b> ${fd(o.d)}<div class="mut">${o.it.map(i=>E(ln(i.su||i.bt))).join(', ')}</div></div><b>₹${tot(o)}</b></div>`).join('')}
- <div class="g2"><button class="btn sec" onclick="mclose()">${t('close')}</button><button class="btn sec" style="color:#c8323c" onclick="delCust(${id})">🗑 ${t('delc')}</button></div>`;$('#md').classList.add('on')}
+ <h3>${t('cuh')} (${os2.length})</h3>${os2.map(o=>`<div class="item"${WK?'':` onclick="ordView(${o.n})" style="cursor:pointer"`}><div><b>#${onumO(o)}</b> ${fd(o.d)}<div class="mut">${o.it.map(i=>E(ln(i.su||i.bt))).join(', ')}</div></div>${NOM()?'':`<b>₹${tot(o)}</b>`}</div>`).join('')}
+ <div class="g2"><button class="btn sec" onclick="mclose()">${t('close')}</button>${WK?'':`<button class="btn sec" style="color:#c8323c" onclick="delCust(${id})">🗑 ${t('delc')}</button>`}</div>`;$('#md').classList.add('on')}
 function delCust(id){cf(t('delcq'),()=>{const i=D.c.findIndex(x=>x.id==id);if(i<0)return;const c=D.c[i];
  D.o.forEach(o=>{if(o.cid==id){o.cn=c.n;o.u=Date.now()}});D.c.splice(i,1);delete SY['customers'+id];ctombAdd(id);
  if(editId==id)editId=0;if(OD&&OD.cid==id){OD=null;draftClear('odraft')}save();ctombFlush();mclose();render();toast('saved')})}
@@ -508,7 +512,7 @@ function pick(id){const c=D.c.find(x=>x.id==id);WG=c.g||gOf(c)||'f';W={...c.m};S
  $('#sh').innerHTML=`<h2>${t('confT')}</h2><p><b>${sym(WG)} ${E(c.n)}</b> · ${E(c.p)}<br><span class="mut">${t('mdate')}: ${fd(c.d)}</span></p><p class="mut">${t('confQ')}</p><div id="mr">${mrows(1)}</div><button class="btn" id="cb" onclick="conf()">${t('cont')}</button><button class="btn sec" onclick="mclose()">${t('cancel')}</button>`;$('#md').classList.add('on')}
 function chg(){const ch=D.ms.some(d=>(W[d.k]||'')!=(OD.orig[d.k]||''));$('#cb').textContent=t(ch?'updc':'cont')}
 function conf(){const c=D.c.find(x=>x.id==OD.cid);if(D.ms.some(d=>(W[d.k]||'')!=(OD.orig[d.k]||''))){c.m=mfilter(W,WG);c.d=today();save()}OD.m={...c.m};OD.step=2;mclose();render()}
-function chips(l,isOn,click,ed){return D[l].map((s,j)=>ed?`<span class="chip ed"><span onclick="ren('${l}',${j})">${E(ln(s))}</span><b onclick="del('${l}',${j})">✕</b></span>`:`<button class="chip ${isOn(s)?'on':''}" onclick="${click(j)}">${E(ln(s))}</button>`).join('')+`<button class="chip add" onclick="addL('${l}')">＋</button>`}
+function chips(l,isOn,click,ed){return D[l].map((s,j)=>ed?`<span class="chip ed"><span onclick="ren('${l}',${j})">${E(ln(s))}</span><b onclick="del('${l}',${j})">✕</b></span>`:`<button class="chip ${isOn(s)?'on':''}" onclick="${click(j)}">${E(ln(s))}</button>`).join('')+(WK?'':`<button class="chip add" onclick="addL('${l}')">＋</button>`)}
 function addL(l){ask(t('newn'),n=>{D[l].push(trio(n));save();render()})}
 function ren(l,j){ask(t('newn'),n=>{D[l][j]=trio(n);save();render()},ln(D[l][j]))}
 function del(l,j){D[l].splice(j,1);save();render()}
@@ -516,32 +520,32 @@ function saveODraft(){if(OD&&OD.step==2){try{draftSave('odraft',OD)}catch(_){}}}
 const odTotal=()=>OD.it.reduce((a,i)=>a+num(i.pr)*num(i.qty||1),0)+num(OD.extra)-num(OD.disc);
 function vStep2(){saveODraft();const c=D.c.find(x=>x.id==OD.cid),g=OD.g,K=l=>l+'_'+g,tt=odTotal();
  const sel=(i,f,l,it)=>`<div class="chips">${chips(K(l),s=>it[f]==s,j=>`OD.it[${i}].${f}=OD.it[${i}].${f}==D.${K(l)}[${j}]?'':D.${K(l)}[${j}];vStep2()`,EM)}</div>`;
- $('#mn').innerHTML=`<div class="card"><h2>${sym(g)} ${E(c.n)} <span class="st">M-${c.no}</span> <button class="chip" style="float:right" onclick="EM=!EM;vStep2()">✎</button></h2></div>`+OD.it.map((it,i)=>`<div class="card"><h2>${t('pcs1')} ${i+1} ${OD.it.length>1?`<button class="btn sm sec" style="float:right" onclick="OD.it.splice(${i},1);vStep2()">${t('rmv')}</button>`:''}</h2>
+ $('#mn').innerHTML=`<div class="card"><h2>${sym(g)} ${E(c.n)} <span class="st">M-${c.no}</span> ${WK?'':`<button class="chip" style="float:right" onclick="EM=!EM;vStep2()">✎</button>`}</h2></div>`+OD.it.map((it,i)=>`<div class="card"><h2>${t('pcs1')} ${i+1} ${OD.it.length>1?`<button class="btn sm sec" style="float:right" onclick="OD.it.splice(${i},1);vStep2()">${t('rmv')}</button>`:''}</h2>
  <label>${topL(g)}</label><div class="chips"><button class="chip ${it.su?'':'on'}" onclick="OD.it[${i}].su='';vStep2()">${t('none')}</button>${chips(K('su'),s=>it.su==s,j=>`OD.it[${i}].su=D.${K('su')}[${j}];vStep2()`,EM)}</div>
  <label style="margin-top:12px">${botL(g)}</label><div class="chips"><button class="chip ${it.bt?'':'on'}" onclick="OD.it[${i}].bt='';vStep2()">${t('none')}</button>${chips(K('bt'),s=>it.bt==s,j=>`OD.it[${i}].bt=D.${K('bt')}[${j}];vStep2()`,EM)}</div>
 
  ${it.su?`<label style="margin-top:12px">${t('sl')}</label>${sel(i,'sl','sl',it)}<label style="margin-top:12px">${t(g=='m'?'nkm':'nk')}</label>${sel(i,'nk','nk',it)}<label style="margin-top:12px">${t('acct')}</label><div class="chips">${accChips(K('ac')+'_t',it.ac,s=>g!='m'||s.split('|')[1]!=='Lining'||(it.su&&it.su.split('|')[1]==='Blazer / coat'),j=>`tg(${i},${j},'ac')`)}</div>`:''}
  ${it.bt?`${NO_PONCHA.has(enN(it.bt))?'':`<label style="margin-top:12px">${t('pn')}</label><div class="chips">${chips('pn',s=>it.pn==s,j=>`OD.it[${i}].pn=OD.it[${i}].pn==D.pn[${j}]?'':D.pn[${j}];vStep2()`,EM)}</div>`}<label style="margin-top:12px">${t('accb')}</label><div class="chips">${accChips(K('ac')+'_b',it.ab||[],s=>enN(s)!=='Lining'||(g=='f'&&LINING_BT.includes(enN(it.bt))),j=>`tg(${i},${j},'ab')`)}</div>`:''}
- <div class="g2"><div><label>${t('price')}</label><input inputmode="decimal" value="${E(it.pr)}" oninput="OD.it[${i}].pr=this.value;bl()"></div><div><label>${t('qty')}</label><input inputmode="numeric" value="${E(it.qty||'1')}" oninput="OD.it[${i}].qty=this.value;bl()"></div></div><p class="mut" style="text-align:right">${t('lt')}: ₹<span id="lt${i}">${(num(it.pr)*num(it.qty||1)).toFixed(2).replace(/\.00$/,'')}</span></p></div>`).join('')+
+ <div class="g2">${NOM()?'':`<div><label>${t('price')}</label><input inputmode="decimal" value="${E(it.pr)}" oninput="OD.it[${i}].pr=this.value;bl()"></div>`}<div><label>${t('qty')}</label><input inputmode="numeric" value="${E(it.qty||'1')}" oninput="OD.it[${i}].qty=this.value;bl()"></div></div>${NOM()?`<p class="mut">₹ ${t('nopr')}</p>`:`<p class="mut" style="text-align:right">${t('lt')}: ₹<span id="lt${i}">${(num(it.pr)*num(it.qty||1)).toFixed(2).replace(/\.00$/,'')}</span></p>`}</div>`).join('')+
  `<button class="btn sec" onclick="OD.it.push(NI());vStep2()">${t('anot')}</button>
- <div class="card" style="margin-top:14px"><div class="g2"><div><label>${t('dl')}</label><input type="date" value="${OD.dl}" oninput="OD.dl=this.value;saveODraft()"></div><div><label>${t('adv')}</label><input inputmode="decimal" value="${E(OD.adv)}" oninput="OD.adv=this.value;bl()"></div></div>
- <div class="g2"><div><label>${t('extra')}</label><input inputmode="decimal" value="${E(OD.extra||'')}" placeholder="0" oninput="OD.extra=this.value;bl()"></div><div><label>${t('disc')}</label><input inputmode="decimal" value="${E(OD.disc||'')}" placeholder="0" oninput="OD.disc=this.value;bl()"></div></div>
+ <div class="card" style="margin-top:14px"><div class="g2"><div><label>${t('dl')}</label><input type="date" value="${OD.dl}" oninput="OD.dl=this.value;saveODraft()"></div>${NOM()?'':`<div><label>${t('adv')}</label><input inputmode="decimal" value="${E(OD.adv)}" oninput="OD.adv=this.value;bl()"></div>`}</div>
+ ${NOM()?'':`<div class="g2"><div><label>${t('extra')}</label><input inputmode="decimal" value="${E(OD.extra||'')}" placeholder="0" oninput="OD.extra=this.value;bl()"></div><div><label>${t('disc')}</label><input inputmode="decimal" value="${E(OD.disc||'')}" placeholder="0" oninput="OD.disc=this.value;bl()"></div></div>
  <div class="tots"><div><span>${t('tot')}</span><b>₹<span id="tt">${money(tt)}</span></b></div><div><span>${t('adv')}</span><b>₹<span id="av">${money(OD.adv)}</span></b></div><div class="hl"><span>${t('bal')}</span><b>₹<span id="bl">${money(tt-num(OD.adv))}</span></b></div><button class="calcb" onclick="calc()" aria-label="${t('calc')}">🧮<span>${t('calc')}</span></button></div>
- <p class="mut" id="gdwrap" style="${custBal(OD.cid)>0?'':'display:none'}">${t('prevbal')}: ₹<span id="pbv">${custBal(OD.cid)}</span> · <b>${t('grand')}: ₹<span id="gdv">${(tt-num(OD.adv)+custBal(OD.cid)).toFixed(2).replace(/\.00$/,'')}</span></b></p>
+ <p class="mut" id="gdwrap" style="${custBal(OD.cid)>0?'':'display:none'}">${t('prevbal')}: ₹<span id="pbv">${custBal(OD.cid)}</span> · <b>${t('grand')}: ₹<span id="gdv">${(tt-num(OD.adv)+custBal(OD.cid)).toFixed(2).replace(/\.00$/,'')}</span></b></p>`}
  <label>${t('nt')}</label><textarea rows="2" oninput="OD.nt=this.value;saveODraft()">${E(OD.nt)}</textarea>
  
  ${D.w.length?`<label>👷 ${t('assign')}</label>${assignChips(OD.w||'',id=>`OD.w='${id}';vStep2()`)}`:''}
  <button class="btn" onclick="mk()">${t('create')}</button></div>`}
 function tg(i,j,f){f=f||'ac';const a=OD.it[i][f]=OD.it[i][f]||[],s=D['ac_'+OD.g+(f=='ab'?'_b':'_t')][j],k=a.indexOf(s);k<0?a.push(s):a.splice(k,1);vStep2()}
-function accChips(list,selArr,filterFn,mkClick){const src=D[list];return src.filter(filterFn).map(s=>{const j=src.indexOf(s);return `<button class="chip ${selArr.includes(s)?'on':''}" onclick="${mkClick(j)}">${E(ln(s))}</button>`}).join('')+`<button class="chip add" onclick="addL('${list}')">＋</button>`}
+function accChips(list,selArr,filterFn,mkClick){const src=D[list];return src.filter(filterFn).map(s=>{const j=src.indexOf(s);return `<button class="chip ${selArr.includes(s)?'on':''}" onclick="${mkClick(j)}">${E(ln(s))}</button>`}).join('')+(WK?'':`<button class="chip add" onclick="addL('${list}')">＋</button>`)}
 function money(n){n=num(n);return n.toFixed(2).replace(/\.00$/,'')}
-function bl(){OD.it.forEach((i,ix)=>{const e=$('#lt'+ix);if(e)e.textContent=money(num(i.pr)*num(i.qty||1))});
+function bl(){OD.it.forEach((i,ix)=>{const e=$('#lt'+ix);if(e)e.textContent=money(num(i.pr)*num(i.qty||1))});if(!$('#tt'))return saveODraft();
  const tt=odTotal();$('#tt').textContent=money(tt);$('#bl').textContent=money(tt-num(OD.adv));const av=$('#av');if(av)av.textContent=money(OD.adv);
  const pb=custBal(OD.cid),gw=$('#gdwrap');if(gw){if(pb>0){gw.style.display='';$('#pbv').textContent=money(pb);$('#gdv').textContent=money(tt-num(OD.adv)+pb)}else gw.style.display='none'}
  saveODraft()}
 function mk(){const it=OD.it.filter(i=>i.su||i.bt).map(i=>({...i,pr:num(i.pr),qty:num(i.qty||1)||1,ac:i.su?(i.ac||[]):[],sl:i.su?i.sl:'',nk:i.su?i.nk:'',ab:i.bt?(i.ab||[]):[],pn:i.bt&&!NO_PONCHA.has(enN(i.bt))?i.pn:''}));if(!it.length){toast('pickit');return}
- const a=num(OD.adv),o={n:++D.s.bn,cid:OD.cid,g:OD.g,d:today(),dl:OD.dl,it,extra:num(OD.extra),disc:num(OD.disc),px:D.s.px||'',m:{...OD.m},adv:a,s1:0,s2:0,h:[],pay:a?[{d:today(),a}]:[],nt:OD.nt||'',ur:0,w:OD.w&&wById(OD.w)?String(OD.w):'',wn:OD.w&&wById(OD.w)?wById(OD.w).n:'',cn:cust({cid:OD.cid}).n};
- D.o.push(o);save();draftClear('odraft');OD=null;tab='track';render();flow(o.n,1);toast('oc')}
+ const a=num(OD.adv),o={n:WK?0:++D.s.bn,cid:OD.cid,g:OD.g,d:today(),dl:OD.dl,it,extra:num(OD.extra),disc:num(OD.disc),px:D.s.px||'',m:{...OD.m},adv:a,s1:0,s2:0,h:[],pay:a?[{d:today(),a}]:[],nt:OD.nt||'',ur:0,w:OD.w&&wById(OD.w)?String(OD.w):'',wn:OD.w&&wById(OD.w)?wById(OD.w).n:'',cn:cust({cid:OD.cid}).n};
+ if(WK)return wkNewOrder(o);D.o.push(o);save();draftClear('odraft');OD=null;tab='track';render();flow(o.n,1);toast('oc')}
 /* calculator */
 const KP=['7','8','9','/','4','5','6','*','1','2','3','-','0','.','⌫','+'];
 const kpLbl=k=>k=='/'?'÷':k=='*'?'×':k=='-'?'−':k;
@@ -642,7 +646,7 @@ function rcView(n,mode){const o=ord(n),c=cust(o),m=watxt(o,c,'n'),cv=recCanvas(o
  <div class="msg"><div class="mut">💬 WhatsApp</div><p>${E(m)}</p></div>
  <button class="btn" onclick="rcSend(${n})">📤 ${t('wsh')}</button><p class="mut hint">${t('wnote')}</p>
  <div class="g2"><button class="btn sec" onclick="printRc(${n})">🖨 ${t('printb')}</button>${c.p?`<a class="btn sec wa" target="_blank" rel="noopener" href="${waurl(o,c,'n')}">💬 ${t('wchat')}</a>`:`<span></span>`}</div>
- ${mode=='flow'?`<button class="btn dark" onclick="flow(${n},2)">${t('tslip')} ›</button>`:`<button class="btn sec" onclick="ordView(${n})">${t('close')}</button>`}`;
+ ${mode=='flow'?`<button class="btn dark" onclick="flow(${n},2)">${t('tslip')} ›</button>`:`<button class="btn sec" onclick="${WK?'mclose()':`ordView(${n})`}">${t('close')}</button>`}`;
  $('#md').classList.add('on');$('#sh').scrollTop=0}
 function rcSend(n){const o=ord(n),c=cust(o),m=watxt(o,c,'n'),nm='receipt-'+onumO(o),cv=recCanvas(o,c);EXC=cv;
  cv.toBlob(async b=>{if(!b)return toast('err');const f=new File([b],nm+'.png',{type:'image/png'});
@@ -659,7 +663,7 @@ function slipsView(n,x,mode){const o=ord(n),c=cust(o),k=o.it.length;x=k>1&&(x==n
  <p class="mut" style="margin:4px 0 8px">${E(title)} · #${E(onumO(o))}</p>
  <div class="pv"><img src="${cv.toDataURL('image/png')}" alt="${E(title)}"></div>
  <div class="g2"><button class="btn" onclick="printSlip(${n},${x})">🖨 ${t('printb')}${x<0?' ('+k+')':''}</button><button class="btn sec" onclick="exDl('${nm}')">⬇ ${t('download')}</button></div>
- ${mode=='flow'?`<button class="btn dark" onclick="mclose()">✔ ${t('done')}</button>`:`<button class="btn sec" onclick="ordView(${n})">${t('close')}</button>`}`;
+ ${mode=='flow'?`<button class="btn dark" onclick="mclose()">✔ ${t('done')}</button>`:`<button class="btn sec" onclick="${WK?'mclose()':`ordView(${n})`}">${t('close')}</button>`}`;
  $('#md').classList.add('on')}
 function exAllSl(n,m){const o=ord(n),c=cust(o);
  Promise.all(o.it.map((_,j)=>new Promise(r=>slipCanvas(o,c,j).toBlob(b=>r(b?new File([b],'slip-'+serO(o,j)+'.png',{type:'image/png'}):null),'image/png')))).then(async fs=>{fs=fs.filter(Boolean);if(!fs.length)return toast('err');
@@ -667,7 +671,7 @@ function exAllSl(n,m){const o=ord(n),c=cust(o);
   fs.forEach((f,j)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},j*400));toast('saved')})}
 function showSl(n,k){if(k=='s')return slipsView(n,-1,'view');if(k=='r')return rcView(n,'view');const o=ord(n),c=cust(o);
  exportShow('🧾 '+t(k=='r'?'recp':'tslip')+' — '+t('reprint'),k=='r'?recCanvas(o,c):slipCanvas(o,c),(k=='r'?'receipt':'slip')+'-'+onumO(o));
- $('#sh').insertAdjacentHTML('beforeend',`<button class="btn sec" onclick="ordView(${n})">${t('close')}</button>`);$('#md').classList.add('on')}
+ $('#sh').insertAdjacentHTML('beforeend',`<button class="btn sec" onclick="${WK?'mclose()':`ordView(${n})`}">${t('close')}</button>`);$('#md').classList.add('on')}
 /* ---- tracking ---- */
 const pst=o=>bal(o)<=0?'pdd':o.adv>0?'par':'unp';
 /* Owner tracking shows Cutting → Stitching → Ready → Delivered. Stage numbers stay 0-5 so the worker flow is unchanged; "Finishing" (3) is shown as Stitching. */
@@ -880,7 +884,43 @@ function mdel(k){delete W[k];SHW.delete(k);RE();if(RE.sd&&$('#cn'))saveCDraft();
 function cmdel(id,k){cf(t('mdelq'),()=>{const c=D.c.find(x=>x.id==id);if(!c)return;delete c.m[k];save();cuView(id);toast('saved')})}
 function msdel(i){cf(t('mdelq'),()=>{D.ms.splice(i,1);save();vSet();toast('saved')})}
 /* ---- workers: owner side ---- */
-const ROLES=['r_cut','r_tail','r_fin','r_emb','r_help'];
+const ROLES=['r_cut','r_tail','r_fin','r_emb','r_help','r_mgr'];
+/* Karigar skills (permissions). The same keys are checked by firestore.rules, so hiding a button is never the only protection. */
+const SK=['all','step','meas','print','cust','order','money'],SKI={all:'👁',step:'➡',meas:'📏',print:'🖨',cust:'👥',order:'🧵',money:'₹'};
+const SKP={r_cut:['step','meas','print','cust'],r_tail:['step','meas','print'],r_fin:['step','print'],r_emb:['step','meas','print'],r_help:['step'],r_mgr:SK};
+const skSet=a=>Object.fromEntries(SK.map(k=>[k,a.includes(k)]));
+const skNorm=s=>{s={...skSet([]),...(s||{})};if(s.order)s.cust=true;if(s.cust)s.meas=true;SK.forEach(k=>s[k]=!!s[k]);return s};
+const skOf=w=>skNorm(w&&w.sk?w.sk:skSet(['step','meas','print']));
+const wcan=k=>!WK||!!(WK.sk&&WK.sk[k]);
+const NOM=()=>!wcan('money');
+Object.assign(S,{
+ r_mgr:'मैनेजर / काउंटर|Manager / counter|ਮੈਨੇਜਰ / ਕਾਊਂਟਰ|Manager / counter',
+ skills:'यह कारीगर क्या कर सकता है|What this karigar can do|ਇਹ ਕਾਰੀਗਰ ਕੀ ਕਰ ਸਕਦਾ ਹੈ|Yeh karigar kya kar sakta hai',
+ skh:'काम चुनने पर ये अपने-आप भर जाते हैं, फिर आप बदल सकते हैं।|Picking a role fills these in. You can change them.|ਕੰਮ ਚੁਣਨ ਤੇ ਇਹ ਆਪੇ ਭਰ ਜਾਂਦੇ ਹਨ, ਫਿਰ ਤੁਸੀਂ ਬਦਲ ਸਕਦੇ ਹੋ।|Kaam chunne par ye apne aap bhar jaate hain, phir aap badal sakte ho.',
+ sk_all:'सबके ऑर्डर देखें|See all orders|ਸਭ ਦੇ ਆਰਡਰ ਵੇਖੋ|Sabke orders dekhe',
+ skd_all:'नहीं तो सिर्फ़ उसे दिए गए ऑर्डर दिखेंगे|Otherwise only orders assigned to them|ਨਹੀਂ ਤਾਂ ਸਿਰਫ਼ ਉਸਨੂੰ ਦਿੱਤੇ ਆਰਡਰ ਦਿਸਣਗੇ|Warna sirf use diye gaye orders dikhenge',
+ sk_step:'काम आगे बढ़ाएँ|Move work to next stage|ਕੰਮ ਅੱਗੇ ਵਧਾਓ|Kaam aage badhaye',
+ skd_step:'कटाई → सिलाई → तैयार|Cutting → Stitching → Ready|ਕਟਾਈ → ਸਿਲਾਈ → ਤਿਆਰ|Katai → Silai → Taiyar',
+ sk_meas:'नाप देखें|See measurements|ਨਾਪ ਵੇਖੋ|Naap dekhe',
+ skd_meas:'ऑर्डर पर ग्राहक का नाप|Customer sizes on each order|ਆਰਡਰ ਤੇ ਗਾਹਕ ਦਾ ਨਾਪ|Order par customer ka naap',
+ sk_print:'टेलर स्लिप प्रिंट करें|Print tailor slip|ਟੇਲਰ ਸਲਿੱਪ ਪ੍ਰਿੰਟ ਕਰੋ|Tailor slip print kare',
+ skd_print:'कटाई/सिलाई वाली स्लिप (नाप के साथ)|Cutting / stitching slip (has sizes)|ਕਟਾਈ/ਸਿਲਾਈ ਵਾਲੀ ਸਲਿੱਪ (ਨਾਪ ਨਾਲ)|Cutting / silai slip (naap ke saath)',
+ sk_cust:'ग्राहक का नाप लें / बदलें|Take & edit measurements|ਗਾਹਕ ਦਾ ਨਾਪ ਲਓ / ਬਦਲੋ|Customer ka naap le / badle',
+ skd_cust:'नया ग्राहक जोड़ें, नाप बदलें (हटा नहीं सकता)|Add customers and edit sizes (cannot delete)|ਨਵਾਂ ਗਾਹਕ ਜੋੜੋ, ਨਾਪ ਬਦਲੋ (ਹਟਾ ਨਹੀਂ ਸਕਦਾ)|Naya customer jode, naap badle (delete nahi kar sakta)',
+ sk_order:'नया ऑर्डर लें|Take new orders|ਨਵਾਂ ਆਰਡਰ ਲਓ|Naya order le',
+ skd_order:'ऑर्डर उसी के नाम पर बनेगा|The order is assigned to them|ਆਰਡਰ ਉਸੇ ਦੇ ਨਾਮ ਤੇ ਬਣੇਗਾ|Order usi ke naam par banega',
+ sk_money:'पैसे देखें + पेमेंट लें|See prices & take payments|ਪੈਸੇ ਵੇਖੋ + ਪੇਮੈਂਟ ਲਓ|Paise dekhe + payment le',
+ skd_money:'दाम, बाकी, रसीद|Prices, balance, bill|ਕੀਮਤ, ਬਾਕੀ, ਰਸੀਦ|Daam, baaki, raseed',
+ sk_never:'हमेशा सिर्फ़ मालिक: सेटिंग, कारीगर, रिपोर्ट और कुछ भी डिलीट करना|Always owner only: settings, karigars, reports and deleting anything|ਹਮੇਸ਼ਾ ਸਿਰਫ਼ ਮਾਲਕ: ਸੈਟਿੰਗ, ਕਾਰੀਗਰ, ਰਿਪੋਰਟ ਤੇ ਕੁਝ ਵੀ ਡਿਲੀਟ ਕਰਨਾ|Hamesha sirf malik: settings, karigar, report aur kuch bhi delete karna',
+ whow:'कारीगर इसी Gmail से "Google से लॉगिन" करे। नीचे चुनें कि वह क्या देख और कर सकता है।|The karigar taps "Sign in with Google" with this Gmail. Choose below what they can see and do.|ਕਾਰੀਗਰ ਇਸੇ Gmail ਨਾਲ "Google ਨਾਲ ਲੌਗਇਨ" ਕਰੇ। ਹੇਠਾਂ ਚੁਣੋ ਕਿ ਉਹ ਕੀ ਵੇਖ ਤੇ ਕਰ ਸਕਦਾ ਹੈ।|Karigar isi Gmail se "Google se login" kare. Neeche chuno ki woh kya dekh aur kar sakta hai.',
+ mywork:'मेरा काम|My work|ਮੇਰਾ ਕੰਮ|Mera kaam',
+ mine:'सिर्फ़ मेरे|Only mine|ਸਿਰਫ਼ ਮੇਰੇ|Sirf mere',
+ everyone:'सबके|Everyone|ਸਭ ਦੇ|Sabke',
+ mycan:'आप ये कर सकते हैं|You can|ਤੁਸੀਂ ਇਹ ਕਰ ਸਕਦੇ ਹੋ|Aap ye kar sakte ho',
+ wgone:'मालिक ने आपका लॉगिन हटा दिया|The owner removed your access|ਮਾਲਕ ਨੇ ਤੁਹਾਡਾ ਲੌਗਇਨ ਹਟਾ ਦਿੱਤਾ|Malik ne aapka login hata diya',
+ nopr:'दाम मालिक भरेंगे|The owner will add the price|ਕੀਮਤ ਮਾਲਕ ਭਰੇਗਾ|Daam malik bharenge',
+ needon:'इसके लिए इंटरनेट चाहिए|This needs internet|ਇਸ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ|Iske liye internet chahiye',
+ wnoperm:'इसकी अनुमति नहीं है|You are not allowed to do this|ਇਸਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਹੈ|Iski permission nahi hai'});
 let WF=null,TW='';
 const wById=id=>id===''||id==null?null:(D.w||[]).find(x=>String(x.id)==String(id));
 const wName=o=>{const w=o&&o.w?wById(o.w):null;return w?w.n:(o&&o.w&&o.wn)||''};
@@ -889,18 +929,21 @@ function wLoad(w){const td=today(),a=D.o.filter(o=>String(o.w)==String(w.id)&&os
 function assignChips(cur,click,showAdd){
  if(!D.w.length)return showAdd?`<p class="mut">${t('wnone')} <button class="chip" onclick="mclose();go('set');openSet('staff')">＋ ${t('wadd')}</button></p>`:'';
  return `<div class="chips"><button class="chip ${!cur||!wById(cur)?'on':''}" onclick="${click('')}">${t('unas')}</button>${D.w.map(w=>`<button class="chip ${String(cur)==String(w.id)?'on':''}" onclick="${click(w.id)}">👷 ${E(w.n)} <span class="mut" style="font-size:12px">· ${E(roleTxt(w.role))}</span></button>`).join('')}</div>`}
-function wForm(id){const w=wById(id);WF=w?{id:w.id,n:w.n,p:w.p||'',em:w.em||'',role:w.role||'r_tail'}:{n:'',p:'',em:'',role:'r_tail'};vSet();setTimeout(()=>{const e=$('#wn');if(e){e.focus();e.scrollIntoView({block:'center'})}},0)}
+function wForm(id){const w=wById(id);WF=w?{id:w.id,n:w.n,p:w.p||'',em:w.em||'',role:w.role||'r_tail',sk:skOf(w)}:{n:'',p:'',em:'',role:'r_tail',sk:skNorm(skSet(SKP.r_tail))};vSet();setTimeout(()=>{const e=$('#wn');if(e){e.focus();e.scrollIntoView({block:'center'})}},0)}
+function wRole(r){WF.role=r;WF.sk=skNorm(skSet(SKP[r]||[]));vSet()}
+function skTog(k,v){const s=WF.sk;s[k]=v;if(v){if(k=='order')s.cust=s.meas=true;if(k=='cust')s.meas=true}else{if(k=='meas')s.cust=s.order=false;if(k=='cust')s.order=false}vSet()}
+const skBadges=s=>SK.filter(k=>s[k]).map(k=>`<span class="bd w">${SKI[k]} ${E(t('sk_'+k))}</span>`).join('');
 function wInviteUrl(w){const s=D.s.shop||'Mera Darzi',m=[`नमस्ते ${w.n}, Mera Darzi ऐप खोलें: ${APP_URL} और "Google से लॉगिन" में अपना Gmail (${w.em}) चुनें। आपके ऑर्डर वहीं दिखेंगे। - ${s}`,`Hello ${w.n}, open Mera Darzi: ${APP_URL} and tap "Sign in with Google" with your Gmail (${w.em}). Your assigned orders will show there. - ${s}`,`ਸਤ ਸ੍ਰੀ ਅਕਾਲ ${w.n}, Mera Darzi ਐਪ ਖੋਲ੍ਹੋ: ${APP_URL} ਤੇ "Google ਨਾਲ ਲੌਗਇਨ" ਵਿੱਚ ਆਪਣਾ Gmail (${w.em}) ਚੁਣੋ। - ${s}`,`Namaste ${w.n}, Mera Darzi app kholo: ${APP_URL} aur "Google se login" me apna Gmail (${w.em}) chuno. Aapke orders wahin dikhenge. - ${s}`][L()];
  return 'https://wa.me/91'+String(w.p||'').slice(-10)+'?text='+encodeURIComponent(m)}
 function idxDel(em){delete SY['idx'+em];if(ON&&U&&window.CLOUD&&CLOUD.delIdx){try{CLOUD.delIdx(em).catch(()=>{})}catch(_){}}}
-function saveWorker(){const n=(WF.n||'').trim(),em=(WF.em||'').trim().toLowerCase(),er=$('#we');
+function saveWorker(){const n=(WF.n||'').trim(),em=(WF.em||'').trim().toLowerCase(),er=$('#we'),sk=skNorm(WF.sk);
  if(!n){er.textContent=t('fill');$('#wn').focus();return}
  if(WF.p&&!validPhone(WF.p)){er.textContent=t('phbad');return}
  if(!okEmail(em)){er.textContent=t('bademail');return}
  if(U&&U.email&&em==String(U.email).toLowerCase()){er.textContent=t('wself');return}
  if(D.w.some(x=>x.em==em&&String(x.id)!=String(WF.id))){er.textContent=t('wdup');return}
  let w=wById(WF.id);const oldEm=w&&w.em;
- if(w)Object.assign(w,{n,p:cleanPhone(WF.p),em,role:WF.role});else{w={id:String(Date.now()),n,p:cleanPhone(WF.p),em,role:WF.role};D.w.push(w)}
+ if(w)Object.assign(w,{n,p:cleanPhone(WF.p),em,role:WF.role,sk});else{w={id:String(Date.now()),n,p:cleanPhone(WF.p),em,role:WF.role,sk};D.w.push(w)}
  if(oldEm&&oldEm!=em)idxDel(oldEm);
  D.o.forEach(o=>{if(String(o.w)==String(w.id)){o.wn=n;o.cn=cust(o).n}});
  WF=null;save();toast('saved');vSet()}
@@ -912,49 +955,79 @@ function staffPage(back){
   <label for="wn">${t('name')}</label><input id="wn" value="${E(WF.n)}" oninput="WF.n=this.value">
   <label for="wp">${t('phone')}</label><input id="wp" inputmode="numeric" maxlength="10" value="${E(WF.p)}" oninput="this.value=cleanPhone(this.value).slice(0,10);WF.p=this.value">
   <label for="wm">${t('gmail')}</label><input id="wm" type="email" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="name@gmail.com" value="${E(WF.em)}" oninput="WF.em=this.value.trim()">
-  <label>${t('role')}</label><div class="chips">${ROLES.map(r=>`<button class="chip ${WF.role==r?'on':''}" onclick="WF.role='${r}';vSet()">${t(r)}</button>`).join('')}</div>
+  <label>${t('role')}</label><div class="chips">${ROLES.map(r=>`<button class="chip ${WF.role==r?'on':''}" onclick="wRole('${r}')">${t(r)}</button>`).join('')}</div>
+  <h3>🔑 ${t('skills')}</h3><p class="mut" style="margin:0 0 4px">${t('skh')}</p>
+  <div class="skl">${SK.map(k=>`<label class="skr"><input type="checkbox" ${WF.sk[k]?'checked':''} onchange="skTog('${k}',this.checked)"><span class="ski" aria-hidden="true">${SKI[k]}</span><span><b>${t('sk_'+k)}</b><small>${t('skd_'+k)}</small></span></label>`).join('')}</div>
+  <p class="note">🔒 ${t('sk_never')}</p>
   <p id="we" role="alert" style="color:#c8323c"></p>
   <div class="g2"><button class="btn" onclick="saveWorker()">✔ ${t('saveb')}</button><button class="btn sec" onclick="WF=null;vSet()">${t('cancel')}</button></div></div>`:'';
- const list=D.w.map(w=>{const s=wLoad(w);return `<div class="wrow"><div class="av" aria-hidden="true">${E(ini(w.n))}</div><div style="flex:1;min-width:0"><b>${E(w.n)}</b> <span class="bd">${E(roleTxt(w.role))}</span><div class="mut" style="overflow-wrap:anywhere">${E(w.em)}${w.p?' · '+E(w.p):''}</div><div class="wstat"><span>🧵 ${s.a} ${t('wact')}</span>${s.r?`<span>✔ ${s.r} ${t('fr')}</span>`:''}${s.l?`<span class="late">⚠ ${s.l} ${t('tf_late')}</span>`:''}</div></div><div class="wact">${w.p?`<a class="chip" target="_blank" rel="noopener" href="${wInviteUrl(w)}" aria-label="WhatsApp">💬</a>`:''}<button class="chip" onclick="wForm('${w.id}')" aria-label="${t('wedit')}">✎</button><button class="chip" style="color:#c8323c" onclick="delWorker('${w.id}')" aria-label="${t('rmv')}">🗑</button></div></div>`}).join('');
+ const list=D.w.map(w=>{const s=wLoad(w);return `<div class="wrow"><div class="av" aria-hidden="true">${E(ini(w.n))}</div><div style="flex:1;min-width:0"><b>${E(w.n)}</b> <span class="bd">${E(roleTxt(w.role))}</span><div class="mut" style="overflow-wrap:anywhere">${E(w.em)}${w.p?' · '+E(w.p):''}</div><div class="wsk">${skBadges(skOf(w))}</div><div class="wstat"><span>🧵 ${s.a} ${t('wact')}</span>${s.r?`<span>✔ ${s.r} ${t('fr')}</span>`:''}${s.l?`<span class="late">⚠ ${s.l} ${t('tf_late')}</span>`:''}</div></div><div class="wact">${w.p?`<a class="chip" target="_blank" rel="noopener" href="${wInviteUrl(w)}" aria-label="WhatsApp">💬</a>`:''}<button class="chip" onclick="wForm('${w.id}')" aria-label="${t('wedit')}">✎</button><button class="chip" style="color:#c8323c" onclick="delWorker('${w.id}')" aria-label="${t('rmv')}">🗑</button></div></div>`}).join('');
  return `<div class="card">${back}<h2>👷 ${t('l_w')} (${D.w.length})</h2><p class="mut">${t('whow')}</p>${ON?'':`<p style="color:#c8323c">${t('locsave')}</p>`}${WF?'':`<button class="btn" onclick="wForm()">＋ ${t('wadd')}</button>`}</div>${form}<div class="card">${list||`<p class="mut">${t('wnone')}</p>`}</div>`}
-/* ---- worker mode: only assigned orders + next stage ---- */
-let WK=null,WUN=[];
-function wkStop(){WUN.forEach(f=>{try{f()}catch(_){}});WUN=[];if(WK){WK=null;document.body.classList.remove('wk')}}
+/* ---- worker mode: what they see depends on their skills ---- */
+let WK=null,WUN=[],WDN=[];
+const ML=['stg','ms','su_f','bt_f','ac_f_t','ac_f_b','su_m','bt_m','ac_m_t','ac_m_b','sl_f','sl_m','nk_f','nk_m','pn'];
+const stopAll=a=>{a.forEach(f=>{try{f()}catch(_){}});a.length=0};
+function wkStop(){stopAll(WDN);stopAll(WUN);if(WK){WK=null;document.body.classList.remove('wk','wkn')}}
 window.onWorker=(u,ix)=>{UN.forEach(f=>f());UN=[];wkStop();U=u;
  let L0=0;try{L0=+localStorage.getItem('md_wkL')||0}catch(_){}
- D=DEF();D.s.L=L0;D.s.shop=ix.shop||'';
- WK={owner:ix.owner,wid:String(ix.wid),n:ix.n||u.name||'',role:ix.role||'',shop:ix.shop||'',f:'act',ready:0,err:0};
- document.body.classList.add('wk');$('#lk').classList.remove('on');tab='home';
- if(window.CLOUD&&CLOUD.wListen){
-  WUN.push(CLOUD.wListen(WK.owner,WK.wid,rs=>{if(!WK)return;D.o=rs;WK.ready=1;WK.err=0;render()},()=>{if(!WK)return;WK.ready=1;WK.err=1;render()}));
-  WUN.push(CLOUD.metaListen(WK.owner,m=>{if(!WK||!m)return;if(Array.isArray(m.stg)&&m.stg.length)D.stg=m.stg;if(Array.isArray(m.ms)&&m.ms.length)D.ms=m.ms;if(m.shop){D.s.shop=m.shop;WK.shop=m.shop}D.s.px=m.px||'';render()}))}
+ D=DEF();D.s.L=L0;D.s.shop=ix.shop||'';for(const k in SY)delete SY[k];
+ WK={owner:ix.owner,wid:String(ix.wid),n:ix.n||u.name||'',role:ix.role||'',shop:ix.shop||'',sk:skOf(ix),em:String(u.email||'').toLowerCase(),f:'act',mine:1,ready:0,err:0,busy:0};
+ document.body.classList.add('wk');$('#lk').classList.remove('on');tab='wk';
+ if(window.CLOUD){wkListen();
+  if(CLOUD.metaListen)WUN.push(CLOUD.metaListen(WK.owner,m=>{if(!WK||!m)return;ML.forEach(k=>{if(Array.isArray(m[k])&&m[k].length)D[k]=m[k]});['tp','pro'].forEach(k=>{if(m[k]!==undefined)D.s[k]=m[k]});if(m.shop){D.s.shop=m.shop;WK.shop=m.shop}D.s.px=m.px||'';D.s.bn=Math.max(num(D.s.bn),num(m.bn));D.s.cn=Math.max(num(D.s.cn),num(m.cn));wkSoft()}));
+  if(CLOUD.idxListen&&WK.em)WUN.push(CLOUD.idxListen(WK.em,(x,cached)=>{if(!WK)return;if(!x||x.owner!==WK.owner){if(!cached)wkGone();return}
+   const s=skOf(x),ch=JSON.stringify(s)!=JSON.stringify(WK.sk);Object.assign(WK,{n:x.n||WK.n,role:x.role||'',sk:s});if(x.shop)WK.shop=x.shop;
+   try{localStorage.setItem('md_wk_'+U.uid,JSON.stringify(x))}catch(_){}if(ch){wkListen();render()}}))}
  render()};
+function wkListen(){stopAll(WDN);if(!WK||!window.CLOUD||!CLOUD.wListen)return;WK.ready=0;WK.err=0;
+ WDN.push(CLOUD.wListen(WK.owner,WK.wid,rs=>{if(!WK)return;D.o=rs;rs.forEach(r=>SY['orders'+r.n]=sj(r));WK.ready=1;WK.err=0;wkSoft()},()=>{if(!WK)return;WK.ready=1;WK.err=1;render()},wcan('all')));
+ if(wcan('cust')&&CLOUD.wCol)WDN.push(CLOUD.wCol(WK.owner,'customers',rs=>{if(!WK)return;D.c=rs;rs.forEach(r=>SY['customers'+r.id]=sj(r));wkSoft()},()=>{}));else D.c=[]}
+function wkSoft(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;render()}
+function wkGone(){toast('wgone');stopAll(WDN);stopAll(WUN);setTimeout(()=>{if(window.CLOUD)CLOUD.out()},1200)}
+/* only writes docs that changed; Firestore rules decide if this karigar may write them */
+function wkPush(){if(!WK||!window.CLOUD||!CLOUD.wSet)return;
+ const w=(p,id,r)=>{const j=sj(r),k=p+id;if(SY[k]===j)return;SY[k]=j;r.u=Date.now();try{CLOUD.wSet(WK.owner,p,id,JSON.parse(JSON.stringify(r))).catch(e=>toast(e&&e.code=='permission-denied'?'wnoperm':'err'))}catch(_){}};
+ if(wcan('cust'))D.c.forEach(c=>w('customers',c.id,c));
+ D.o.forEach(o=>w('orders',o.n,o))}
+function wkNextC(){const n=Math.max(num(D.s.cn),0,...D.c.map(c=>num(c.no)))+1;D.s.cn=n;return n}
+async function wkNewOrder(o){if(!wcan('order'))return toast('wnoperm');if(WK.busy)return;if(!navigator.onLine)return toast('needon');WK.busy=1;
+ try{let n=Math.max(num(D.s.bn),0,...D.o.map(x=>num(x.n)))+1;for(let i=0;i<50&&await CLOUD.wHas(WK.owner,'orders',n);i++)n++;
+  Object.assign(o,{n,w:WK.wid,wn:WK.n});if(NOM()){o.it.forEach(i=>i.pr=0);Object.assign(o,{adv:0,pay:[],extra:0,disc:0})}
+  D.s.bn=n;D.o.push(o);save();draftClear('odraft');OD=null;tab='wk';WK.f='act';WK.mine=1;render();toast('oc');if(wcan('print'))slipsView(n,-1,'view')
+ }catch(_){toast('err')}finally{if(WK)WK.busy=0}}
+function wkRender(){const tb=[['wk','🧵','mywork']];if(wcan('cust'))tb.push(['home','👥','home']);if(wcan('order'))tb.push(['order','✂️','order']);
+ if(!tb.some(x=>x[0]==tab))tab='wk';
+ document.body.classList.toggle('wkn',tb.length>1);
+ $('#nv').innerHTML=tb.length>1?tb.map(x=>`<button class="${tab==x[0]?'on':''}" onclick="go('${x[0]}')"><i>${x[1]}</i>${t(x[2])}</button>`).join(''):'';
+ if(tab=='home')return vHome();if(tab=='order')return vOrder();vWorker()}
 function wkLang(i){D.s.L=i;try{localStorage.setItem('md_wkL',i)}catch(_){}render()}
 function wkSet(f){WK.f=f;render()}
-function vWorker(){const td=today(),A=D.o,act=A.filter(o=>os(o)<4),due=act.filter(o=>o.dl==td),late=act.filter(o=>o.dl&&o.dl<td),rdy=A.filter(o=>os(o)==4);
+function vWorker(){const td=today(),A=wcan('all')&&!WK.mine?D.o:D.o.filter(o=>String(o.w)==WK.wid),act=A.filter(o=>os(o)<4),due=act.filter(o=>o.dl==td),late=act.filter(o=>o.dl&&o.dl<td),rdy=A.filter(o=>os(o)==4);
  const F=[['act','wact',act.length],['td','tf_td',due.length],['late','tf_late',late.length],['rd','fr',rdy.length]];
  const l=A.filter(o=>WK.f=='act'?os(o)<4:WK.f=='td'?os(o)<4&&o.dl==td:WK.f=='late'?os(o)<4&&o.dl&&o.dl<td:WK.f=='rd'?os(o)==4:true)
   .sort((x,y)=>(!!y.ur-!!x.ur)||String(x.dl||'9').localeCompare(String(y.dl||'9')));
  $('#mn').innerHTML=`<section class="card wk-hero"><div class="av lg" aria-hidden="true">${E(ini(WK.n))}</div><div style="flex:1;min-width:0"><div class="mut">${t('hello')}</div><h2 style="margin:0">${E(WK.n)}</h2><div class="mut">${WK.role?E(roleTxt(WK.role))+' · ':''}${E(WK.shop)}</div></div></section>
  <div class="sg">${F.map(f=>`<button class="sb ${WK.f==f[0]?'on':''}" onclick="wkSet('${f[0]}')" aria-pressed="${WK.f==f[0]}"><b${f[0]=='late'&&f[2]?' style="color:#c8323c"':''}>${f[2]}</b>${t(f[1])}</button>`).join('')}</div>
- <div class="chips" style="margin:-4px 0 12px"><button class="chip ${WK.f=='all'?'on':''}" onclick="wkSet('all')">${t('tf_all')} (${A.length})</button></div>
+ <div class="chips" style="margin:-4px 0 12px">${wcan('all')?`<button class="chip ${WK.mine?'on':''}" onclick="WK.mine=1;render()">👷 ${t('mine')}</button><button class="chip ${WK.mine?'':'on'}" onclick="WK.mine=0;render()">👥 ${t('everyone')}</button>`:''}<button class="chip ${WK.f=='all'?'on':''}" onclick="wkSet('all')">${t('tf_all')} (${A.length})</button></div>
  ${!WK.ready?`<p class="mut" style="text-align:center">…</p>`:WK.err?`<div class="card"><p style="color:#c8323c">${t('wperm')}</p></div>`:l.length?l.map(wCard).join(''):`<div class="card" style="text-align:center"><p class="mut">${t('wnoord')}</p></div>`}
- <div class="card"><div class="chips" style="justify-content:center">${LN.map((n,i)=>`<button class="chip ${i==L()?'on':''}" onclick="wkLang(${i})">${n}</button>`).join('')}</div><button class="btn sec" onclick="doLogout()">🚪 ${t('logout')}</button></div>${credit()}`}
-function wCard(o){const td=today(),lt=os(o)<4&&o.dl&&o.dl<td,ms=D.ms.filter(d=>o.m&&o.m[d.k]&&alw(d,o.g));
+ <div class="card"><div class="mut" style="font-weight:700">${t('mycan')}</div><div class="wsk" style="margin-bottom:12px">${skBadges(WK.sk)}</div><div class="chips" style="justify-content:center">${LN.map((n,i)=>`<button class="chip ${i==L()?'on':''}" onclick="wkLang(${i})">${n}</button>`).join('')}</div><button class="btn sec" onclick="doLogout()">🚪 ${t('logout')}</button></div>${credit()}`}
+function wCard(o){const td=today(),lt=os(o)<4&&o.dl&&o.dl<td,ms=wcan('meas')?D.ms.filter(d=>o.m&&o.m[d.k]&&alw(d,o.g)):[],other=o.w&&String(o.w)!=WK.wid,b=bal(o);
  const det=i=>[i.sl&&ln(i.sl),i.nk&&ln(i.nk)].concat((i.ac||[]).map(a=>ln(a)),(i.ab||[]).map(a=>ln(a))).filter(Boolean);
- return `<article class="card${o.ur?' ur':''}"><div class="wo-h"><div><div class="ono2">#${E(onumO(o))}</div><b>${sym(o.g)} ${E(o.cn||'—')}</b>${o.ur?` <span class="bd u">★ ${t('urg')}</span>`:''}</div><div class="dl${lt?' late':''}"><span>${t('dl')}</span><b>${fd(o.dl)||'—'}</b></div></div>
+ return `<article class="card${o.ur?' ur':''}"><div class="wo-h"><div><div class="ono2">#${E(onumO(o))}</div><b>${sym(o.g)} ${E(o.cn||'—')}</b>${o.ur?` <span class="bd u">★ ${t('urg')}</span>`:''}${other&&o.wn?` <span class="bd w">👷 ${E(o.wn)}</span>`:''}</div><div class="dl${lt?' late':''}"><span>${t('dl')}</span><b>${fd(o.dl)||'—'}</b></div></div>
  <ul class="wi">${o.it.map(i=>`<li><b>${E([i.su&&ln(i.su),i.bt&&ln(i.bt)+(i.pn?' ('+ln(i.pn)+')':'')].filter(Boolean).join(' + '))}${num(i.qty||1)>1?' × '+num(i.qty||1):''}</b>${det(i).length?`<div class="mut">${det(i).map(E).join(' · ')}</div>`:''}</li>`).join('')}</ul>
  ${o.nt?`<p class="note">📝 ${E(o.nt)}</p>`:''}
+ ${wcan('money')?`<div class="tots sm"><div><span>${t('tot')}</span><b>₹${money(tot(o))}</b></div><div><span>${t('adv')}</span><b>₹${money(o.adv)}</b></div><div class="hl"><span>${t('bal')}</span><b>₹${money(b)}</b></div></div>`:''}
  ${ms.length?`<details><summary>📏 ${t('mshow')}</summary><div class="mgrid">${ms.map(d=>`<div><span>${E(ln(lab(d,o.g)))}</span><b>${E(o.m[d.k])}</b></div>`).join('')}</div></details>`:''}
  ${hasT(o)?wTrk(o,'t'):''}${hasB(o)?wTrk(o,'b'):''}
- <button class="btn sec" onclick="printSlip(${o.n})">🖨 ${t('printb')} · ${t('tslip')}</button></article>`}
+ ${wcan('print')||wcan('money')?`<div class="g2">${wcan('print')?`<button class="btn sec" onclick="printSlip(${o.n})">🖨 ${t('tslip')}</button>`:''}${wcan('money')?`<button class="btn sec" onclick="rcView(${o.n},'view')">🧾 ${t('recp')}</button>`:''}</div>`:''}
+ ${wcan('money')&&b>0?`<button class="btn sec" onclick="addPay(${o.n})">＋ ${t('addp')}</button>`:''}</article>`}
 function wTrk(o,p){const k=p=='t'?'s1':'s2',cur=o[k]||0,nm=E(partNm(o,p));
  return `<div class="pr"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${nm}</b><span class="st${cur>=4?' d':''}">${E(sn(cur))}</span></div><div class="dots">${D.stg.map((x,i)=>`<i class="${i<cur?'dn':i==cur?'on':''}"></i>`).join('')}</div>
- ${cur<4?`<button class="btn step" onclick="wStep(${o.n},'${p}')">${t('next')}: ${E(sn(cur+1))} →</button>`:`<p class="okmsg">✔ ${t(cur==4?'wready':'st4')}</p>`}</div>`}
-function wStep(n,p){const o=D.o.find(x=>x.n==n);if(!o||!WK||!window.CLOUD)return;const k=p=='t'?'s1':'s2',cur=o[k]||0;if(cur>=4)return;
+ ${cur<4?(wcan('step')?`<button class="btn step" onclick="wStep(${o.n},'${p}')">${t('next')}: ${E(sn(cur+1))} →</button>`:''):`<p class="okmsg">✔ ${t(cur==4?'wready':'st4')}</p>`}</div>`}
+function wStep(n,p){const o=D.o.find(x=>x.n==n);if(!o||!WK||!window.CLOUD)return;if(!wcan('step'))return toast('wnoperm');const k=p=='t'?'s1':'s2',cur=o[k]||0;if(cur>=4)return;
  const nv=cur+1,h=(o.h||[]).concat({p,s:nv,t:Date.now(),by:WK.wid}),prev={[k]:cur,h:o.h,u:o.u};
- o[k]=nv;o.h=h;o.u=Date.now();render();toast('stepdone');
- CLOUD.wStep(WK.owner,n,{[k]:nv,h,u:o.u}).catch(()=>{Object.assign(o,prev);render();toast('err')})}
+ o[k]=nv;o.h=h;o.u=Date.now();SY['orders'+n]=sj(o);render();toast('stepdone');
+ CLOUD.wStep(WK.owner,n,{[k]:nv,h,u:o.u}).catch(()=>{Object.assign(o,prev);SY['orders'+n]=sj(o);render();toast('err')})}
 /* ---- printing: one-tap RawBT, fallback to PDF / image share ---- */
 const RAWBT_PKG='ru.a402d.rawbtprinter',isAndroid=()=>/Android/i.test(navigator.userAgent);
 let PRC=null,PRN='',JSPDF=null;
@@ -1010,7 +1083,11 @@ if(c&&c.apiKey&&!/^PASTE/.test(c.apiKey)){
   listen:(p,cb)=>onSnapshot(collection(db,'users',auth.currentUser.uid,p),s=>{const r=[],x=[];s.docChanges().forEach(ch=>{if(ch.doc.metadata.hasPendingWrites)return;if(ch.type=='removed')x.push(ch.doc.id);else r.push(ch.doc.data())});if(r.length||x.length)cb(r,x)}),
   setIdx:(em,o)=>setDoc(doc(db,'workerIndex',em),o),
   delIdx:em=>deleteDoc(doc(db,'workerIndex',em)),
-  wListen:(owner,wid,cb,err)=>onSnapshot(query(collection(db,'users',owner,'orders'),where('w','==',wid)),s=>cb(s.docs.map(d=>d.data())),err),
+  wListen:(owner,wid,cb,err,all)=>onSnapshot(all?collection(db,'users',owner,'orders'):query(collection(db,'users',owner,'orders'),where('w','==',wid)),s=>cb(s.docs.map(d=>d.data())),err),
+  wCol:(owner,p,cb,err)=>onSnapshot(collection(db,'users',owner,p),s=>cb(s.docs.map(d=>d.data())),err),
+  wSet:(owner,p,id,o)=>setDoc(doc(db,'users',owner,p,String(id)),o),
+  wHas:(owner,p,id)=>getDoc(doc(db,'users',owner,p,String(id))).then(s=>s.exists()),
+  idxListen:(em,cb)=>onSnapshot(doc(db,'workerIndex',em),s=>cb(s.exists()?s.data():null,s.metadata.fromCache),()=>{}),
   metaListen:(owner,cb)=>onSnapshot(doc(db,'users',owner,'meta','staff'),s=>cb(s.exists()?s.data():null),()=>{}),
   wStep:(owner,n,patch)=>updateDoc(doc(db,'users',owner,'orders',String(n)),patch)};
  onAuthStateChanged(auth,async u=>{
