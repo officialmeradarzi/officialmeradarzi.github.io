@@ -134,6 +134,31 @@ body.wk .hd input,body.wk .sc,body.wk nav{display:none}body.wk{padding-bottom:24
 details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin:6px 0}.mgrid div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:3px 0;font-size:14px}.mgrid b{font-size:16px}
 .btn.step{font-size:17px;padding:14px}.okmsg{color:var(--ok);font-weight:700;margin:6px 0 0}
+/* ---- v2 polish: totals, calculator, receipt/slip screens ---- */
+.tots{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:8px;align-items:stretch;margin:14px 0 4px}
+.tots>div{background:var(--bg);border:1px solid color-mix(in srgb,var(--line) 55%,transparent);border-radius:12px;padding:8px 10px;min-width:0}
+.tots>div>span{display:block;font-size:12px;color:var(--mut);font-weight:600}.tots b{font-size:18px;white-space:nowrap}
+.tots .hl{background:var(--ink);border-color:var(--ink);color:#fff}.tots .hl>span{color:#fffb}.tots .hl b{color:var(--tape)}
+.tots.sm{grid-template-columns:repeat(3,1fr);margin:0 0 10px}.tots.sm b{font-size:16px}
+.calcb{border:1.5px dashed var(--line);background:var(--card);color:var(--txt);border-radius:12px;font:inherit;font-size:20px;padding:4px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}.calcb span{font-size:10px;font-weight:700;color:var(--mut)}
+.cdisp{background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;text-align:right;margin-bottom:10px;min-height:72px}
+.cdisp #cd2{font:400 32px/1.2 "Rozha One",serif;overflow-x:auto;white-space:nowrap}.cdisp .mut{color:var(--tape);font-weight:700;min-height:20px}
+.kp{margin-bottom:6px}.kp button{cursor:pointer;font-weight:600;transition:transform .06s}.kp button:active{transform:scale(.95)}
+.kp button.op{background:color-mix(in srgb,var(--tape) 30%,var(--card));font-weight:700}.kp button.wide{grid-column:span 2}
+.seg{display:flex;gap:4px;background:var(--bg);border:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:14px;padding:4px;overflow-x:auto;margin:4px 0 6px}
+.seg button{flex:1 0 auto;border:0;background:none;color:var(--txt);font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--ink);color:#fff;box-shadow:0 3px 10px -4px #0008}
+.pv{background:#fff;border:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:14px;padding:10px;max-height:52vh;overflow:auto;box-shadow:inset 0 0 0 4px var(--bg)}
+.pv img{width:100%;max-width:384px;display:block;margin:auto}
+.msg{background:color-mix(in srgb,var(--ok) 10%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 35%,transparent);border-radius:14px 14px 14px 4px;padding:8px 12px;margin:12px 0 4px}.msg p{margin:2px 0 0;white-space:pre-wrap;font-size:14px}
+.hint{font-size:12px;text-align:center;margin:6px 0 0}
+.btn.dark{background:var(--ink);color:#fff;box-shadow:0 3px 0 #000a}.btn.wa{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.g2>.btn{margin-top:10px}
+.sthd h2{margin:6px 0 10px}.stp{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}.stp b{font-weight:600}.stp span{flex:1;height:2px;background:var(--line);opacity:.5;border-radius:1px}
+.stp i{font-style:normal;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--line);font-weight:700;font-size:12px}
+.stp i.on{background:var(--tape);border-color:var(--tape);color:#4a0d1a}.stp i.dn{background:var(--ok);border-color:var(--ok);color:#fff}
+header .br2 .br{color:var(--tape)}
+@media(max-width:400px){.tots{grid-template-columns:repeat(3,1fr)}.tots .calcb{grid-column:1/-1;flex-direction:row;gap:8px;padding:8px}.tots .calcb span{font-size:13px}.tots b{font-size:16px}}
 </style>
 </head>
 <body>
@@ -154,7 +179,7 @@ const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>
 const MS=[['len','लम्बाई|Length|ਲੰਬਾਈ|Lambai'],['chest','छाती|Chest|ਛਾਤੀ|Chhati'],['waist','कमर|Waist|ਕਮਰ|Kamar'],['hip','हिप|Hip|ਹਿੱਪ|Hip'],['sleeve','बाजू|Sleeve|ਬਾਂਹ|Baju'],['mohri','मोहरी|Sleeve opening|ਮੋਹਰੀ|Mohri'],['chak','चाक|Slit|ਚਾਕ|Chak'],['salwar','सलवार|Salwar|ਸਲਵਾਰ|Salwar'],['poncha','पौंचा|Bottom opening|ਪੌਂਚਾ|Poncha'],['gf','गला फ्रंट|Front neck|ਗਲਾ ਫਰੰਟ|Gala front'],['gb','गला बैक|Back neck|ਗਲਾ ਬੈਕ|Gala back']].map(a=>({k:a[0],n:a[1],g:'m'})).concat([['shoulder','कंधा|Shoulder|ਮੋਢਾ|Kandha'],['armhole','आर्महोल|Armhole|ਆਰਮਹੋਲ|Armhole'],['bicep','बाजू मोटाई|Bicep|ਬਾਂਹ ਮੋਟਾਈ|Baju motai'],['thigh','जांघ|Thigh|ਪੱਟ|Jaangh'],['knee','घुटना|Knee|ਗੋਡਾ|Ghutna'],['collar','कॉलर|Collar|ਕਾਲਰ|Collar'],['plen','पैंट लम्बाई|Pant length|ਪੈਂਟ ਲੰਬਾਈ|Pant lambai'],['paj','पजामा लम्बाई|Pajama length|ਪਜਾਮਾ ਲੰਬਾਈ|Pajama lambai'],['note','नोट|Note|ਨੋਟ|Note']].map(a=>({k:a[0],n:a[1],g:'x'}))).concat([['bl','ब्लाउज़ लम्बाई|Blouse length|ਬਲਾਊਜ਼ ਲੰਬਾਈ|Blouse lambai'],['bc','ब्लाउज़ छाती|Blouse bust|ਬਲਾਊਜ਼ ਛਾਤੀ|Blouse bust'],['bw','ब्लाउज़ कमर|Blouse waist|ਬਲਾਊਜ਼ ਕਮਰ|Blouse kamar'],['bs','ब्लाउज़ कंधा|Blouse shoulder|ਬਲਾਊਜ਼ ਮੋਢਾ|Blouse kandha'],['bsl','ब्लाउज़ बाजू|Blouse sleeve|ਬਲਾਊਜ਼ ਬਾਂਹ|Blouse baju'],['fd','आगे गला गहराई|Front neck depth|ਅੱਗੇ ਗਲਾ ਡੂੰਘਾਈ|Front gala depth'],['bd','पीछे गला गहराई|Back neck depth|ਪਿੱਛੇ ਗਲਾ ਡੂੰਘਾਈ|Back gala depth'],['dp','डार्ट पॉइंट|Dart point|ਡਾਰਟ ਪੁਆਇੰਟ|Dart point'],['pl','पेटीकोट लम्बाई|Petticoat length|ਪੇਟੀਕੋਟ ਲੰਬਾਈ|Petticoat lambai'],['pw','पेटीकोट कमर|Petticoat waist|ਪੇਟੀਕੋਟ ਕਮਰ|Petticoat kamar']].map(a=>({k:a[0],n:a[1],g:'s'})));
 const T=x=>[x,x,x,x].join('|');
 const SUF=['सादा सूट|Simple suit|ਸਾਦਾ ਸੂਟ|Simple suit','लाइनिंग सूट|Lining suit|ਲਾਈਨਿੰਗ ਸੂਟ|Lining suit','फुल लाइनिंग सूट|Full lining suit|ਫੁੱਲ ਲਾਈਨਿੰਗ ਸੂਟ|Full lining suit','अम्ब्रेला सूट|Umbrella suit|ਅੰਬਰੇਲਾ ਸੂਟ|Umbrella suit','फरसी सूट|Farsi suit|ਫਰਸੀ ਸੂਟ|Farsi suit','फैंसी सूट|Fancy suit|ਫੈਂਸੀ ਸੂਟ|Fancy suit','अनारकली|Anarkali|ਅਨਾਰਕਲੀ|Anarkali','कुर्ती|Kurti|ਕੁਰਤੀ|Kurti','ब्लाउज़|Blouse|ਬਲਾਊਜ਼|Blouse','लहंगा|Lehenga|ਲਹਿੰਗਾ|Lehenga','गाउन|Gown|ਗਾਊਨ|Gown'];
-const BTF=['सलवार|Salwar|ਸਲਵਾਰ|Salwar','प्लाज़ो|Palazzo|ਪਲਾਜ਼ੋ|Palazzo','अम्ब्रेला सलवार|Umbrella salwar|ਅੰਬਰੇਲਾ ਸਲਵਾਰ|Umbrella salwar','फरसी प्लाज़ो|Farsi palazzo|ਫਰਸੀ ਪਲਾਜ਼ੋ|Farsi palazzo','पटियाला|Patiala|ਪਟਿਆਲਾ|Patiala','चूड़ीदार|Churidar|ਚੂੜੀਦਾਰ|Churidar','शरारा|Sharara|ਸ਼ਰਾਰਾ|Sharara','कैप्री|Capri|ਕੈਪਰੀ|Capri','पेटीकोट|Petticoat|ਪੇਟੀਕੋਟ|Petticoat'];
+const BTF=['सलवार|Salwar|ਸਲਵਾਰ|Salwar','फरसी सलवार|Farsi salwar|ਫਰਸੀ ਸਲਵਾਰ|Farsi salwar','अम्ब्रेला सलवार|Umbrella salwar|ਅੰਬਰੇਲਾ ਸਲਵਾਰ|Umbrella salwar','प्लाज़ो|Palazzo|ਪਲਾਜ਼ੋ|Palazzo','अम्ब्रेला प्लाज़ो|Umbrella palazzo|ਅੰਬਰੇਲਾ ਪਲਾਜ਼ੋ|Umbrella palazzo','पटियाला|Patiala|ਪਟਿਆਲਾ|Patiala','चूड़ीदार|Churidar|ਚੂੜੀਦਾਰ|Churidar','शरारा|Sharara|ਸ਼ਰਾਰਾ|Sharara','कैप्री|Capri|ਕੈਪਰੀ|Capri','पेटीकोट|Petticoat|ਪੇਟੀਕੋਟ|Petticoat'];
 const ACF=['लेस|Lace|ਲੇਸ|Lace','पाइपिंग|Piping|ਪਾਈਪਿੰਗ|Piping','बटन|Buttons|ਬਟਨ|Buttons','लेग कफ|Leg cuff|ਲੈੱਗ ਕਫ਼|Leg cuff','साइज़ डिज़ाइनर|Size designer|ਸਾਈਜ਼ ਡਿਜ਼ਾਈਨਰ|Size designer','गला डिज़ाइन|Gala design|ਗਲਾ ਡਿਜ਼ਾਈਨ|Gala design','लटकन|Latkan|ਲਟਕਣ|Latkan','डोरी|Dori|ਡੋਰੀ|Dori','कढ़ाई|Embroidery|ਕਢਾਈ|Embroidery','स्टोन वर्क|Stone work|ਸਟੋਨ ਵਰਕ|Stone work'];
 const SUM=['कुर्ता|Kurta|ਕੁਰਤਾ|Kurta','शर्ट|Shirt|ਸ਼ਰਟ|Shirt','शेरवानी|Sherwani|ਸ਼ੇਰਵਾਨੀ|Sherwani','वेस्टकोट|Waistcoat|ਵੇਸਟਕੋਟ|Waistcoat','ब्लेज़र / कोट|Blazer / coat|ਬਲੇਜ਼ਰ / ਕੋਟ|Blazer / coat','जोधपुरी सूट|Jodhpuri suit|ਜੋਧਪੁਰੀ ਸੂਟ|Jodhpuri suit','पठानी सूट|Pathani suit|ਪਠਾਨੀ ਸੂਟ|Pathani suit','नेहरू जैकेट|Nehru jacket|ਨਹਿਰੂ ਜੈਕਟ|Nehru jacket','बंदगला|Bandhgala|ਬੰਦਗਲਾ|Bandhgala'];
 const BTM=['पजामा|Pajama|ਪਜਾਮਾ|Pajama','पैंट|Pant|ਪੈਂਟ|Pant','चूड़ीदार|Churidar|ਚੂੜੀਦਾਰ|Churidar','धोती|Dhoti|ਧੋਤੀ|Dhoti','पठानी सलवार|Pathani salwar|ਪਠਾਨੀ ਸਲਵਾਰ|Pathani salwar','ट्राउज़र|Trouser|ਟਰਾਊਜ਼ਰ|Trouser'];
@@ -264,9 +289,24 @@ pfb:'RawBT नहीं खुला? PDF या फोटो शेयर क�
 pfb2:'RawBT सिर्फ़ Android पर चलता है। PDF या फोटो शेयर करके प्रिंट करें।|RawBT works on Android only. Share as PDF or image to print.|RawBT ਸਿਰਫ਼ Android ਤੇ ਚੱਲਦਾ ਹੈ। PDF ਜਾਂ ਫੋਟੋ ਸ਼ੇਅਰ ਕਰਕੇ ਪ੍ਰਿੰਟ ਕਰੋ।|RawBT sirf Android par chalta hai. PDF ya photo share karke print karo.',
 pdf:'PDF शेयर करें|Share as PDF|PDF ਸ਼ੇਅਰ ਕਰੋ|PDF share karo',getraw:'RawBT ऐप लें|Get the RawBT app|RawBT ਐਪ ਲਓ|RawBT app lo',
 mdel:'नाप हटाएँ|Delete measurement|ਮਾਪ ਹਟਾਓ|Naap hatao',mdelq:'यह नाप हटाएँ?|Delete this measurement?|ਇਹ ਮਾਪ ਹਟਾਈਏ?|Yeh naap hatayein?',
-mfields:'आपके बनाए नाप|Your custom measurement fields|ਤੁਹਾਡੇ ਬਣਾਏ ਮਾਪ|Aapke banaye naap'});
+mfields:'आपके बनाए नाप|Your custom measurement fields|ਤੁਹਾਡੇ ਬਣਾਏ ਮਾਪ|Aapke banaye naap',
+topf:'ऊपर (सूट / कुर्ती / ब्लाउज़)|Top (suit / kurti / blouse)|ਉੱਪਰ (ਸੂਟ / ਕੁਰਤੀ / ਬਲਾਊਜ਼)|Upar (suit / kurti / blouse)',
+bot:'नीचे (सलवार / प्लाज़ो)|Bottom (salwar / palazzo)|ਥੱਲੇ (ਸਲਵਾਰ / ਪਲਾਜ਼ੋ)|Neeche (salwar / palazzo)',
+topm:'ऊपर (कुर्ता / शर्ट)|Top (kurta / shirt)|ਉੱਪਰ (ਕੁੜਤਾ / ਸ਼ਰਟ)|Upar (kurta / shirt)',botm:'नीचे (पजामा / पैंट)|Bottom (pajama / pant)|ਥੱਲੇ (ਪਜਾਮਾ / ਪੈਂਟ)|Neeche (pajama / pant)',
+tp1:'ऊपर|Top|ਉੱਪਰ|Upar',bt1:'नीचे|Bottom|ਥੱਲੇ|Neeche',anot:'+ एक और पीस जोड़ें|+ Add another piece|+ ਇੱਕ ਹੋਰ ਪੀਸ ਜੋੜੋ|+ Ek aur piece jodo',
+usea:'एडवांस = यह रकम|Set as advance|ਐਡਵਾਂਸ = ਇਹ ਰਕਮ|Advance = yeh rakam',adda:'एडवांस में जोड़ें (+)|Add to advance (+)|ਐਡਵਾਂਸ ਵਿੱਚ ਜੋੜੋ (+)|Advance me jodo (+)',useb:'बाकी = यह रकम|Set as balance|ਬਾਕੀ = ਇਹ ਰਕਮ|Baaki = yeh rakam',
+overamt:'रकम कुल से ज़्यादा है|Amount is more than the total|ਰਕਮ ਕੁੱਲ ਤੋਂ ਵੱਧ ਹੈ|Amount total se zyada hai',noprice:'पहले सिलाई का रेट डालें|Enter the stitching price first|ਪਹਿਲਾਂ ਸਿਲਾਈ ਦਾ ਰੇਟ ਪਾਓ|Pehle silai ka rate daalo',
+calcres:'नतीजा|Result|ਨਤੀਜਾ|Result',allsl:'सारी पर्चियाँ|All slips|ਸਾਰੀਆਂ ਪਰਚੀਆਂ|Saari slips',combsl:'एक साथ पर्ची|Combined slip|ਇਕੱਠੀ ਪਰਚੀ|Combined slip',onesl:'अलग पर्ची|Single slip|ਵੱਖਰੀ ਪਰਚੀ|Alag slip',
+done:'हो गया|Done|ਹੋ ਗਿਆ|Ho gaya',wchat:'सिर्फ़ मैसेज के लिए चैट खोलें|Open chat for message only|ਸਿਰਫ਼ ਮੈਸੇਜ ਲਈ ਚੈਟ ਖੋਲ੍ਹੋ|Sirf message ke liye chat kholo',
+wnote:'ऊपर का बटन दबाएँ, WhatsApp चुनें, फिर ग्राहक चुनें।|Tap the button above, choose WhatsApp, then pick the customer.|ਉੱਪਰ ਵਾਲਾ ਬਟਨ ਦਬਾਓ, WhatsApp ਚੁਣੋ, ਫਿਰ ਗਾਹਕ ਚੁਣੋ।|Upar wala button dabao, WhatsApp chuno, phir customer chuno.'});
+const topL=g=>t(g=='m'?'topm':'topf'),botL=g=>t(g=='m'?'botm':'bot');
+const partNm=(o,p)=>{const n=[...new Set(o.it.map(i=>p=='t'?i.su:i.bt).filter(Boolean).map(x=>ln(x)))];return t(p=='t'?'tp1':'bt1')+(n.length?' · '+n.join(', '):'')};
 const L=()=>D.s.L;
-const SPF=x=>String(x).replace(/Plazzo/g,'Palazzo').replace(/plazzo/g,'palazzo');
+const SPF=x=>String(x).replace(/Plazzo/g,'Palazzo').replace(/plazzo/g,'palazzo').replace('फरसी प्लाज़ो|Farsi palazzo|ਫਰਸੀ ਪਲਾਜ਼ੋ|Farsi palazzo','फरसी सलवार|Farsi salwar|ਫਰਸੀ ਸਲਵਾਰ|Farsi salwar');
+const enN=x=>SPF(x).split('|')[1]||String(x);
+const F_ONLY=new Set(['Petticoat','Palazzo','Umbrella palazzo','Salwar','Umbrella salwar','Farsi salwar','Farsi palazzo','Patiala','Sharara','Capri','Lehenga','Blouse','Kurti','Gown','Anarkali','Simple suit','Lining suit','Full lining suit','Umbrella suit','Farsi suit','Fancy suit']);
+const NO_PONCHA=new Set(['Petticoat','Lehenga','Dhoti','Sharara']);
+const LINING_BT=['Salwar','Farsi salwar','Umbrella salwar','Palazzo','Umbrella palazzo','Patiala','Farsi palazzo'];
 const ln=s=>{const a=SPF(s).split('|');return a[L()]||(L()==3?a[1]:a[0])};
 const t=k=>ln(S[k]||k);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const today=()=>iso(new Date());
@@ -274,7 +314,7 @@ const fd=d=>d?d.split('-').reverse().join('/'):'';
 let tab='home',editId=0,OD=null,W={},WG='',CG='',SHW=new Set(),EM=0,U=null,TF='all',TQ='',RP='d',CE='',VW=0,STM=null,UN=[];
 const CFG=window.MD_FIREBASE,ON=!!(CFG&&CFG.apiKey&&!/^PASTE/.test(CFG.apiKey));
 const KEY=()=>'md3_'+(U?U.uid:'local'),trio=T;
-const APP_VERSION='2026.12.26';
+const APP_VERSION='2026.12.27';
 function draftSave(k,o){try{localStorage.setItem(KEY()+'_'+k,JSON.stringify(o))}catch(_){}}
 function draftLoad(k){try{const r=localStorage.getItem(KEY()+'_'+k);return r?JSON.parse(r):null}catch(_){return null}}
 function draftClear(k){try{localStorage.removeItem(KEY()+'_'+k)}catch(_){}}
@@ -302,6 +342,8 @@ function fix(){
  if(D.s.setup&&!D.s.px&&!D.s.pxm){D.o.forEach(o=>{if(o.px===undefined)o.px=''});D.s.px=suggestPx(D.s.shop,D.s.own);D.s.pxm=1}
  D.ms.forEach(d=>{const b=MS.find(m=>m.k==d.k);if(b)d.n=b.n});
  ['bt_f','ac_f_t','ac_f_b'].forEach(l=>{if(Array.isArray(D[l]))D[l]=D[l].map(x=>SPF(x))});
+ if(Array.isArray(D.bt_f)){D.bt_f=D.bt_f.filter((x,i,a)=>a.indexOf(x)==i);if(!D.bt_f.some(x=>enN(x)=='Umbrella palazzo')){const p=D.bt_f.findIndex(x=>enN(x)=='Palazzo');D.bt_f.splice(p<0?D.bt_f.length:p+1,0,'अम्ब्रेला प्लाज़ो|Umbrella palazzo|ਅੰਬਰੇਲਾ ਪਲਾਜ਼ੋ|Umbrella palazzo')}}
+ ['su_m','bt_m'].forEach(l=>{if(Array.isArray(D[l]))D[l]=D[l].filter(x=>!F_ONLY.has(enN(x)))});
  if(!Array.isArray(D.w))D.w=[]}
 function prime(){for(const k in SY)delete SY[k];D.c.forEach(c=>SY['customers'+c.id]=sj(c));D.o.forEach(o=>SY['orders'+o.n]=sj(o));(D.w||[]).forEach(x=>SY['workers'+x.id]=sj(x));SY.cfg=sj(cfgO())}
 function loadD(k){try{const r=localStorage.getItem(k);D=r?JSON.parse(r):DEF()}catch(_){D=DEF()}fix();prime()}
@@ -438,16 +480,16 @@ const odTotal=()=>OD.it.reduce((a,i)=>a+num(i.pr)*num(i.qty||1),0)+num(OD.extra)
 function vStep2(){saveODraft();const c=D.c.find(x=>x.id==OD.cid),g=OD.g,K=l=>l+'_'+g,tt=odTotal();
  const sel=(i,f,l,it)=>`<div class="chips">${chips(K(l),s=>it[f]==s,j=>`OD.it[${i}].${f}=OD.it[${i}].${f}==D.${K(l)}[${j}]?'':D.${K(l)}[${j}];vStep2()`,EM)}</div>`;
  $('#mn').innerHTML=`<div class="card"><h2>${sym(g)} ${E(c.n)} <span class="st">M-${c.no}</span> <button class="chip" style="float:right" onclick="EM=!EM;vStep2()">✎</button></h2></div>`+OD.it.map((it,i)=>`<div class="card"><h2>${t('pcs1')} ${i+1} ${OD.it.length>1?`<button class="btn sm sec" style="float:right" onclick="OD.it.splice(${i},1);vStep2()">${t('rmv')}</button>`:''}</h2>
- <label>${t(g=='m'?'topm':'suit')}</label><div class="chips"><button class="chip ${it.su?'':'on'}" onclick="OD.it[${i}].su='';vStep2()">${t('none')}</button>${chips(K('su'),s=>it.su==s,j=>`OD.it[${i}].su=D.${K('su')}[${j}];vStep2()`,EM)}</div>
- <label style="margin-top:12px">${t(g=='m'?'botm':'bot')}</label><div class="chips"><button class="chip ${it.bt?'':'on'}" onclick="OD.it[${i}].bt='';vStep2()">${t('none')}</button>${chips(K('bt'),s=>it.bt==s,j=>`OD.it[${i}].bt=D.${K('bt')}[${j}];vStep2()`,EM)}</div>
+ <label>${topL(g)}</label><div class="chips"><button class="chip ${it.su?'':'on'}" onclick="OD.it[${i}].su='';vStep2()">${t('none')}</button>${chips(K('su'),s=>it.su==s,j=>`OD.it[${i}].su=D.${K('su')}[${j}];vStep2()`,EM)}</div>
+ <label style="margin-top:12px">${botL(g)}</label><div class="chips"><button class="chip ${it.bt?'':'on'}" onclick="OD.it[${i}].bt='';vStep2()">${t('none')}</button>${chips(K('bt'),s=>it.bt==s,j=>`OD.it[${i}].bt=D.${K('bt')}[${j}];vStep2()`,EM)}</div>
 
  ${it.su?`<label style="margin-top:12px">${t('sl')}</label>${sel(i,'sl','sl',it)}<label style="margin-top:12px">${t(g=='m'?'nkm':'nk')}</label>${sel(i,'nk','nk',it)}<label style="margin-top:12px">${t('acct')}</label><div class="chips">${accChips(K('ac')+'_t',it.ac,s=>g!='m'||s.split('|')[1]!=='Lining'||(it.su&&it.su.split('|')[1]==='Blazer / coat'),j=>`tg(${i},${j},'ac')`)}</div>`:''}
- ${it.bt?`<label style="margin-top:12px">${t('pn')}</label><div class="chips">${chips('pn',s=>it.pn==s,j=>`OD.it[${i}].pn=OD.it[${i}].pn==D.pn[${j}]?'':D.pn[${j}];vStep2()`,EM)}</div><label style="margin-top:12px">${t('accb')}</label><div class="chips">${accChips(K('ac')+'_b',it.ab||[],s=>s.split('|')[1]!=='Lining'||(g=='f'&&it.bt&&['Salwar','Palazzo','Umbrella salwar','Farsi palazzo'].includes(SPF(it.bt).split('|')[1])),j=>`tg(${i},${j},'ab')`)}</div>`:''}
+ ${it.bt?`${NO_PONCHA.has(enN(it.bt))?'':`<label style="margin-top:12px">${t('pn')}</label><div class="chips">${chips('pn',s=>it.pn==s,j=>`OD.it[${i}].pn=OD.it[${i}].pn==D.pn[${j}]?'':D.pn[${j}];vStep2()`,EM)}</div>`}<label style="margin-top:12px">${t('accb')}</label><div class="chips">${accChips(K('ac')+'_b',it.ab||[],s=>enN(s)!=='Lining'||(g=='f'&&LINING_BT.includes(enN(it.bt))),j=>`tg(${i},${j},'ab')`)}</div>`:''}
  <div class="g2"><div><label>${t('price')}</label><input inputmode="decimal" value="${E(it.pr)}" oninput="OD.it[${i}].pr=this.value;bl()"></div><div><label>${t('qty')}</label><input inputmode="numeric" value="${E(it.qty||'1')}" oninput="OD.it[${i}].qty=this.value;bl()"></div></div><p class="mut" style="text-align:right">${t('lt')}: ₹<span id="lt${i}">${(num(it.pr)*num(it.qty||1)).toFixed(2).replace(/\.00$/,'')}</span></p></div>`).join('')+
  `<button class="btn sec" onclick="OD.it.push(NI());vStep2()">${t('anot')}</button>
  <div class="card" style="margin-top:14px"><div class="g2"><div><label>${t('dl')}</label><input type="date" value="${OD.dl}" oninput="OD.dl=this.value;saveODraft()"></div><div><label>${t('adv')}</label><input inputmode="decimal" value="${E(OD.adv)}" oninput="OD.adv=this.value;bl()"></div></div>
  <div class="g2"><div><label>${t('extra')}</label><input inputmode="decimal" value="${E(OD.extra||'')}" placeholder="0" oninput="OD.extra=this.value;bl()"></div><div><label>${t('disc')}</label><input inputmode="decimal" value="${E(OD.disc||'')}" placeholder="0" oninput="OD.disc=this.value;bl()"></div></div>
- <p><b>${t('tot')}: ₹<span id="tt">${tt.toFixed(2).replace(/\.00$/,'')}</span> · ${t('bal')}: ₹<span id="bl">${(tt-num(OD.adv)).toFixed(2).replace(/\.00$/,'')}</span></b> <button class="btn sm sec" onclick="calc()">🧮</button></p>
+ <div class="tots"><div><span>${t('tot')}</span><b>₹<span id="tt">${money(tt)}</span></b></div><div><span>${t('adv')}</span><b>₹<span id="av">${money(OD.adv)}</span></b></div><div class="hl"><span>${t('bal')}</span><b>₹<span id="bl">${money(tt-num(OD.adv))}</span></b></div><button class="calcb" onclick="calc()" aria-label="${t('calc')}">🧮<span>${t('calc')}</span></button></div>
  <p class="mut" id="gdwrap" style="${custBal(OD.cid)>0?'':'display:none'}">${t('prevbal')}: ₹<span id="pbv">${custBal(OD.cid)}</span> · <b>${t('grand')}: ₹<span id="gdv">${(tt-num(OD.adv)+custBal(OD.cid)).toFixed(2).replace(/\.00$/,'')}</span></b></p>
  <label>${t('nt')}</label><textarea rows="2" oninput="OD.nt=this.value;saveODraft()">${E(OD.nt)}</textarea>
  
@@ -457,23 +499,39 @@ function tg(i,j,f){f=f||'ac';const a=OD.it[i][f]=OD.it[i][f]||[],s=D['ac_'+OD.g+
 function accChips(list,selArr,filterFn,mkClick){const src=D[list];return src.filter(filterFn).map(s=>{const j=src.indexOf(s);return `<button class="chip ${selArr.includes(s)?'on':''}" onclick="${mkClick(j)}">${E(ln(s))}</button>`}).join('')+`<button class="chip add" onclick="addL('${list}')">＋</button>`}
 function money(n){n=num(n);return n.toFixed(2).replace(/\.00$/,'')}
 function bl(){OD.it.forEach((i,ix)=>{const e=$('#lt'+ix);if(e)e.textContent=money(num(i.pr)*num(i.qty||1))});
- const tt=odTotal();$('#tt').textContent=money(tt);$('#bl').textContent=money(tt-num(OD.adv));
+ const tt=odTotal();$('#tt').textContent=money(tt);$('#bl').textContent=money(tt-num(OD.adv));const av=$('#av');if(av)av.textContent=money(OD.adv);
  const pb=custBal(OD.cid),gw=$('#gdwrap');if(gw){if(pb>0){gw.style.display='';$('#pbv').textContent=money(pb);$('#gdv').textContent=money(tt-num(OD.adv)+pb)}else gw.style.display='none'}
  saveODraft()}
-function mk(){const it=OD.it.filter(i=>i.su||i.bt).map(i=>({...i,pr:num(i.pr),qty:num(i.qty||1)||1}));if(!it.length){toast('pickit');return}
+function mk(){const it=OD.it.filter(i=>i.su||i.bt).map(i=>({...i,pr:num(i.pr),qty:num(i.qty||1)||1,ac:i.su?(i.ac||[]):[],sl:i.su?i.sl:'',nk:i.su?i.nk:'',ab:i.bt?(i.ab||[]):[],pn:i.bt&&!NO_PONCHA.has(enN(i.bt))?i.pn:''}));if(!it.length){toast('pickit');return}
  const a=num(OD.adv),o={n:++D.s.bn,cid:OD.cid,g:OD.g,d:today(),dl:OD.dl,it,extra:num(OD.extra),disc:num(OD.disc),px:D.s.px||'',m:{...OD.m},adv:a,s1:0,s2:0,h:[],pay:a?[{d:today(),a}]:[],nt:OD.nt||'',ur:0,w:OD.w&&wById(OD.w)?String(OD.w):'',wn:OD.w&&wById(OD.w)?wById(OD.w).n:'',cn:cust({cid:OD.cid}).n};
  D.o.push(o);save();draftClear('odraft');OD=null;tab='track';render();flow(o.n,1);toast('oc')}
 /* calculator */
-function calc(){CE=String(OD.it.reduce((a,i)=>a+(+i.pr||0),0));$('#sh2').innerHTML=`<h2>🧮 ${t('calc')}</h2><input id="cd2" readonly value="${CE}" style="font-size:24px;text-align:right"><div class="kp" style="margin-top:10px">${['7','8','9','/','4','5','6','*','1','2','3','-','0','.','C','+','⌫','='].map(k=>`<button onclick="kp('${k}')">${k=='/'?'÷':k=='*'?'×':k}</button>`).join('')}</div><div class="g2" style="margin-top:10px"><button class="btn" onclick="kuseBal()">${t('useb')}</button><button class="btn sec" onclick="kuse()">${t('usea')}</button></div><button class="btn sec" onclick="$('#md2').classList.remove('on')">${t('close')}</button>`;$('#md2').classList.add('on')}
-function kp(k){if(k=='C')CE='';else if(k=='⌫')CE=CE.slice(0,-1);else if(k=='=')CE=String(ev(CE));else CE+=k;$('#cd2').value=CE}
-function ev(s){const k=s.match(/\d*\.?\d+|[+\-*\/]/g)||[],a=[+k[0]];if(isNaN(a[0]))return '';for(let i=1;i<k.length;i+=2){const n=+k[i+1];if(isNaN(n))return '';if(k[i]=='*')a[a.length-1]*=n;else if(k[i]=='/')a[a.length-1]/=n;else a.push(k[i]=='-'?-n:n)}const r=a.reduce((x,y)=>x+y,0);return isFinite(r)?Math.round(r*100)/100:''}
-function kuse(){const v=ev(CE);if(v!==''){OD.adv=String(v);$('#md2').classList.remove('on');vStep2()}}
-function kuseBal(){const v=ev(CE);if(v!==''){const tt=OD.it.reduce((a,i)=>a+(+i.pr||0),0);OD.adv=String(Math.max(0,tt-v));$('#md2').classList.remove('on');vStep2()}}
+const KP=['7','8','9','/','4','5','6','*','1','2','3','-','0','.','⌫','+'];
+const kpLbl=k=>k=='/'?'÷':k=='*'?'×':k=='-'?'−':k;
+function calc(){CE='';const tt=odTotal(),a=num(OD.adv);
+ $('#sh2').innerHTML=`<h2>🧮 ${t('calc')}</h2>
+ <div class="tots sm"><div><span>${t('tot')}</span><b>₹${money(tt)}</b></div><div><span>${t('adv')}</span><b>₹${money(a)}</b></div><div class="hl"><span>${t('bal')}</span><b>₹${money(tt-a)}</b></div></div>
+ <div class="cdisp"><div id="cd2" aria-live="polite">0</div><div class="mut" id="cres"></div></div>
+ <div class="kp">${KP.map(k=>`<button class="${/[\/*\-+]/.test(k)?'op':''}" onclick="kp('${k}')" aria-label="${kpLbl(k)}">${kpLbl(k)}</button>`).join('')}<button class="wide" onclick="kp('C')">C</button><button class="wide op" onclick="kp('=')">=</button></div>
+ <button class="btn" onclick="kset('bal')">${t('useb')}</button>
+ <div class="g2"><button class="btn sec" onclick="kset('adv')">${t('usea')}</button><button class="btn sec" onclick="kset('add')">${t('adda')}</button></div>
+ <button class="btn sec" onclick="$('#md2').classList.remove('on')">${t('close')}</button>`;$('#md2').classList.add('on')}
+function kp(k){const op=/[\/*\-+]/;if(k=='C')CE='';else if(k=='⌫')CE=CE.slice(0,-1);else if(k=='='){const v=ev(CE);CE=v===''?'':String(v)}
+ else if(op.test(k)&&op.test(CE.slice(-1)))CE=CE.slice(0,-1)+k;else if(k=='.'&&/\.\d*$/.test(CE))return;else CE+=k;
+ $('#cd2').textContent=CE?CE.replace(/\*/g,'×').replace(/\//g,'÷'):'0';const v=ev(CE);$('#cres').textContent=v!==''&&/[\/*\-+]/.test(CE.replace(/^-/,''))?'= ₹'+money(v):''}
+function ev(s){s=String(s||'').replace(/[+\-*\/.]+$/,'');if(/^[*\/]/.test(s))s=s.slice(1);if(/^[+\-]/.test(s))s='0'+s;const k=s.match(/\d*\.?\d+|[+\-*\/]/g)||[];if(!k.length)return '';const a=[+k[0]];if(isNaN(a[0]))return '';
+ for(let i=1;i<k.length;i+=2){const n=+k[i+1];if(isNaN(n))return '';if(k[i]=='*')a[a.length-1]*=n;else if(k[i]=='/')a[a.length-1]=n?a[a.length-1]/n:NaN;else a.push(k[i]=='-'?-n:n)}
+ const r=a.reduce((x,y)=>x+y,0);return isFinite(r)?Math.round(r*100)/100:''}
+function kset(mode){const v=ev(CE);if(v===''||v<0)return;const tt=odTotal(),a=num(OD.adv);
+ if(tt<=0){toast('noprice');return}
+ let na=mode=='adv'?v:mode=='add'?a+v:tt-v;na=Math.round(na*100)/100;
+ if(na>tt||na<0){toast('overamt');return}
+ OD.adv=String(na);$('#md2').classList.remove('on');vStep2()}
 /* ---- WhatsApp ---- */
 const WM={n:['नमस्ते {n}, आपका ऑर्डर नं. {o} मिल गया: {p}। डिलीवरी: {d}। कुल ₹{t}, जमा ₹{a}, बाकी ₹{b}। धन्यवाद। - {s}','Hello {n}, we have received your order no. {o}: {p}. Delivery: {d}. Total ₹{t}, paid ₹{a}, balance ₹{b}. Thank you. - {s}','ਸਤ ਸ੍ਰੀ ਅਕਾਲ {n}, ਤੁਹਾਡਾ ਆਰਡਰ ਨੰ. {o} ਮਿਲ ਗਿਆ: {p}। ਡਿਲੀਵਰੀ: {d}। ਕੁੱਲ ₹{t}, ਜਮ੍ਹਾ ₹{a}, ਬਾਕੀ ₹{b}। ਧੰਨਵਾਦ। - {s}','Namaste {n}, aapka order no. {o} mil gaya: {p}. Delivery: {d}. Total ₹{t}, jama ₹{a}, baaki ₹{b}. Dhanyavaad. - {s}'],
 r:['नमस्ते {n}, आपका ऑर्डर नं. {o} तैयार है। कृपया ले जाएँ।{x} - {s}','Hello {n}, your order no. {o} is ready. Please collect it.{x} - {s}','ਸਤ ਸ੍ਰੀ ਅਕਾਲ {n}, ਤੁਹਾਡਾ ਆਰਡਰ ਨੰ. {o} ਤਿਆਰ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਲੈ ਜਾਓ।{x} - {s}','Namaste {n}, aapka order no. {o} taiyar hai. Kripya le jaiye.{x} - {s}'],
 b:['नमस्ते {n}, ऑर्डर नं. {o} की बाकी रकम ₹{b} है। कृपया जमा करें। - {s}','Hello {n}, balance ₹{b} is pending for order no. {o}. Please pay. - {s}','ਸਤ ਸ੍ਰੀ ਅਕਾਲ {n}, ਆਰਡਰ ਨੰ. {o} ਦੀ ਬਾਕੀ ਰਕਮ ₹{b} ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਜਮ੍ਹਾ ਕਰੋ। - {s}','Namaste {n}, order no. {o} ka baaki ₹{b} hai. Kripya jama karein. - {s}']};
-function watxt(o,c,k){const b=bal(o),V={n:c.n,o:o.n,p:o.it.length+' '+t('pcs'),d:fd(o.dl),t:tot(o),a:o.adv,b,s:D.s.shop||'Mera Darzi',x:b>0?[' बाकी ₹'+b+'।',' Balance ₹'+b+'.',' ਬਾਕੀ ₹'+b+'।',' Baaki ₹'+b+'.'][L()]:''};
+function watxt(o,c,k){const b=bal(o),V={n:c.n,o:o.n,p:o.it.length+' '+t('pcs'),d:fd(o.dl)||'—',t:tot(o),a:o.adv,b,s:D.s.shop||'Mera Darzi',x:b>0?[' बाकी ₹'+b+'।',' Balance ₹'+b+'.',' ਬਾਕੀ ₹'+b+'।',' Baaki ₹'+b+'.'][L()]:''};
  V.o=onumO(o);return WM[k][L()].replace(/\{(\w)\}/g,(_,z)=>V[z])}
 function waurl(o,c,k){return 'https://wa.me/91'+String(c.p||'').replace(/\D/g,'').slice(-10)+'?text='+encodeURIComponent(watxt(o,c,k))}
 /* ---- receipt + tailor slip (58 mm) ---- */
@@ -513,7 +571,7 @@ function recCanvas(o,c){const d=newDrawer(PXW);
  return d.finish()}
 const serO=(o,x)=>onumO(o)+(o.it.length>1?'-'+((x||0)+1):'');
 function slipCanvas(o,c,x){x=x||0;const I=o.it[x]||o.it[0],d=newDrawer(PXW),mv=b=>D.ms.filter(dd=>o.m[dd.k]&&alw(dd,o.g)&&(b?BB.includes(dd.k):!BK.includes(dd.k)));
- const part=b=>{d.text(t(b?(o.g=='m'?'botm':'bot'):(o.g=='m'?'topm':'suit')),{font:'bold 13px sans-serif',align:'center'});d.gap(2);
+ const part=b=>{d.text('— '+t(b?'bt1':'tp1').toUpperCase()+' —',{font:'bold 13px sans-serif',align:'center'});d.gap(2);
   d.text(serO(o,x),{font:'bold 34px sans-serif',align:'center'});
   if(o.it.length>1)d.text(t('pcs1')+' '+(x+1)+'/'+o.it.length,{font:'13px sans-serif',align:'center'});
   d.text(c.n,{font:'bold 17px sans-serif',align:'center'});d.gap(4);
@@ -530,46 +588,51 @@ function slipCanvas(o,c,x){x=x||0;const I=o.it[x]||o.it[0],d=newDrawer(PXW),mv=b
  if(I.bt)part(true);
  return d.finish()}
 let EXC=null;
-function exportShow(title,cv,name,extra){EXC=cv;$('#sh').innerHTML=`<h3 class="np">${title}</h3>${extra||''}<div style="overflow:auto;border:1px solid #0002;border-radius:8px"><img id="exim" src="${cv.toDataURL('image/png')}" style="width:100%;display:block"></div><p class="mut np">${t('longpress')}</p><div class="np g2"><button class="btn" onclick="exDl('${name}')">⬇ ${t('download')}</button><button class="btn sec" onclick="exSh('${name}')">📤 ${t('shareb')}</button></div>`}
+function exportShow(title,cv,name,extra){EXC=cv;$('#sh').innerHTML=`<h3 class="np">${title}</h3>${extra||''}<div style="overflow:auto;border:1px solid #0002;border-radius:8px"><img id="exim" src="${cv.toDataURL('image/png')}" style="width:100%;display:block"></div><p class="mut np">${t('longpress')}</p><button class="btn np" onclick="exDl('${name}')">⬇ ${t('download')}</button>`}
 function exDl(name){if(!EXC)return;try{const a=document.createElement('a');a.href=EXC.toDataURL('image/png');a.download=name+'.png';document.body.appendChild(a);a.click();a.remove();toast('saved')}catch(_){toast('err')}}
 function exSh(name){if(!EXC)return;EXC.toBlob(async b=>{if(!b)return toast('err');const f=new File([b],name+'.png',{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e&&e.name=='AbortError')return}}
  try{window.open(EXC.toDataURL('image/png'),'_blank')}catch(_){toast('err')}})}
 function flow(n,s){const o=ord(n),c=cust(o);
  if(s==1){rcView(n,'flow');return}
- if(s==2||s==3){slipsView(n,0,'flow');return}
+ if(s==2||s==3){slipsView(n,-1,'flow');return}
  $('#md').classList.add('on')}
-function rcView(n,mode){const o=ord(n),c=cust(o),m=watxt(o,c,'n'),cv=recCanvas(o,c),nm='receipt-'+onumO(o);EXC=cv;
- $('#sh').innerHTML=`<h3 class="np">${mode=='flow'?'1/2 · ':'🧾 '}${t('recp')} + WhatsApp</h3><div style="overflow:auto;border:1px solid #0002;border-radius:8px"><img id="exim" src="${cv.toDataURL('image/png')}" style="width:100%;display:block"></div>
- <p class="mut np" style="white-space:pre-wrap;margin:10px 0">${E(m)}</p>
- <button class="btn np" onclick="rcSend(${n})">📤 ${t('wsh')}</button><button class="btn sec np" onclick="printRc(${n})">🖨 ${t('printb')}</button><p class="mut np" style="font-size:12px">${t('wnote')}</p>
- <div class="np g2"><button class="btn sec" onclick="exDl('${nm}')">⬇ ${t('download')}</button><button class="btn sec" onclick="rcCopy(${n})">📋 ${t('wcp')}</button></div>
- ${c.p?`<a class="btn sec np" target="_blank" rel="noopener" href="${waurl(o,c,'n')}">💬 ${t('wchat')}</a>`:''}
- ${mode=='flow'?`<button class="btn" onclick="flow(${n},2)">${t('tslip')} ›</button>`:`<button class="btn sec" onclick="ordView(${n})">${t('close')}</button>`}`;
- $('#md').classList.add('on')}
+const stepHd=(cur,title)=>`<div class="sthd"><div class="stp"><i class="${cur==1?'on':'dn'}">1</i><b>${t('recp')}</b><span></span><i class="${cur==2?'on':''}">2</i><b>${t('tslip')}</b></div><h2>${title}</h2></div>`;
+function rcView(n,mode){const o=ord(n),c=cust(o),m=watxt(o,c,'n'),cv=recCanvas(o,c);EXC=cv;
+ $('#sh').innerHTML=`${mode=='flow'?stepHd(1,'✔ '+t('oc')):`<h2>🧾 ${t('recp')}</h2>`}
+ <div class="pv"><img src="${cv.toDataURL('image/png')}" alt="${t('recp')} #${E(onumO(o))}"></div>
+ <div class="msg"><div class="mut">💬 WhatsApp</div><p>${E(m)}</p></div>
+ <button class="btn" onclick="rcSend(${n})">📤 ${t('wsh')}</button><p class="mut hint">${t('wnote')}</p>
+ <div class="g2"><button class="btn sec" onclick="printRc(${n})">🖨 ${t('printb')}</button>${c.p?`<a class="btn sec wa" target="_blank" rel="noopener" href="${waurl(o,c,'n')}">💬 ${t('wchat')}</a>`:`<span></span>`}</div>
+ ${mode=='flow'?`<button class="btn dark" onclick="flow(${n},2)">${t('tslip')} ›</button>`:`<button class="btn sec" onclick="ordView(${n})">${t('close')}</button>`}`;
+ $('#md').classList.add('on');$('#sh').scrollTop=0}
 function rcSend(n){const o=ord(n),c=cust(o),m=watxt(o,c,'n'),nm='receipt-'+onumO(o),cv=recCanvas(o,c);EXC=cv;
  cv.toBlob(async b=>{if(!b)return toast('err');const f=new File([b],nm+'.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:m,title:nm});return}catch(e){if(e&&e.name=='AbortError')return}}
   exDl(nm);try{navigator.clipboard.writeText(m)}catch(_){}
   if(c.p)window.open(waurl(o,c,'n'),'_blank')})}
 function rcCopy(n){const o=ord(n),c=cust(o);try{navigator.clipboard.writeText(watxt(o,c,'n')).then(()=>toast('saved')).catch(()=>toast('err'))}catch(_){toast('err')}}
-function slipsView(n,x,mode){const o=ord(n),c=cust(o),k=o.it.length;x=Math.min(Math.max(x||0,0),k-1);
- const tabs=k>1?`<div class="chips np">${o.it.map((_,j)=>`<button class="chip ${j==x?'on':''}" onclick="slipsView(${n},${j},'${mode}')">${j+1}</button>`).join('')}</div>`:'';
- exportShow((mode=='flow'?'2/2 · ':'🧾 ')+t('tslip')+(k>1?' '+(x+1)+'/'+k:'')+(mode=='flow'?'':' — '+t('reprint')),slipCanvas(o,c,x),'slip-'+serO(o,x),tabs);
- if(k>1)$('#sh').insertAdjacentHTML('beforeend',`<div class="np g2"><button class="btn sec" onclick="exAllSl(${n},'dl')">⬇ ${t('download')} (${k})</button><button class="btn sec" onclick="exAllSl(${n},'sh')">📤 ${t('shareb')} (${k})</button></div>`);
- const h3=$('#sh').querySelector('h3');if(h3)h3.insertAdjacentHTML('afterend',`<button class="btn np" onclick="printSlip(${n})">🖨 ${t('print1')}${k>1?' ('+k+')':''}</button>`);
- $('#sh').insertAdjacentHTML('beforeend',mode=='flow'?`<button class="btn" onclick="mclose()">${t('done')}</button>`:`<button class="btn sec" onclick="ordView(${n})">${t('close')}</button>`);
+const allSlips=(o,c)=>stackCanvases(o.it.map((_,j)=>slipCanvas(o,c,j)));
+function slipsView(n,x,mode){const o=ord(n),c=cust(o),k=o.it.length;x=k>1&&(x==null||x<0)?-1:Math.min(Math.max(x||0,0),k-1);
+ const cv=x<0?allSlips(o,c):slipCanvas(o,c,x),nm=x<0?'slip-'+onumO(o):'slip-'+serO(o,x);EXC=cv;
+ const seg=k>1?`<div class="seg" role="tablist"><button role="tab" aria-selected="${x<0}" class="${x<0?'on':''}" onclick="slipsView(${n},-1,'${mode}')">🧾 ${t('combsl')} (${k})</button>${o.it.map((it,j)=>`<button role="tab" aria-selected="${j==x}" class="${j==x?'on':''}" onclick="slipsView(${n},${j},'${mode}')">${t('pcs1')} ${j+1}</button>`).join('')}</div>`:'';
+ const title=x<0?t('combsl'):k>1?t('onesl')+' · '+t('pcs1')+' '+(x+1)+'/'+k:t('tslip');
+ $('#sh').innerHTML=`${mode=='flow'?stepHd(2,t('tslip')):`<h2>🧾 ${t('tslip')}</h2>`}${seg}
+ <p class="mut" style="margin:4px 0 8px">${E(title)} · #${E(onumO(o))}</p>
+ <div class="pv"><img src="${cv.toDataURL('image/png')}" alt="${E(title)}"></div>
+ <div class="g2"><button class="btn" onclick="printSlip(${n},${x})">🖨 ${t('printb')}${x<0?' ('+k+')':''}</button><button class="btn sec" onclick="exDl('${nm}')">⬇ ${t('download')}</button></div>
+ ${mode=='flow'?`<button class="btn dark" onclick="mclose()">✔ ${t('done')}</button>`:`<button class="btn sec" onclick="ordView(${n})">${t('close')}</button>`}`;
  $('#md').classList.add('on')}
 function exAllSl(n,m){const o=ord(n),c=cust(o);
  Promise.all(o.it.map((_,j)=>new Promise(r=>slipCanvas(o,c,j).toBlob(b=>r(b?new File([b],'slip-'+serO(o,j)+'.png',{type:'image/png'}):null),'image/png')))).then(async fs=>{fs=fs.filter(Boolean);if(!fs.length)return toast('err');
   if(m=='sh'&&navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,title:'slip-'+onumO(o)});return}catch(e){if(e&&e.name=='AbortError')return}}
   fs.forEach((f,j)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},j*400));toast('saved')})}
-function showSl(n,k){if(k=='s')return slipsView(n,0,'view');if(k=='r')return rcView(n,'view');const o=ord(n),c=cust(o);
+function showSl(n,k){if(k=='s')return slipsView(n,-1,'view');if(k=='r')return rcView(n,'view');const o=ord(n),c=cust(o);
  exportShow('🧾 '+t(k=='r'?'recp':'tslip')+' — '+t('reprint'),k=='r'?recCanvas(o,c):slipCanvas(o,c),(k=='r'?'receipt':'slip')+'-'+onumO(o));
  $('#sh').insertAdjacentHTML('beforeend',`<button class="btn sec" onclick="ordView(${n})">${t('close')}</button>`);$('#md').classList.add('on')}
 /* ---- tracking ---- */
 const pst=o=>bal(o)<=0?'pdd':o.adv>0?'par':'unp';
-function trk(o,p){const k=p=='t'?'s1':'s2',cur=o[k]||0,h=[...o.h].reverse().find(x=>x.p==p),nm=p=='t'?t(o.g=='m'?'topm':'suit'):t(o.g=='m'?'botm':'bot');
+function trk(o,p){const k=p=='t'?'s1':'s2',cur=o[k]||0,h=[...(o.h||[])].reverse().find(x=>x.p==p),nm=E(partNm(o,p));
  return `<div class="pr"><b>${nm}</b> · ${E(sn(cur))}${h?` <span class="mut">${ft(h.t)}${h.by&&wById(h.by)?' · 👷 '+E(wById(h.by).n):''}</span>`:''}<div class="dots">${D.stg.map((x,i)=>`<i class="${i<cur?'dn':i==cur?'on':''}"></i>`).join('')}</div><div class="bar"><b style="width:${cur/5*100}%"></b></div><div class="g2" style="margin-top:6px">${cur<5?`<button class="btn" style="margin:0" onclick="stp(${o.n},'${p}')">${t('next')}: ${E(sn(cur+1))}</button>`:'<span></span>'}${h?`<button class="btn sec" style="margin:0" onclick="und(${o.n},'${p}')">↶ ${t('und')}</button>`:''}</div></div>`}
 function ref(n){if(VW==n&&$('#md').classList.contains('on'))ordView(n);if(tab=='track')vTrack()}
 function stp(n,p){const o=ord(n),k=p=='t'?'s1':'s2';if((o[k]||0)>=5)return;const go2=()=>{o[k]=(o[k]||0)+1;o.h.push({p,s:o[k],t:Date.now()});save();ref(n);if(o[k]==5)toast('st4')};
@@ -585,19 +648,19 @@ function askPay(title,ref,cb){PCB=cb;
  $('#ao').onclick=()=>{const v=ev($('#ai').value);$('#md2').classList.remove('on');if(v!==''&&+v>0)PCB(+v)};
 }
 function pkp(k){const e=$('#ai');if(!e)return;if(k=='C')e.value='';else if(k=='⌫')e.value=e.value.slice(0,-1);else if(k=='=')e.value=String(ev(e.value));else e.value+=k}
-function addPay(n){const o=ord(n);askPay(t('addp'),bal(o),v=>{o.pay=(o.pay||[]).concat({d:today(),a:v});o.adv=o.pay.reduce((x,p)=>x+p.a,0);save();ref(n)})}
+function addPay(n){const o=ord(n);askPay(t('addp'),money(bal(o)),v=>{if(v>bal(o)){toast('overamt');return}o.pay=pays(o).concat({d:today(),a:v});o.adv=Math.round(o.pay.reduce((x,p)=>x+num(p.a),0)*100)/100;save();ref(n)})}
 function payCust(cid){const owed=D.o.filter(o=>o.cid==cid&&bal(o)>0).reduce((a,o)=>a+bal(o),0);
  askPay(t('receive'),owed,amt=>{let rem=amt;const ords=D.o.filter(o=>o.cid==cid&&bal(o)>0).sort((a,b)=>a.n-b.n);
-  for(const o of ords){if(rem<=0)break;const take=Math.min(bal(o),rem);o.pay=(o.pay||[]).concat({d:today(),a:take});o.adv=(o.adv||0)+take;rem-=take}
+  for(const o of ords){if(rem<=0)break;const take=Math.min(bal(o),rem);o.pay=pays(o).concat({d:today(),a:take});o.adv=num(o.adv)+take;rem-=take}
   save();toast('saved');vRep()});
 }
 function ordView(n){const o=ord(n),c=cust(o),b=bal(o),rd=os(o)==4;VW=n;
  $('#sh').innerHTML=`<h2>#${onumO(o)} ${sym(o.g)} ${E(c.n)} <button class="chip" style="float:right" onclick="ur(${n})">${o.ur?'★':'☆'}</button></h2><p class="mut">${E(c.p)} · ${E(c.a)}</p>
- <div class="g2"><div><div class="mut">${t('dl')}</div><b>${fd(o.dl)||'-'}</b></div><div><div class="mut">${t('bal')}</div><b>₹${b}</b> <span class="bd ${b<=0?'p':o.adv>0?'':'u'}">${t(pst(o))}</span></div></div>
- <p>${t('tot')} ₹${tot(o)} · ${t('adv')} ₹${o.adv} <button class="btn sm sec" onclick="addPay(${n})">＋ ${t('addp')}</button></p>${(o.pay||[]).map(p=>`<div class="mut">${fd(p.d)} — ₹${p.a}</div>`).join('')}${custBal(o.cid,o.n)>0?`<p class="mut">${t('prevbal')}: ₹${custBal(o.cid,o.n)}</p>`:''}
+ <div class="g2"><div><div class="mut">${t('dl')}</div><b>${fd(o.dl)||'-'}</b></div><div><div class="mut">${t('bal')}</div><b>₹${money(b)}</b> <span class="bd ${b<=0?'p':o.adv>0?'':'u'}">${t(pst(o))}</span></div></div>
+ <p>${t('tot')} ₹${money(tot(o))} · ${t('adv')} ₹${money(o.adv)} <button class="btn sm sec" onclick="addPay(${n})">＋ ${t('addp')}</button></p>${(o.pay||[]).map(p=>`<div class="mut">${fd(p.d)} — ₹${p.a}</div>`).join('')}${custBal(o.cid,o.n)>0?`<p class="mut">${t('prevbal')}: ₹${custBal(o.cid,o.n)}</p>`:''}
  ${hasT(o)?trk(o,'t'):''}${hasB(o)?trk(o,'b'):''}
  <h3>👷 ${t('assign')}</h3>${assignChips(o.w,id=>`asg(${n},'${id}')`,1)}
- <h3>${t('orders')}</h3>${o.it.map(i=>`<div class="item"><div><b>${E(ln(i.su||'—'))}${i.bt?' + '+E(ln(i.bt)):''}${i.pn?' ('+E(ln(i.pn))+')':''}${num(i.qty||1)>1?' × '+num(i.qty||1):''}</b><div class="mut">${[i.ac.map(a=>ln(a)).join(', '),i.sl&&ln(i.sl),i.nk&&ln(i.nk)].filter(Boolean).map(E).join(' · ')}${(i.ab||[]).length?' | '+(i.ab||[]).map(a=>E(ln(a))).join(', '):''}</div></div><b>₹${money(num(i.pr)*num(i.qty||1))}</b></div>`).join('')}${(num(o.extra)>0||num(o.disc)>0)?`<div class="item"><span>${t('extra')}</span><b>₹${money(o.extra)}</b></div><div class="item"><span>${t('disc')}</span><b>-₹${money(o.disc)}</b></div>`:''}
+ <h3>${t('orders')}</h3>${o.it.map(i=>`<div class="item"><div><b>${E(ln(i.su||'—'))}${i.bt?' + '+E(ln(i.bt)):''}${i.pn?' ('+E(ln(i.pn))+')':''}${num(i.qty||1)>1?' × '+num(i.qty||1):''}</b><div class="mut">${[(i.ac||[]).map(a=>ln(a)).join(', '),i.sl&&ln(i.sl),i.nk&&ln(i.nk)].filter(Boolean).map(E).join(' · ')}${(i.ab||[]).length?' | '+(i.ab||[]).map(a=>E(ln(a))).join(', '):''}</div></div><b>₹${money(num(i.pr)*num(i.qty||1))}</b></div>`).join('')}${(num(o.extra)>0||num(o.disc)>0)?`<div class="item"><span>${t('extra')}</span><b>₹${money(o.extra)}</b></div><div class="item"><span>${t('disc')}</span><b>-₹${money(o.disc)}</b></div>`:''}
  <h3>${t('meas')}</h3>${D.ms.filter(d=>o.m[d.k]&&alw(d,o.g)).map(d=>`<div class="item"><span>${E(ln(lab(d,o.g)))}</span><b>${E(o.m[d.k])}</b></div>`).join('')}${o.nt?`<p>📝 ${E(o.nt)}</p>`:''}
  <div class="chips" style="margin-top:10px"><button class="chip on" onclick="printSlip(${n})">🖨 ${t('printb')}</button><button class="chip" onclick="showSl(${n},'s')">🧾 ${t('tslip')}</button><button class="chip" onclick="showSl(${n},'r')">🧾 ${t('recp')}</button>${rd&&c.p?`<a class="chip on" target="_blank" rel="noopener" href="${waurl(o,c,'r')}">💬 ${t('wa_r')}</a>`:''}${b>0&&c.p?`<a class="chip" target="_blank" rel="noopener" href="${waurl(o,c,'b')}">💬 ${t('wa_b')}</a>`:''}</div><div class="g2" style="margin-top:10px"><button class="btn sec" onclick="mclose()">${t('close')}</button><button class="btn sec" style="color:#c8323c" onclick="delOrder(${n})">🗑 ${t('delo')}</button></div>`;$('#md').classList.add('on')}
 function vTrack(){const td=today(),a=D.o.filter(o=>os(o)<5),F=[['all','tf_all'],['td','tf_td'],['late','tf_late'],['rd','fr'],['dn','fdl'],['im','fim']].map(x=>[x[0],t(x[1])]);
@@ -608,7 +671,7 @@ function fillT(){const td=today(),q=TQ.trim().toLowerCase();
   if(TF=='td')return s<5&&o.dl==td;if(TF=='late')return s<5&&o.dl&&o.dl<td;if(TF=='rd')return s==4;if(TF=='dn')return s==5;if(TF=='im')return s<5&&o.ur;return true})
   .sort((x,y)=>(os(x)==5)-(os(y)==5)||(!!y.ur-!!x.ur)||String(x.dl||'9').localeCompare(String(y.dl||'9')));
  $('#tl').innerHTML=l.length?l.map(o=>{const c=cust(o),b=bal(o),lt=os(o)<5&&o.dl&&o.dl<td;
-  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div onclick="ordView(${o.n})" style="cursor:pointer;flex:1"><b>${o.ur?'★ ':''}#${onumO(o)} ${sym(o.g)} ${E(c.n)}</b>${wName(o)?`<span class="bd w">👷 ${E(wName(o))}</span>`:''}<div class="mut"${lt?' style="color:#c8323c;font-weight:700"':''}>${t('dl')}: ${fd(o.dl)||'-'} · ${t('bal')}: ₹${b} <span class="bd ${b<=0?'p':o.adv>0?'':'u'}">${t(pst(o))}</span></div></div><button class="chip" onclick="ur(${o.n})">${o.ur?'★':'☆'}</button></div>
+  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div onclick="ordView(${o.n})" style="cursor:pointer;flex:1"><b>${o.ur?'★ ':''}#${onumO(o)} ${sym(o.g)} ${E(c.n)}</b>${wName(o)?`<span class="bd w">👷 ${E(wName(o))}</span>`:''}<div class="mut"${lt?' style="color:#c8323c;font-weight:700"':''}>${t('dl')}: ${fd(o.dl)||'-'} · ${t('bal')}: ₹${money(b)} <span class="bd ${b<=0?'p':o.adv>0?'':'u'}">${t(pst(o))}</span></div></div><button class="chip" onclick="ur(${o.n})">${o.ur?'★':'☆'}</button></div>
   ${hasT(o)?trk(o,'t'):''}${hasB(o)?trk(o,'b'):''}<div class="chips" style="margin-top:8px">${os(o)==4&&c.p?`<a class="chip on" target="_blank" rel="noopener" href="${waurl(o,c,'r')}">💬 ${t('wa_r')}</a>`:''}${b>0&&c.p&&os(o)<5?`<a class="chip" target="_blank" rel="noopener" href="${waurl(o,c,'b')}">💬 ${t('wa_b')}</a>`:''}<button class="chip" onclick="printSlip(${o.n})">🖨 ${t('printb')}</button><button class="chip" onclick="ordView(${o.n})">📋 ${t('viewo')}</button></div></div>`}).join(''):`<p class="mut">${t('nn')}</p>`}
 /* ---- reports + pending ---- */
 const mon=d=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()-(x.getDay()+6)%7);return iso(x)},ky=d=>RP=='d'?d:RP=='w'?mon(d):RP=='m'?d.slice(0,7):d.slice(0,4),pays=o=>o.pay||(o.adv?[{d:o.d,a:o.adv}]:[]);
@@ -836,7 +899,7 @@ function wCard(o){const td=today(),lt=os(o)<4&&o.dl&&o.dl<td,ms=D.ms.filter(d=>o
  ${ms.length?`<details><summary>📏 ${t('mshow')}</summary><div class="mgrid">${ms.map(d=>`<div><span>${E(ln(lab(d,o.g)))}</span><b>${E(o.m[d.k])}</b></div>`).join('')}</div></details>`:''}
  ${hasT(o)?wTrk(o,'t'):''}${hasB(o)?wTrk(o,'b'):''}
  <button class="btn sec" onclick="printSlip(${o.n})">🖨 ${t('printb')} · ${t('tslip')}</button></article>`}
-function wTrk(o,p){const k=p=='t'?'s1':'s2',cur=o[k]||0,nm=t(p=='t'?(o.g=='m'?'topm':'suit'):(o.g=='m'?'botm':'bot'));
+function wTrk(o,p){const k=p=='t'?'s1':'s2',cur=o[k]||0,nm=E(partNm(o,p));
  return `<div class="pr"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${nm}</b><span class="st${cur>=4?' d':''}">${E(sn(cur))}</span></div><div class="dots">${D.stg.map((x,i)=>`<i class="${i<cur?'dn':i==cur?'on':''}"></i>`).join('')}</div>
  ${cur<4?`<button class="btn step" onclick="wStep(${o.n},'${p}')">${t('next')}: ${E(sn(cur+1))} →</button>`:`<p class="okmsg">✔ ${t(cur==4?'wready':'st4')}</p>`}</div>`}
 function wStep(n,p){const o=D.o.find(x=>x.n==n);if(!o||!WK||!window.CLOUD)return;const k=p=='t'?'s1':'s2',cur=o[k]||0;if(cur>=4)return;
@@ -848,7 +911,7 @@ const RAWBT_PKG='ru.a402d.rawbtprinter',isAndroid=()=>/Android/i.test(navigator.
 let PRC=null,PRN='',JSPDF=null;
 function stackCanvases(list){if(list.length==1)return list[0];const gap=40,w=list[0].width,h=list.reduce((a,c)=>a+c.height,0)+gap*(list.length-1),out=document.createElement('canvas');out.width=w;out.height=h;const x=out.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);let y=0;
  list.forEach((c,i)=>{x.drawImage(c,0,y);y+=c.height;if(i<list.length-1){x.save();x.strokeStyle='#000';x.lineWidth=2;x.setLineDash([6,5]);x.beginPath();x.moveTo(8,y+gap/2);x.lineTo(w-8,y+gap/2);x.stroke();x.restore();y+=gap}});return out}
-function printSlip(n){const o=ord(n);if(!o)return toast('nof');const c=cust(o);printCv(stackCanvases(o.it.map((_,j)=>slipCanvas(o,c,j))),'slip-'+onumO(o))}
+function printSlip(n,x){const o=ord(n);if(!o)return toast('nof');const c=cust(o);if(x!=null&&x>=0&&o.it[x])return printCv(slipCanvas(o,c,x),'slip-'+serO(o,x));printCv(allSlips(o,c),'slip-'+onumO(o))}
 function printRc(n){const o=ord(n);if(!o)return toast('nof');printCv(recCanvas(o,cust(o)),'receipt-'+onumO(o))}
 function printCv(cv,name){PRC=cv;PRN=name;
  if(!isAndroid())return printFallback(0);
@@ -860,8 +923,7 @@ function printCv(cv,name){PRC=cv;PRN=name;
 function printFallback(tried){if(!PRC)return;
  $('#sh2').innerHTML=`<h2>🖨 ${t('printb')}</h2><p class="mut">${t(tried?'pfb':'pfb2')}</p>
  <div style="max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff"><img src="${PRC.toDataURL('image/png')}" alt="${E(PRN)}" style="width:100%;display:block"></div>
- <button class="btn" onclick="pdfOut(1)">📄 ${t('pdf')}</button>
- <div class="g2"><button class="btn sec" onclick="EXC=PRC;exSh(PRN)">🖼 ${t('shareb')}</button><button class="btn sec" onclick="pdfOut(0)">⬇ PDF</button></div>
+ <div class="g2"><button class="btn" onclick="pdfOut(0)">⬇ PDF</button><button class="btn sec" onclick="EXC=PRC;exDl(PRN)">⬇ ${t('download')}</button></div>
  ${isAndroid()?`<a class="btn sec" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=${RAWBT_PKG}">${t('getraw')}</a>`:''}
  <button class="btn sec" onclick="$('#md2').classList.remove('on')">${t('close')}</button>`;$('#md2').classList.add('on')}
 function loadPdf(){if(window.jspdf)return Promise.resolve(window.jspdf.jsPDF);if(JSPDF)return JSPDF;
