@@ -673,7 +673,7 @@ function listen(){UN.forEach(f=>f());UN=[];if(!ON||!window.CLOUD)return;
  UN.push(CLOUD.listen('cfg',rs=>{const r=rs[0];if(r&&(r.u||0)>(D.u||0)){const bn=Math.max(D.s.bn,r.s.bn),cn=Math.max(D.s.cn,r.s.cn);for(const k in r)if(k!='c'&&k!='o'&&k!='w')D[k]=r[k];D.s.bn=bn;D.s.cn=cn;fix();SY.cfg=sj(cfgO());lsave();soft()}}));
  UN.push(CLOUD.listen('workers',(rs,rm)=>{let ch=0;(rm||[]).forEach(id=>{const i=D.w.findIndex(x=>String(x.id)==String(id));if(i>=0){D.w.splice(i,1);delete SY['workers'+id];ch=1}});rs.forEach(r=>{const i=D.w.findIndex(x=>String(x.id)==String(r.id));if(i<0){D.w.push(r);ch=1}else if((r.u||0)>(D.w[i].u||0)){D.w[i]=r;ch=1}SY['workers'+r.id]=sj(r)});if(ch){lsave();soft()}}));tombFlush();ctombFlush();setTimeout(purgeOrphans,8000)}
 var LPICK=null;
-window.onAuth=u=>{if(DEMO)return;wkStop();U=u;if(u){try{localStorage.setItem('md_last',u.uid)}catch(_){}loadD(KEY());listen();if(LPICK!=null){D.s.L=LPICK;LPICK=null;save()}}else{UN.forEach(f=>f());UN=[];const l=D.s.L;D=DEF();D.s.L=l}lock();render()};
+window.onAuth=u=>{if(DEMO)return;if(window.__MD_LOGOUT_PENDING&&u)return;wkStop();U=u;if(u){try{localStorage.setItem('md_last',u.uid)}catch(_){}loadD(KEY());listen();if(LPICK!=null){D.s.L=LPICK;LPICK=null;save()}}else{UN.forEach(f=>f());UN=[];const l=D.s.L;D=DEF();D.s.L=l}lock();render()};
 if(!ON)loadD(KEY());
 /* ---- helpers ---- */
 function ask(title,cb,val){$('#sh2').innerHTML=`<h2>${title}</h2><input id="ai" value="${E(val||'')}"><button class="btn" id="ao">${t('ok')}</button><button class="btn sec" onclick="$('#md2').classList.remove('on')">${t('cancel')}</button>`;$('#md2').classList.add('on');$('#ai').focus();$('#ao').onclick=()=>{const v=$('#ai').value.trim();$('#md2').classList.remove('on');if(v)cb(v)}}
@@ -1219,12 +1219,12 @@ function chPw(){const cur=$('#cp1').value||'',n1=$('#cp2').value||'',n2=$('#cp3'
  if(!window.CLOUD)return;CLOUD.changePw(cur,n1).then(()=>{toast('saved');vSet()}).catch(e=>$('#ae').textContent=authErr(e))}
 function setPw(){const n1=$('#cp2').value||'',n2=$('#cp3').value||'';if(n1.length<8){$('#ae').textContent=t('weakpw');return}if(n1!==n2){$('#ae').textContent=t('nomatch');return}
  if(!window.CLOUD)return;CLOUD.setPw(n1).then(()=>{if(U&&U.providers&&!U.providers.includes('password'))U.providers.push('password');toast('saved');vSet()}).catch(e=>{if(e&&e.code=='auth/provider-already-linked'&&U&&U.providers){U.providers.push('password');vSet();return}$('#ae').textContent=authErr(e)})}
-function doLogout(){cf(t('logoutq'),()=>{wkStop();
+function doLogout(){cf(t('logoutq'),async()=>{window.__MD_LOGOUT_PENDING=1;wkStop();
  UN.forEach(f=>f());UN=[];
+ try{if(window.CLOUD)await CLOUD.out()}catch(e){window.__MD_LOGOUT_PENDING=0;listen();lock();render();msg(authErr(e));return}
  try{localStorage.removeItem('md_last')}catch(_){}
  const keepL=D.s.L;D=DEF();D.s.L=keepL;U=null;DEMO=0;HF=0;editId=0;WF=null;tab='home';SET=null;SD=null;OB={n:'',p:'',e:'',s:'',a:'',t:'l',px:'',dob:''};OB_PF=false;
- if(window.CLOUD)CLOUD.out();
- render();lock();
+ render();lock();window.__MD_LOGOUT_PENDING=0;
 })}
 function offc(){let u='';try{u=localStorage.getItem('md_last')}catch(_){}U={uid:u};loadD(KEY());if(LPICK!=null){D.s.L=LPICK;LPICK=null;lsave()}lock();render()}
 function lock(){const e=$('#lk'),h=$('#sh3');let last='';try{last=localStorage.getItem('md_last')||''}catch(_){}
@@ -1287,8 +1287,8 @@ Object.assign(S,{
  skd_step:'कटाई → सिलाई → तैयार|Cutting → Stitching → Ready|ਕਟਾਈ → ਸਿਲਾਈ → ਤਿਆਰ|Katai → Silai → Taiyar',
  sk_meas:'नाप देखें|See measurements|ਨਾਪ ਵੇਖੋ|Naap dekhe',
  skd_meas:'ऑर्डर पर ग्राहक का नाप|Customer sizes on each order|ਆਰਡਰ ਤੇ ਗਾਹਕ ਦਾ ਨਾਪ|Order par customer ka naap',
- sk_print:'टेलर स्लिप प्रिंट करें|Print tailor slip|ਟੇਲਰ ਸਲਿੱਪ ਪ੍ਰਿੰਟ ਕਰੋ|Tailor slip print kare',
- skd_print:'कटाई/सिलाई वाली स्लिप (नाप के साथ)|Cutting / stitching slip (has sizes)|ਕਟਾਈ/ਸਿਲਾਈ ਵਾਲੀ ਸਲਿੱਪ (ਨਾਪ ਨਾਲ)|Cutting / silai slip (naap ke saath)',
+ sk_print:'टेलर स्लिप और रसीद प्रिंट करें|Print tailor slip & view/print receipt|ਟੇਲਰ ਸਲਿੱਪ ਅਤੇ ਰਸੀਦ ਪ੍ਰਿੰਟ ਕਰੋ|Tailor slip aur receipt print kare',
+ skd_print:'कटाई/सिलाई स्लिप और रसीद देखें या प्रिंट करें|View or print cutting/stitching slips and order receipts|ਕਟਾਈ/ਸਿਲਾਈ ਸਲਿੱਪ ਅਤੇ ਰਸੀਦ ਵੇਖੋ ਜਾਂ ਪ੍ਰਿੰਟ ਕਰੋ|Cutting/silai slip aur order receipt dekhe ya print kare',
  sk_cust:'ग्राहक का नाप लें / बदलें|Take & edit measurements|ਗਾਹਕ ਦਾ ਨਾਪ ਲਓ / ਬਦਲੋ|Customer ka naap le / badle',
  skd_cust:'नया ग्राहक जोड़ें, नाप बदलें (हटा नहीं सकता)|Add customers and edit sizes (cannot delete)|ਨਵਾਂ ਗਾਹਕ ਜੋੜੋ, ਨਾਪ ਬਦਲੋ (ਹਟਾ ਨਹੀਂ ਸਕਦਾ)|Naya customer jode, naap badle (delete nahi kar sakta)',
  sk_order:'नया ऑर्डर लें|Take new orders|ਨਵਾਂ ਆਰਡਰ ਲਓ|Naya order le',
@@ -1403,7 +1403,7 @@ function wCard(o){const td=today(),lt=os(o)<4&&o.dl&&o.dl<td,ms=wcan('meas')?D.m
  ${wcan('money')?`<div class="tots sm"><div><span>${t('tot')}</span><b>₹${money(tot(o))}</b></div><div><span>${t('adv')}</span><b>₹${money(o.adv)}</b></div><div class="hl"><span>${t('bal')}</span><b>₹${money(b)}</b></div></div>`:''}
  ${ms.length?`<details><summary><svg class="ic" aria-hidden="true"><use href="#i-ruler"/></svg> ${t('mshow')}</summary><div class="mgrid">${ms.map(d=>`<div><span>${E(ln(lab(d,o.g)))}</span><b>${E(o.m[d.k])}</b></div>`).join('')}</div></details>`:''}
  ${hasT(o)?wTrk(o,'t'):''}${hasB(o)?wTrk(o,'b'):''}
- ${wcan('print')||wcan('money')?`<div class="g2">${wcan('print')?`<button class="btn sec" onclick="printSlip(${o.n})"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg> ${t('tslip')}</button>`:''}${wcan('money')?`<button class="btn sec" onclick="rcView(${o.n},'view')"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg> ${t('recp')}</button>`:''}</div>`:''}
+ ${wcan('print')?`<div class="g2"><button class="btn sec" onclick="printSlip(${o.n})"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg> ${t('tslip')}</button><button class="btn sec" onclick="rcView(${o.n},'view')"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg> View receipt</button><button class="btn sec" onclick="printRc(${o.n})"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg> Print receipt</button></div>`:''}
  ${wcan('money')&&b>0?`<button class="btn sec" onclick="addPay(${o.n})">${ic('plus')} ${t('addp')}</button>`:''}</article>`}
 function wTrk(o,p){const k=p=='t'?'s1':'s2',cur=o[k]||0,nm=E(partNm(o,p));
  return `<div class="pr"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${nm}</b><span class="st${cur>=4?' d':''}">${E(sn(cur))}</span></div>${steps([1,2,3,4],cur)}
