@@ -532,6 +532,7 @@ chpw:'पासवर्ड बदलें|Change password|ਪਾਸਵਰਡ �
 newpw:'नया पासवर्ड|New password|ਨਵਾਂ ਪਾਸਵਰਡ|Naya password',update:'अपडेट करें|Update|ਅੱਪਡੇਟ ਕਰੋ|Update karo',
 setpwinfo:'आपका Google से लॉगिन है। यहाँ एक पासवर्ड बना लें ताकि नंबर/ईमेल से भी लॉगिन हो सके।|You signed in with Google. Set a password here so you can also log in with your number or email.|ਤੁਸੀਂ Google ਨਾਲ ਲੌਗਇਨ ਕੀਤਾ ਹੈ। ਇੱਥੇ ਪਾਸਵਰਡ ਬਣਾਓ ਤਾਂ ਜੋ ਨੰਬਰ/ਈਮੇਲ ਨਾਲ ਵੀ ਲੌਗਇਨ ਹੋ ਸਕੇ।|Aap Google se login hain. Yahan password banao taaki number/email se bhi login ho sake.',
 setpw:'पासवर्ड बनाएँ|Set password|ਪਾਸਵਰਡ ਬਣਾਓ|Password banao',
+gwait:'लॉगिन हो रहा है…|Signing you in…|ਲੌਗਇਨ ਹੋ ਰਿਹਾ ਹੈ…|Login ho raha hai…',gclosed:'Google विंडो बंद हो गई। फिर से दबाएँ।|The Google window was closed. Please tap again.|Google ਵਿੰਡੋ ਬੰਦ ਹੋ ਗਈ। ਫਿਰ ਦਬਾਓ।|Google window band ho gayi. Phir se dabao.',gblock:'ब्राउज़र ने Google विंडो रोक दी। पॉप-अप की अनुमति दें और फिर दबाएँ।|Your browser blocked the Google window. Allow pop-ups and tap again.|ਬ੍ਰਾਊਜ਼ਰ ਨੇ Google ਵਿੰਡੋ ਰੋਕ ਦਿੱਤੀ। ਪੌਪ-ਅੱਪ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ ਅਤੇ ਫਿਰ ਦਬਾਓ।|Browser ne Google window rok di. Pop-up allow karke phir dabao.',gwv:'Google लॉगिन यहाँ नहीं चलता। ऐप को Chrome या Safari में खोलें।|Google login does not work here. Open the app in Chrome or Safari.|Google ਲੌਗਇਨ ਇੱਥੇ ਨਹੀਂ ਚੱਲਦਾ। ਐਪ ਨੂੰ Chrome ਜਾਂ Safari ਵਿੱਚ ਖੋਲ੍ਹੋ।|Google login yahan nahi chalta. App ko Chrome ya Safari me kholo.',gnet:'इंटरनेट नहीं चल रहा। जाँचें और फिर कोशिश करें।|No internet connection. Check it and try again.|ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਚੱਲ ਰਿਹਾ। ਜਾਂਚ ਕੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।|Internet nahi chal raha. Check karke phir try karo.',
 logout:'लॉगआउट|Logout|ਲੌਗਆਉਟ|Logout',logoutq:'क्या आप लॉगआउट करना चाहते हैं?|Do you want to log out?|ਕੀ ਤੁਸੀਂ ਲੌਗਆਉਟ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?|Kya aap logout karna chahte hain?',
 bkexplain:'आपका डेटा पहले से क्लाउड में सेव है। बैकअप आपकी अपनी एक्स्ट्रा कॉपी है।|Your data is already saved in the cloud. A backup is your own extra copy.|ਤੁਹਾਡਾ ਡੇਟਾ ਪਹਿਲਾਂ ਤੋਂ ਕਲਾਊਡ ਵਿੱਚ ਸੇਵ ਹੈ। ਬੈਕਅੱਪ ਤੁਹਾਡੀ ਆਪਣੀ ਵਾਧੂ ਕਾਪੀ ਹੈ।|Aapka data pehle se cloud me save hai. Backup aapki apni extra copy hai.',
 lastbk:'पिछला बैकअप|Last backup|ਪਿਛਲਾ ਬੈਕਅੱਪ|Pichla backup',bkstale:'7 दिन से बैकअप नहीं लिया|No backup in 7 days|7 ਦਿਨ ਤੋਂ ਬੈਕਅੱਪ ਨਹੀਂ ਲਿਆ|7 din se backup nahi liya',
@@ -601,7 +602,7 @@ const fd=d=>d?d.split('-').reverse().join('/'):'';
 let tab='home',editId=0,OD=null,W={},WG='',CG='',SHW=new Set(),EM=0,U=null,TF='all',TQ='',RP='d',CE='',VW=0,STM=null,UN=[];
 const CFG=window.MD_FIREBASE,ON=!!(CFG&&CFG.apiKey&&!/^PASTE/.test(CFG.apiKey));
 const KEY=()=>'md3_'+(U?U.uid:'local'),trio=T;
-const APP_VERSION='2026.12.34';
+const APP_VERSION='2026.12.35';
 function draftSave(k,o){try{localStorage.setItem(KEY()+'_'+k,JSON.stringify(o))}catch(_){}}
 function draftLoad(k){try{const r=localStorage.getItem(KEY()+'_'+k);return r?JSON.parse(r):null}catch(_){return null}}
 function draftClear(k){try{localStorage.removeItem(KEY()+'_'+k)}catch(_){}}
@@ -673,7 +674,7 @@ function listen(){UN.forEach(f=>f());UN=[];if(!ON||!window.CLOUD)return;
  UN.push(CLOUD.listen('cfg',rs=>{const r=rs[0];if(r&&(r.u||0)>(D.u||0)){const bn=Math.max(D.s.bn,r.s.bn),cn=Math.max(D.s.cn,r.s.cn);for(const k in r)if(k!='c'&&k!='o'&&k!='w')D[k]=r[k];D.s.bn=bn;D.s.cn=cn;fix();SY.cfg=sj(cfgO());lsave();soft()}}));
  UN.push(CLOUD.listen('workers',(rs,rm)=>{let ch=0;(rm||[]).forEach(id=>{const i=D.w.findIndex(x=>String(x.id)==String(id));if(i>=0){D.w.splice(i,1);delete SY['workers'+id];ch=1}});rs.forEach(r=>{const i=D.w.findIndex(x=>String(x.id)==String(r.id));if(i<0){D.w.push(r);ch=1}else if((r.u||0)>(D.w[i].u||0)){D.w[i]=r;ch=1}SY['workers'+r.id]=sj(r)});if(ch){lsave();soft()}}));tombFlush();ctombFlush();setTimeout(purgeOrphans,8000)}
 var LPICK=null;
-window.onAuth=u=>{if(DEMO)return;if(window.__MD_LOGOUT_PENDING&&u)return;wkStop();U=u;if(u){try{localStorage.setItem('md_last',u.uid)}catch(_){}loadD(KEY());listen();if(LPICK!=null){D.s.L=LPICK;LPICK=null;save()}}else{UN.forEach(f=>f());UN=[];const l=D.s.L;D=DEF();D.s.L=l}lock();render()};
+window.onAuth=u=>{if(DEMO)return;wkStop();U=u;if(u){try{localStorage.setItem('md_last',u.uid)}catch(_){}loadD(KEY());listen();if(LPICK!=null){D.s.L=LPICK;LPICK=null;save()}}else{UN.forEach(f=>f());UN=[];const l=D.s.L;D=DEF();D.s.L=l}lock();render()};
 if(!ON)loadD(KEY());
 /* ---- helpers ---- */
 function ask(title,cb,val){$('#sh2').innerHTML=`<h2>${title}</h2><input id="ai" value="${E(val||'')}"><button class="btn" id="ao">${t('ok')}</button><button class="btn sec" onclick="$('#md2').classList.remove('on')">${t('cancel')}</button>`;$('#md2').classList.add('on');$('#ai').focus();$('#ao').onclick=()=>{const v=$('#ai').value.trim();$('#md2').classList.remove('on');if(v)cb(v)}}
@@ -1190,9 +1191,14 @@ function mergeRestore(d){
 /* ---- login + profile ---- */
 let OB={n:'',p:'',e:'',s:'',a:'',t:'l',px:'',dob:''},OB_PF=false;
 const msg=s=>{const e=$('#le');if(e)e.textContent=s};
-function gl(){window.CLOUD?CLOUD.google().catch(e=>msg(authErr(e))):msg('…')}
+const inWebView=()=>/; wv\)|FBAN|FBAV|Instagram/.test(navigator.userAgent);
+function gl(){if(inWebView()){msg(t('gwv'));return}if(!window.CLOUD){msg(t(navigator.onLine?'gwait':'gnet'));return}
+ msg('');CLOUD.google().then(()=>{if(!U)msg(t('gwait'))}).catch(e=>{if(e&&e.code=='auth/cancelled-popup-request')return;msg(authErr(e))})}
 let AK='email',AM='in',PWVIS=0;
 function authErr(e){const c=e&&e.code||'';
+ if(c=='auth/popup-closed-by-user')return t('gclosed');
+ if(c=='auth/popup-blocked')return t('gblock');
+ if(c=='auth/network-request-failed')return t('gnet');
  if(c=='auth/email-already-in-use')return t('ealready');
  if(c=='auth/weak-password')return t('weakpw');
  if(c=='auth/invalid-email')return t('bademail');
@@ -1219,12 +1225,12 @@ function chPw(){const cur=$('#cp1').value||'',n1=$('#cp2').value||'',n2=$('#cp3'
  if(!window.CLOUD)return;CLOUD.changePw(cur,n1).then(()=>{toast('saved');vSet()}).catch(e=>$('#ae').textContent=authErr(e))}
 function setPw(){const n1=$('#cp2').value||'',n2=$('#cp3').value||'';if(n1.length<8){$('#ae').textContent=t('weakpw');return}if(n1!==n2){$('#ae').textContent=t('nomatch');return}
  if(!window.CLOUD)return;CLOUD.setPw(n1).then(()=>{if(U&&U.providers&&!U.providers.includes('password'))U.providers.push('password');toast('saved');vSet()}).catch(e=>{if(e&&e.code=='auth/provider-already-linked'&&U&&U.providers){U.providers.push('password');vSet();return}$('#ae').textContent=authErr(e)})}
-function doLogout(){cf(t('logoutq'),async()=>{window.__MD_LOGOUT_PENDING=1;wkStop();
+function doLogout(){cf(t('logoutq'),async()=>{wkStop();
  UN.forEach(f=>f());UN=[];
- try{if(window.CLOUD)await CLOUD.out()}catch(e){window.__MD_LOGOUT_PENDING=0;listen();lock();render();msg(authErr(e));return}
+ try{if(window.CLOUD)await CLOUD.out()}catch(e){listen();lock();render();msg(authErr(e));return}
  try{localStorage.removeItem('md_last')}catch(_){}
  const keepL=D.s.L;D=DEF();D.s.L=keepL;U=null;DEMO=0;HF=0;editId=0;WF=null;tab='home';SET=null;SD=null;OB={n:'',p:'',e:'',s:'',a:'',t:'l',px:'',dob:''};OB_PF=false;
- render();lock();window.__MD_LOGOUT_PENDING=0;
+ lock();render();
 })}
 function offc(){let u='';try{u=localStorage.getItem('md_last')}catch(_){}U={uid:u};loadD(KEY());if(LPICK!=null){D.s.L=LPICK;LPICK=null;lsave()}lock();render()}
 function lock(){const e=$('#lk'),h=$('#sh3');let last='';try{last=localStorage.getItem('md_last')||''}catch(_){}
@@ -1460,16 +1466,17 @@ document.addEventListener('keydown',e=>{if(e.key!='Enter'||e.isComposing||e.keyC
 </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,linkWithPopup,linkWithCredential,EmailAuthProvider,reauthenticateWithCredential,updatePassword,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,linkWithPopup,linkWithCredential,EmailAuthProvider,reauthenticateWithCredential,updatePassword,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,setDoc,deleteDoc,getDoc,getDocFromServer,updateDoc,query,where,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const c=window.MD_FIREBASE;
 if(c&&c.apiKey&&!/^PASTE/.test(c.apiKey)){
  const app=initializeApp(c),auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
- const isInstalled=()=>document.referrer.startsWith('android-app://')||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
- window.CLOUD={google:()=>isInstalled()?signInWithRedirect(auth,new GoogleAuthProvider()):signInWithPopup(auth,new GoogleAuthProvider()),
+ /* Popup only: signInWithRedirect loses the login when the site and authDomain are different domains (browsers block third-party storage). */
+ const gProv=()=>{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p};
+ window.CLOUD={google:()=>signInWithPopup(auth,gProv()),
   email:(e,p,mk)=>mk?createUserWithEmailAndPassword(auth,e,p):signInWithEmailAndPassword(auth,e,p),
   out:()=>signOut(auth),
-  linkGoogle:()=>linkWithPopup(auth.currentUser,new GoogleAuthProvider()),
+  linkGoogle:()=>linkWithPopup(auth.currentUser,gProv()),
   changePw:async(cur,next)=>{const cred=EmailAuthProvider.credential(auth.currentUser.email,cur);await reauthenticateWithCredential(auth.currentUser,cred);await updatePassword(auth.currentUser,next)},
   setPw:async(next)=>{await linkWithCredential(auth.currentUser,EmailAuthProvider.credential(auth.currentUser.email,next))},
   reset:e=>sendPasswordResetEmail(auth,e),
@@ -1489,14 +1496,14 @@ if(c&&c.apiKey&&!/^PASTE/.test(c.apiKey)){
  onAuthStateChanged(auth,async u=>{
   if(!u)return window.onAuth(null);
   const info={uid:u.uid,email:u.email,phone:u.phoneNumber,name:u.displayName,providers:u.providerData.map(p=>p.providerId)};
+  const same=()=>auth.currentUser&&auth.currentUser.uid===u.uid;
   const em=(u.email||'').toLowerCase(),ck='md_wk_'+u.uid;
   if(em&&info.providers.includes('google.com')){
-   try{const s=await getDoc(doc(db,'workerIndex',em));
+   try{const s=await getDoc(doc(db,'workerIndex',em));if(!same())return;
     if(s.exists()&&s.data().owner&&s.data().owner!==u.uid){const ix=s.data();try{localStorage.setItem(ck,JSON.stringify(ix))}catch(_){}return window.onWorker(info,ix)}
     try{localStorage.removeItem(ck)}catch(_){}
-   }catch(_){let c=null;try{c=JSON.parse(localStorage.getItem(ck)||'null')}catch(_){}if(c)return window.onWorker(info,c)}}
+   }catch(_){if(!same())return;let c=null;try{c=JSON.parse(localStorage.getItem(ck)||'null')}catch(_){}if(c)return window.onWorker(info,c)}}
   window.onAuth(info)});
- getRedirectResult(auth).catch(e=>{try{window.msg&&msg(e.code||e.message)}catch(_){}});
 }
 </script>
 <script>
