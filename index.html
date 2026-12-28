@@ -668,10 +668,8 @@ function fix(){
  ['su_m','bt_m'].forEach(l=>{if(Array.isArray(D[l]))D[l]=D[l].filter(x=>!F_ONLY.has(enN(x)))});
  if(!Array.isArray(D.w))D.w=[]}
 function prime(){for(const k in SY)delete SY[k];D.c.forEach(c=>SY['customers'+c.id]=sj(c));D.o.forEach(o=>SY['orders'+o.n]=sj(o));(D.w||[]).forEach(x=>SY['workers'+x.id]=sj(x));SY.cfg=sj(cfgO())}
-function loadD(k){try{const r=localStorage.getItem(k);D=r&&Dec(r)?JSON.parse(Dec(r)):DEF()}catch(_){D=DEF()}fix();prime()}
-const encrypt=(data)=>{try{const key= CryptoKey?await crypto.subtle.importKey('raw',new TextEncoder().encode('meradarzi-key-2026'),'AES-GCM',false,['encrypt','decrypt']):null;if(!key)return JSON.stringify(data);return btoa(await crypto.subtle.encrypt({iv:crypto.getRandomIv()},key,new TextEncoder().encode(JSON.stringify(data))))}catch(_){return JSON.stringify(data)}};
-const decrypt=(data)=>{try{const key= CryptoKey?await crypto.subtle.importKey('raw',new TextEncoder().encode('meradarzi-key-2026'),'AES-GCM',false,['encrypt','decrypt']):null;if(!key)return null;const raw=await crypto.subtle.decrypt({iv:crypto.getRandomIv()},key,atob(data));return JSON.parse(raw)}catch(_){return null}};
-const lsave=()=>{try{localStorage.setItem(KEY(),encrypt(D))}catch(_){}};
+function loadD(k){try{const r=localStorage.getItem(k);D=r?JSON.parse(r):DEF()}catch(_){D=DEF()}fix();prime()}
+const lsave=()=>{try{localStorage.setItem(KEY(),JSON.stringify(D,strip))}catch(_){}};
 function cloudPush(){if(!ON||!U||!window.CLOUD||WK)return;
  const w=(p,id,r)=>{const j=sj(r),k=p+id;if(SY[k]!==j){SY[k]=j;r.u=Date.now();try{CLOUD.set(p,id,JSON.parse(JSON.stringify(r))).catch(()=>{delete SY[k]})}catch(_){delete SY[k]}}};
  D.c.forEach(c=>w('customers',c.id,c));D.o.forEach(o=>w('orders',o.n,o));
@@ -1019,7 +1017,7 @@ function rcView(n,mode){const o=ord(n),c=cust(o),m=watxt(o,c,'n'),cv=recCanvas(o
  <div class="pv"><img src="${cv.toDataURL('image/png')}" alt="${t('recp')} #${E(onumO(o))}"></div>
  <div class="msg"><div class="mut"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> WhatsApp</div><p>${E(m)}</p></div>
  <button class="btn" onclick="rcSend(${n})"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg> ${t('wsh')}</button><p class="mut hint">${t('wnote')}</p>
- ${ptBar()}<div class="g2">${c.p?`<button class="btn sec" onclick="exDl('exr-${n}')"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> ${t('download')}</button>`:`<button class="btn sec" onclick="printRc(${n},1)"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg> ${t('printb')}</button></div>
+ ${ptBar()}<div class="g2"><button class="btn sec" onclick="printRc(${n},1)"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg> ${t('printb')}</button>${c.p?`<a class="btn sec wa" target="_blank" rel="noopener" href="${waurl(o,c,'n')}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> ${t('wchat')}</a>`:`<span></span>`}</div>
  ${mode=='flow'?`<button class="btn dark" onclick="flow(${n},2)">${t('tslip')} ${ic('arrow')}</button>`:`<button class="btn sec" onclick="${WK?'mclose()':`ordView(${n})`}">${t('close')}</button>`}`;
  $('#md').classList.add('on');$('#sh').scrollTop=0}
 function rcSend(n){const o=ord(n),c=cust(o),m=watxt(o,c,'n'),nm='receipt-'+onumO(o),cv=recCanvas(o,c);EXC=cv;
@@ -1036,7 +1034,7 @@ function slipsView(n,x,mode){const o=ord(n),c=cust(o),k=o.it.length;x=k>1&&(x==n
  $('#sh').innerHTML=`${mode=='flow'?stepHd(2,t('tslip')):`<h2><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg> ${t('tslip')}</h2>`}${seg}
  <p class="mut" style="margin:4px 0 8px">${E(title)} · #${E(onumO(o))}</p>
  <div class="pv"><img src="${cv.toDataURL('image/png')}" alt="${E(title)}"></div>
- ${ptBar()}<div class="g2">${c.p?`<button class="btn sec" onclick="exDl('${nm}')"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> ${t('download')}</button>`:`<button class="btn" onclick="printSlip(${n},${x},1)"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg> ${t('printb')}${x<0?' ('+k+')':''}</button></div>
+ ${ptBar()}<div class="g2"><button class="btn" onclick="printSlip(${n},${x},1)"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg> ${t('printb')}${x<0?' ('+k+')':''}</button><button class="btn sec" onclick="exDl('${nm}')"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> ${t('download')}</button></div>
  ${mode=='flow'?`<button class="btn dark" onclick="mclose()"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> ${t('done')}</button>`:`<button class="btn sec" onclick="${WK?'mclose()':`ordView(${n})`}">${t('close')}</button>`}`;
  $('#md').classList.add('on')}
 function exAllSl(n,m){const o=ord(n),c=cust(o);
@@ -1094,9 +1092,6 @@ function delPay(n,i){const o=ord(n);if(!o)return;cf(t('delpq'),()=>{const a=pays
 function rdyAsk(n){const o=ord(n);if(!o)return;const c=cust(o);if(!c.p)return;
  $('#sh2').innerHTML=`<h2>${t('rdyq')}</h2><a class="btn" target="_blank" rel="noopener" onclick="$('#md2').classList.remove('on')" href="${waurl(o,c,'r')}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> ${t('wa_r')}</a><button class="btn sec" onclick="$('#md2').classList.remove('on')">${t('later')}</button>`;$('#md2').classList.add('on')}
 function delOrder(n){cf(t('delq'),()=>{const i=D.o.findIndex(x=>x.n==n);if(i>=0){const o=D.o[i];trAdd('o',{o:{...o,cn:cust(o).n}},'#'+onumO(o)+' · '+cust(o).n);D.o.splice(i,1)}delete SY['orders'+n];tombAdd(n);save();tombFlush();mclose();if(tab=='track')vTrack();else if(tab=='rep')vRep();toast('saved')})}
-function saveEdit(n,field){const o=ord(n);if(!o)return;const c=cust(o);const cur=field=='name'?c.n:field=='addr'?c.a:field=='phone'?c.p:field=='email'?c.em:'';$('#eid').value=cur||'';$('#eid').focus();$('#eid').setAttribute('data-field',field)}
-	function editOrder(n){const o=ord(n);if(!o)return;$('#sh2').innerHTML=`<h2>${t('editorder')}</h2><p class="mut">${t('ordern')} #${onumO(o)} · ${E(cust(o).n)}</p><div class="chips" style="margin:8px 0"><button class="chip" onclick="saveEdit(${n},'name')">${t('name')}</button><button class="chip" onclick="saveEdit(${n},'addr')">${t('addr')}</button><button class="chip" onclick="saveEdit(${n},'phone')">${t('phone')}</button><button class="chip" onclick="saveEdit(${n},'email')">${t('email')}</button></div><div class="g2" style="margin:8px 0"><input id="eid" placeholder="Value" style="font-size:22px;text-align:right"><button class="btn" onclick="doSaveEdit(${n},$('#eid').getAttribute('data-field'))">${t('ok')}</button><button class="btn sec" onclick="$('#md2').classList.remove('on')">${t('cancel')}</button></div>`;$('#md2').classList.add('on');$('#eid').focus();}
-function doSaveEdit(n,field){const o=ord(n);if(!o)return;let v=$('#eid').value;if(!v)return toast('empty');if(field=='name'||field=='addr'||field=='phone'||field=='email'){const c=cust(o);if(c){c[field]=v}}else{o[field]=v;}save();vSet();mclose();toast('saved')}
 function asg(n,wid){const o=ord(n),w=wById(wid);if(!o)return;o.w=w?String(w.id):'';o.wn=w?w.n:'';o.cn=cust(o).n;save();ref(n);toast('saved')}
 let PCB=null;
 function askPay(title,ref,cb){PCB=cb;
@@ -1126,9 +1121,9 @@ function vTrack(){const td=today(),a=D.o.filter(o=>os(o)<5),F=[['all','tf_all'],
 function fillT(){const td=today(),q=TQ.trim().toLowerCase();
  const l=D.o.filter(o=>{const c=cust(o),s=os(o);if(q&&!(c.n.toLowerCase().includes(q)||String(o.n)==q||onumO(o).toLowerCase()==q))return false;if(TW=='-'&&o.w)return false;if(TW&&TW!='-'&&String(o.w)!=TW)return false;
   if(TF=='td')return s<5&&o.dl==td;if(TF=='late')return s<5&&o.dl&&o.dl<td;if(TF=='rd')return s==4;if(TF=='dn')return s==5;if(TF=='im')return s<5&&o.ur;return true})
-  .sort((x,y)=>(os(x)==5)-(os(y)==5)||(!!y.ur-!!x.ur)||String(x.dl||'9').localeCompare(String(y.dl||'9'))||(x.n-y.n));
+  .sort((x,y)=>(os(x)==5)-(os(y)==5)||(!!y.ur-!!x.ur)||String(x.dl||'9').localeCompare(String(y.dl||'9')));
  $('#tl').innerHTML=l.length?l.slice(0,TMAX).map(o=>{const c=cust(o),b=bal(o),lt=os(o)<5&&o.dl&&o.dl<td;
-  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div onclick="ordView(${o.n})" style="cursor:pointer;flex:1"><b>${o.ur?'<svg class="ic f" aria-hidden="true"><use href="#i-star"/></svg> ':''}#${onumO(o)} ${sym(o.g)} ${E(c.n)}</b>${wName(o)?`<span class="bd w"><svg class="ic" aria-hidden="true"><use href="#i-worker"/></svg> ${E(wName(o))}</span>`:''}<div class="mut"${lt?' style="color:var(--late);font-weight:700"':''}>${t('dl')}: ${fd(o.dl)||'-'} · ${t('bal')}: ₹${money(b)} <span class="bd ${b<=0?'p':o.adv>0?'':'u'}">${t(pst(o))}</span></div></div><button class="chip" onclick="ur(${o.n})">${o.ur?'<svg class="ic f" aria-hidden="true"><use href="#i-star"/></svg>':'<svg class="ic" aria-hidden="true"><use href="#i-staro"/></svg>'}</button><button class="chip" style="color:var(--late)" onclick="editOrder(${o.n})"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg> ${t('edit')}</button></div>
+  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div onclick="ordView(${o.n})" style="cursor:pointer;flex:1"><b>${o.ur?'<svg class="ic f" aria-hidden="true"><use href="#i-star"/></svg> ':''}#${onumO(o)} ${sym(o.g)} ${E(c.n)}</b>${wName(o)?`<span class="bd w"><svg class="ic" aria-hidden="true"><use href="#i-worker"/></svg> ${E(wName(o))}</span>`:''}<div class="mut"${lt?' style="color:var(--late);font-weight:700"':''}>${t('dl')}: ${fd(o.dl)||'-'} · ${t('bal')}: ₹${money(b)} <span class="bd ${b<=0?'p':o.adv>0?'':'u'}">${t(pst(o))}</span></div></div><button class="chip" onclick="ur(${o.n})">${o.ur?'<svg class="ic f" aria-hidden="true"><use href="#i-star"/></svg>':'<svg class="ic" aria-hidden="true"><use href="#i-staro"/></svg>'}</button></div>
   ${oth(o)}${trkAll(o)}<div class="chips" style="margin-top:8px">${os(o)==4&&c.p?`<a class="chip on" target="_blank" rel="noopener" href="${waurl(o,c,'r')}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> ${t('wa_r')}</a>`:''}${b>0&&c.p&&os(o)<5?`<a class="chip" target="_blank" rel="noopener" href="${waurl(o,c,'b')}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> ${t('wa_b')}</a>`:''}<button class="chip" onclick="printSlip(${o.n})"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg> ${t('printb')}</button><button class="chip" onclick="ordView(${o.n})"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg> ${t('viewo')}</button></div></div>`}).join('')+moreB(l.length-TMAX,'TMAX+=30;fillT()'):`<p class="mut">${t('nn')}</p>`}
 /* ---- reports + pending ---- */
 const mon=d=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()-(x.getDay()+6)%7);return iso(x)},ky=d=>RP=='d'?d:RP=='w'?mon(d):RP=='m'?d.slice(0,7):d.slice(0,4),pays=o=>o.pay||(o.adv?[{d:o.d,a:o.adv}]:[]);
@@ -1270,8 +1265,17 @@ function lock(){dueTick();const e=$('#lk'),h=$('#sh3');let last='';try{last=loca
  e.classList.remove('fx');if(WK){e.classList.remove('on');return}
  const hd=`<div class="lkh"><img src="img/login.webp" alt="" fetchpriority="high"><div class="lkt">${mark(BR,72)}<div class="br">मेरा दर्ज़ी</div><div class="lks">MERA DARZI · NAAP SE STYLE TAK</div></div></div>`,lg=`<div class="chips" style="justify-content:center;margin:12px 0">${LN.map((n,i)=>`<button class="chip ${i==L()?'on':''}" onclick="D.s.L=${i};${U?'':'LPICK='+i+';'}lsave();lock();render()">${n}</button>`).join('')}</div>`;
  if(ON&&!U){e.classList.add('on','fx');
+  const idInput=AK=='email'?`<input id="ai1" type="email" placeholder="you@example.com">`:`<input id="ai1" inputmode="numeric" maxlength="10" placeholder="9876543210" oninput="this.value=cleanPhone(this.value).slice(0,10)">`;
   h.innerHTML=lg+`<div class="fxh">${mark(BR,68)}<div><div class="fxt">मेरा दर्ज़ी</div><div class="fxs">MERA DARZI · NAAP SE STYLE TAK</div></div></div><div class="fxc"><div class="sew" aria-hidden="true"><span><u><b></b></u></span><i><svg viewBox="0 0 60 24" fill="none"><path d="M-46 9C-30 24-14 2 8 12" stroke="#a3203f" stroke-width="2" stroke-linecap="round"/><path d="M4 12C4 9.6 7 9 11 9.4L58 12 11 14.6C7 15 4 14.4 4 12Z" fill="#c9a24a" stroke="#6b1426" stroke-width=".9"/><path d="M8 12h7" stroke="#6b1426" stroke-width="1.8" stroke-linecap="round"/></svg></i></div><button class="btn gbtn" onclick="gl()">${ic('google')} ${t('gl')}</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0"><svg class="ic" aria-hidden="true"><use href="#i-worker"/></svg> ${t('wlogin')}</p>
    <div class="fxdv"></div>
+   <div class="chips seg">${[['email','byEmail'],['mobile','byMobile']].map(x=>`<button class="chip ${AK==x[0]?'on':''}" onclick="AK='${x[0]}';msg('');lock()">${t(x[1])}</button>`).join('')}</div>
+   <label>${AK=='email'?t('em'):t('phone')}</label>${idInput}
+   <label>${t('pw')}</label><div class="pwwrap"><input id="ai2" type="${PWVIS?'text':'password'}"><button type="button" class="pweye" onclick="PWVIS=!PWVIS;lock()">${PWVIS?'<svg class="ic" aria-hidden="true"><use href="#i-eyeoff"/></svg>':'<svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>'}</button></div>
+   ${AM=='up'?`<label>${t('cpw')}</label><div class="pwwrap"><input id="ai3" type="${PWVIS?'text':'password'}"></div>`:''}
+   <p id="le" style="color:var(--late)"></p>
+   <button class="btn go" onclick="authGo()">${t(AM=='up'?'cra':'enter')}</button>
+   <div class="${AK=='email'&&AM=='in'?'g2':''}"><button class="btn sec" onclick="AM=AM=='up'?'in':'up';msg('');lock()">${t(AM=='up'?'haveacc':'newhere')}</button>
+   ${AK=='email'&&AM=='in'?`<button class="btn sec" onclick="fpw()">${t('fpw')}</button>`:''}</div>
    ${last?`<button class="btn sec" onclick="offc()">${t('coff')}</button>`:''}${canDemo()?`<button class="btn dark" onclick="demo()">${ic('eye')} ${t('demo')}</button>`:''}</div>${credit()}`;
    if(!window.FXA){window.FXA=1;e.classList.add('fxa');setTimeout(()=>e.classList.remove('fxa'),1300)}return}
  if(!D.s.setup){e.classList.add('on');if(U&&!OB_PF){if(!OB.e)OB.e=U.email||'';if(!OB.p)OB.p=cleanPhone(U.phone||'');if(!OB.n)OB.n=U.name||'';OB_PF=true}if(!OB.px)OB.px=suggestPx(OB.s,OB.n);
@@ -1470,15 +1474,16 @@ let PRC=null,PRN='',PSCR='print',PBUSY=false,SPP=null,BLE=null;
 function printSlip(n,x,now){const o=ord(n);if(!o)return toast('nof');const c=cust(o);if(x!=null&&x>=0&&o.it[x])return printCv(slipCanvas(o,c,x),'slip-'+serO(o,x),now);printCv(allSlips(o,c),'slip-'+onumO(o),now)}
 function printRc(n,now){const o=ord(n);if(!o)return toast('nof');printCv(recCanvas(o,cust(o)),'receipt-'+onumO(o),now)}
 function printCv(cv,name,now){if(PBUSY)return;PRC=cv;PRN=name;showPrintOptions();if(now)doPrint()}
-const ptList=()=>`<div class="pty" role="radiogroup" aria-label="${E(t('phow'))}">${ptCur()?`<button role="radio" aria-checked="true" onclick="ptSet('${ptCur()}')">${ic(PTY.find(x=>x[0]==ptCur())[1])}<span><b>${t('p'+ptCur())}</b></span></button>`:''}</div>`;
+const ptList=()=>`<div class="pty" role="radiogroup" aria-label="${E(t('phow'))}">${PTY.map(([k,i])=>`<button role="radio" aria-checked="${ptCur()==k}" ${ptOK(k)?'':'disabled'} onclick="ptSet('${k}')">${ic(i)}<span><b>${t('p'+k)}</b><small>${t(ptOK(k)?'p'+k+'d':isWV()&&k!='raw'?'papk':'pna')}</small></span></button>`).join('')}</div>`;
 /* Same choice, shown as chips right on the receipt and slip screens */
-const ptBar=()=>`<div class="pbar" role="radiogroup" aria-label="${E(t('phow'))}">${ptCur()?`<button class="chip on" role="radio" data-pt="${ptCur()}">${ic(PTY.find(x=>x[0]==ptCur())[1])} ${t('p'+ptCur())}</button>`:''}</div>`;
+const ptBar=()=>`<div class="pbar" role="radiogroup" aria-label="${E(t('phow'))}">${PTY.filter(x=>ptOK(x[0])).map(([k,i])=>`<button class="chip ${ptCur()==k?'on':''}" role="radio" data-pt="${k}" aria-checked="${ptCur()==k}" onclick="ptSet('${k}')">${ic(i)} ${t('p'+k)}</button>`).join('')}<button class="chip" onclick="prSet()">${ic('gear')} ${t('prn')}</button></div>`;
 function ptSet(k){if(PBUSY)return;PC.type=k;pcSave();document.querySelectorAll('[data-pt]').forEach(b=>{const on=b.dataset.pt==k;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});if($('#md2').classList.contains('on'))PSCR=='set'?prSet():showPrintOptions()}
 function prClose(){if(!PBUSY)$('#md2').classList.remove('on')}
 function pMsg(k,c){const e=$('#pst');if(e){e.className=c||'';e.textContent=k?t(k):''}}
 function showPrintOptions(){if(!PRC)return;PSCR='print';
- $('#sh2').innerHTML=`<h2>${ic('printer')} ${t('phow')}</h2><div class="pprev"><img src="${PRC.toDataURL('image/png')}" alt="${E(PRN)}"></div>${ptBar()}<p id="pst" role="status"></p>
- <button class="btn" onclick="doPrint()">${ic('printer')} ${t('printb')}</button>`;$('#md2').classList.add('on')}
+ $('#sh2').innerHTML=`<h2>${ic('printer')} ${t('phow')}</h2><div class="pprev"><img src="${PRC.toDataURL('image/png')}" alt="${E(PRN)}"></div>${ptList()}<p id="pst" role="status"></p>
+ <button class="btn" onclick="doPrint()">${ic('printer')} ${t('printb')}${PC.cp>1&&ptCur()!='and'?' × '+PC.cp:''}</button>
+ <div class="g2"><button class="btn sec" onclick="prSet()">${ic('gear')} ${t('prn')}</button><button class="btn sec" onclick="prClose()">${t('close')}</button></div>`;$('#md2').classList.add('on')}
 function pcSet(k,v){if(PBUSY)return;PC[k]=v;pcSave();prSet()}
 function prSet(){if(PBUSY)return;if(PSCR!='set'||!$('#md2').classList.contains('on'))prSet.from=$('#md2').classList.contains('on')&&PRC?'print':'';PSCR='set';
  const k=ptCur(),kn=k=='spp'?PC.spp:k=='ble'?PC.ble:'',seg=(key,l)=>`<div class="chips" role="group">${l.map(([v,n])=>`<button class="chip ${PC[key]===v?'on':''}" aria-pressed="${PC[key]===v}" onclick="pcSet('${key}',${typeof v=='string'?`'${v}'`:v})">${n}</button>`).join('')}</div>`,
