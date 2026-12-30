@@ -630,7 +630,7 @@ const fd=d=>d?d.split('-').reverse().join('/'):'';
 let tab='home',editId=0,OD=null,W={},WG='',CG='',SHW=new Set(),EM=0,U=null,TF='all',TQ='',RP='d',CE='',VW=0,STM=null,UN=[];
 const CFG=window.MD_FIREBASE,ON=!!(CFG&&CFG.apiKey&&!/^PASTE/.test(CFG.apiKey));
 const KEY=()=>'md3_'+(U?U.uid:'local'),trio=T;
-const APP_VERSION='2026.12.38';
+const APP_VERSION='2026.12.42';
 function draftSave(k,o){try{localStorage.setItem(KEY()+'_'+k,JSON.stringify(o))}catch(_){}}
 function draftLoad(k){try{const r=localStorage.getItem(KEY()+'_'+k);return r?JSON.parse(r):null}catch(_){return null}}
 function draftClear(k){try{localStorage.removeItem(KEY()+'_'+k)}catch(_){}}
@@ -1275,7 +1275,7 @@ function lock(){dueTick();const e=$('#lk'),h=$('#sh3');let last='';try{last=loca
  const hd=`<div class="lkh"><img src="img/login.webp" alt="" fetchpriority="high"><div class="lkt">${mark(BR,72)}<div class="br">मेरा दर्ज़ी</div><div class="lks">MERA DARZI · NAAP SE STYLE TAK</div></div></div>`,lg=`<div class="chips" style="justify-content:center;margin:12px 0">${LN.map((n,i)=>`<button class="chip ${i==L()?'on':''}" onclick="D.s.L=${i};${U?'':'LPICK='+i+';'}lsave();lock();render()">${n}</button>`).join('')}</div>`;
  if(ON&&!U){e.classList.add('on','fx');
   const idInput=AK=='email'?`<input id="ai1" type="email" placeholder="you@example.com">`:`<input id="ai1" inputmode="numeric" maxlength="10" placeholder="9876543210" oninput="this.value=cleanPhone(this.value).slice(0,10)">`;
-  h.innerHTML=lg+`<div class="fxh">${mark(BR,68)}<div><div class="fxt">मेरा दर्ज़ी</div><div class="fxs">MERA DARZI · NAAP SE STYLE TAK</div></div></div><div class="fxc"><div class="sew" aria-hidden="true"><span><u><b></b></u></span><i><svg viewBox="0 0 60 24" fill="none"><path d="M-46 9C-30 24-14 2 8 12" stroke="#a3203f" stroke-width="2" stroke-linecap="round"/><path d="M4 12C4 9.6 7 9 11 9.4L58 12 11 14.6C7 15 4 14.4 4 12Z" fill="#c9a24a" stroke="#6b1426" stroke-width=".9"/><path d="M8 12h7" stroke="#6b1426" stroke-width="1.8" stroke-linecap="round"/></svg></i></div><button class="btn gbtn" onclick="gl()">${ic('google')} ${t('gl')}</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0"><svg class="ic" aria-hidden="true"><use href="#i-worker"/></svg> ${t('wlogin')}</p>
+  h.innerHTML=lg+`<div class="fxh">${mark(BR,68)}<div><div class="fxt">मेरा दर्ज़ी</div><div class="fxs">MERA DARZI · NAAP SE STYLE TAK</div></div></div><div class="fxc"><button class="btn gbtn" onclick="gl()">${ic('google')} ${t('gl')}</button><p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0"><svg class="ic" aria-hidden="true"><use href="#i-worker"/></svg> ${t('wlogin')}</p>
    <div class="pwbox"><div class="fxdv"></div>
    <div class="chips seg">${[['email','byEmail'],['mobile','byMobile']].map(x=>`<button class="chip ${AK==x[0]?'on':''}" onclick="AK='${x[0]}';msg('');lock()">${t(x[1])}</button>`).join('')}</div>
    <label>${AK=='email'?t('em'):t('phone')}</label>${idInput}
@@ -1702,6 +1702,32 @@ if(c&&c.apiKey&&!/^PASTE/.test(c.apiKey)){
   setTimeout(function(){var le=document.getElementById('le');if(le&&le.textContent.trim())return;if(b.isConnected){b.classList.add('busy');setTimeout(function(){b.classList.remove('busy')},6000)}},60)});
  new MutationObserver(function(){var le=document.getElementById('le');if(le&&le.textContent.trim())e.querySelectorAll('.busy').forEach(function(x){x.classList.remove('busy')})}).observe(e,{subtree:true,childList:true,characterData:true});
  document.addEventListener('visibilitychange',function(){e.classList.toggle('fxp',document.hidden)});
+})();
+</script>
+<style>.fxc::before{display:none}</style>
+<script>
+/* login needle: one wavy thread around the card. The needle's eye rides the same path as the thread's end, so they stay joined */
+(function(){var lk=document.getElementById('lk');if(!lk)return;var wait=0,seen=null;
+ var SPEED=60,WAVE=44,AMP=4,TIP=37.6;/* px per second, wave length, wave height */
+ var ro=window.ResizeObserver?new ResizeObserver(later):null,NS='http://www.w3.org/2000/svg';
+ function later(){if(!wait)wait=requestAnimationFrame(build)}
+ function meas(d){var p=document.createElementNS(NS,'path');p.setAttribute('d',d);return p}
+ /* returns the wavy thread, and the needle angle at each point: the tip stays steady on the seam line while the eye follows the wave */
+ function wavy(d){var p=meas(d),L=p.getTotalLength(),cyc=Math.max(1,Math.round(L/WAVE)),n=Math.ceil(L/3),out='',dist=[],ang=[],run=0,px,py,prev=0;
+  for(var i=0;i<=n;i++){var s=L*i/n,q=p.getPointAtLength(s),a=p.getPointAtLength((s-10+L)%L),b=p.getPointAtLength((s+10)%L),dx=b.x-a.x,dy=b.y-a.y,m=Math.hypot(dx,dy)||1,k=AMP*Math.sin(2*Math.PI*cyc*i/n),x=q.x-dy/m*k,y=q.y+dx/m*k;
+   out+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2);if(i)run+=Math.hypot(x-px,y-py);px=x;py=y;dist.push(run);
+   var g=Math.atan2(dy,dx)*180/Math.PI;while(g-prev>180)g-=360;while(prev-g>180)g+=360;prev=g;ang.push((g-Math.asin(k/TIP)*180/Math.PI).toFixed(1))}
+  return {d:out,ang:ang.join(';'),times:dist.map(function(v){return (v/run).toFixed(5)}).join(';')}}
+ function build(){wait=0;var c=lk.querySelector('.fxc');if(!c)return;if(ro&&c!==seen){ro.disconnect();ro.observe(c);seen=c}
+  var w=c.clientWidth-14,h=c.clientHeight-14;if(w<60||h<60)return;var key=w+'x'+h,old=c.querySelector('.sewr');if(old){if(old.getAttribute('data-k')==key)return;old.remove()}
+  var r=16,a='A'+r+' '+r+' 0 0 1 ',base='M'+r+' 0H'+(w-r)+a+w+' '+r+'V'+(h-r)+a+(w-r)+' '+h+'H'+r+a+'0 '+(h-r)+'V'+r+a+r+' 0Z';
+  var wv=wavy(base),d=wv.d,len=meas(d).getTotalLength(),dur=(len/SPEED).toFixed(2)+'s',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  c.insertAdjacentHTML('beforeend','<svg class="sewr" data-k="'+key+'" width="'+w+'" height="'+h+'" aria-hidden="true" style="position:absolute;left:7px;top:7px;overflow:visible;pointer-events:none;fill:none">'
+   +'<path d="'+d+'" stroke="#a3203f" stroke-width="2.2" stroke-linejoin="round"'+(still?'/>':' stroke-dasharray="'+len+' '+(len+200)+'" stroke-dashoffset="'+len+'"><animate attributeName="stroke-dashoffset" from="'+len+'" to="0" dur="'+dur+'" repeatCount="indefinite"/></path>')
+   +(still?'':'<g><g><animateTransform attributeName="transform" type="rotate" values="'+wv.ang+'" keyTimes="'+wv.times+'" dur="'+dur+'" repeatCount="indefinite"/><g transform="scale(.8) translate(-11 -12)"><path d="M4 12C4 9.6 7 9 11 9.4L58 12 11 14.6C7 15 4 14.4 4 12Z" fill="#c9a24a" stroke="#6b1426" stroke-width=".9"/><path d="M8 12h7" stroke="#a3203f" stroke-width="1.8" stroke-linecap="round"/></g></g>'
+    +'<animateMotion dur="'+dur+'" repeatCount="indefinite" path="'+d+'"/></g>')
+   +'</svg>')}
+ new MutationObserver(later).observe(lk,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});later();
 })();
 </script>
 </body>
