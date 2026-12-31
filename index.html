@@ -630,7 +630,7 @@ const fd=d=>d?d.split('-').reverse().join('/'):'';
 let tab='home',editId=0,OD=null,W={},WG='',CG='',SHW=new Set(),EM=0,U=null,TF='all',TQ='',RP='d',CE='',VW=0,STM=null,UN=[];
 const CFG=window.MD_FIREBASE,ON=!!(CFG&&CFG.apiKey&&!/^PASTE/.test(CFG.apiKey));
 const KEY=()=>'md3_'+(U?U.uid:'local'),trio=T;
-const APP_VERSION='2026.12.54';
+const APP_VERSION='2026.12.56';
 function draftSave(k,o){try{localStorage.setItem(KEY()+'_'+k,JSON.stringify(o))}catch(_){}}
 function draftLoad(k){try{const r=localStorage.getItem(KEY()+'_'+k);return r?JSON.parse(r):null}catch(_){return null}}
 function draftClear(k){try{localStorage.removeItem(KEY()+'_'+k)}catch(_){}}
@@ -1148,8 +1148,8 @@ function recCanvas(o,c){const d=ticket(),L=16,R=PXW-16,W=R-L,mid=PXW/2,rs=n=>'�
  d.gap(10);d.text(t('thanks'),{font:'22px serif',align:'center'});d.gap(4);d.text('Mera Darzi',{font:'12px sans-serif',align:'center'});
  return d.finish()}
 const serO=(o,x)=>onumO(o)+(o.it.length>1?'-'+((x||0)+1):'');
-function slipCanvas(o,c,x){x=x||0;const I=o.it[x]||o.it[0],d=ticket(),L=16,R=PXW-16,W=R-L,mid=PXW/2,mv=b=>D.ms.filter(dd=>o.m[dd.k]&&alw(dd,o.g)&&(b?BB.includes(dd.k):!BK.includes(dd.k)));
- const bigQr=data=>{const m=qrMat(data);if(!m)return d.text(data,{font:'bold 24px sans-serif',align:'center'});const cell=Math.floor(260/m.n),s=cell*m.n,x0=Math.round((PXW-s)/2),y0=Math.round(d.y())+14;
+function slipCanvas(o,c,x,a4){x=x||0;/* a4: 't' or 'b' draws one half only, with a smaller QR, for the A4 sheet */const I=o.it[x]||o.it[0],d=ticket(),L=16,R=PXW-16,W=R-L,mid=PXW/2,mv=b=>D.ms.filter(dd=>o.m[dd.k]&&alw(dd,o.g)&&(b?BB.includes(dd.k):!BK.includes(dd.k)));
+ const bigQr=data=>{const m=qrMat(data);if(!m)return d.text(data,{font:'bold 24px sans-serif',align:'center'});const cell=Math.floor((a4?150:260)/m.n),s=cell*m.n,x0=Math.round((PXW-s)/2),y0=Math.round(d.y())+14;
   d.x.fillStyle='#000';for(let r=0;r<m.n;r++)for(let k=0;k<m.n;k++)if(m.get(r,k))d.x.fillRect(x0+k*cell,y0+r*cell,cell,cell);d.gap(s+28)};
  const part=b=>{let y=d.y();d.fill(L,y,W,50);d.t(serO(o,x),32,y+9,{x:L+10,b:1,col:'#fff',max:220});
   d.t(t(b?'bt1':'tp1')+(o.it.length>1?' '+(x+1)+'/'+o.it.length:''),18,y+17,{x:R-10,al:'right',b:1,col:'#fff',max:110});d.gap(50);
@@ -1162,6 +1162,7 @@ function slipCanvas(o,c,x){x=x||0;const I=o.it[x]||o.it[0],d=ticket(),L=16,R=PXW
   mv(b).forEach(dd=>d.pair(ln(lab(dd,o.g)),o.m[dd.k]));
   if(o.nt){d.gap(8);y=d.y();d.gap(8);d.text(t('nt')+': '+o.nt,{font:'bold 16px sans-serif'});d.gap(6);d.frame(L-6,y,W+12,d.y()-y)}
   d.gap(8)};
+ if(a4){part(a4=='b');return d.finish()}
  if(I.su)part(false);
  if(I.su&&I.bt){d.gap(8);d.hr(true);d.text('✂ '+t('cuthere'),{font:'13px sans-serif',align:'center'});d.gap(14)}
  if(I.bt)part(true);
@@ -1313,9 +1314,10 @@ function backSet(force){if(!force&&dirtySet()){cf(t('unsaved'),()=>{SET=null;SD=
 function saveLang(){D.s.L=SD.L;save();sd();toast('saved');vSet()}
 function saveProf(){if(SD.ph&&!validPhone(SD.ph)){const e=$('#phe');e.style.display='block';e.textContent=t('phbad');return}Object.assign(D.s,{shop:SD.shop,own:SD.own,ph:cleanPhone(SD.ph),ad:SD.ad,em:SD.em,tp:SD.tp,px:(SD.px||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)});save();sd();toast('saved');vSet()}
 function saveStg(){D.stg=D.stg.map((x,i)=>SD.stg[i]&&SD.stg[i]!==ln(x)?trio(SD.stg[i]):x);save();sd();toast('saved');vSet()}
-const SETMENU=[['history','<svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg>'],['plans','<svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>'],['lang','<svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>'],['shop','<svg class="ic" aria-hidden="true"><use href="#i-store"/></svg>'],['staff','<svg class="ic" aria-hidden="true"><use href="#i-worker"/></svg>'],['suit','<svg class="ic" aria-hidden="true"><use href="#i-thread"/></svg>'],['stage','<svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>'],['ntf','<svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>'],['prn','<svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg>'],['acct','<svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>'],['bk','<svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>'],['trash','<svg class="ic" aria-hidden="true"><use href="#i-restore"/></svg>']];
+const SETMENU=[['history','<svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg>'],['plans','<svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>'],['lang','<svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>'],['shop','<svg class="ic" aria-hidden="true"><use href="#i-store"/></svg>'],['staff','<svg class="ic" aria-hidden="true"><use href="#i-worker"/></svg>'],['suit','<svg class="ic" aria-hidden="true"><use href="#i-thread"/></svg>'],['stage','<svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>'],['ntf','<svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>'],['prn','<svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg>'],['a4','<svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>'],['acct','<svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>'],['bk','<svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>'],['trash','<svg class="ic" aria-hidden="true"><use href="#i-restore"/></svg>']];
 function vSet(){if(!SET){$('#mn').innerHTML=lockBanner()+planCard()+`<div class="card">${SETMENU.map(x=>`<div class="item" onclick="openSet('${x[0]}')" style="cursor:pointer"><b class="smi"><span class="tile">${x[1]}</span>${t(x[0]=='shop'?'prof':x[0]=='suit'?'lists':x[0]=='stage'?'stgs':x[0]=='staff'?'l_w':x[0]=='acct'?'account':x[0])}</b><span class="mut"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span></div>`).join('')}</div><p class="mut" style="text-align:center">Mera Darzi v${APP_VERSION}</p><div style="text-align:center"><button class="chip" id="updb" onclick="checkUpdate(1)"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> ${t('updchk')}</button></div>${credit()}`;return}
  const back=`<button class="chip" onclick="backSet()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg> ${t('back')}</button>`;
+ if(SET=='a4'){$('#mn').innerHTML=a4Page(back);return}
  if(SET=='lang'){$('#mn').innerHTML=`<div class="card">${back}<h2><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg> ${t('lang')}</h2><div class="chips">${LN.map((n,i)=>`<button class="chip ${i==SD.L?'on':''}" onclick="SD.L=${i};vSet()">${n}</button>`).join('')}</div><button class="btn" onclick="saveLang()"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> ${t('saveb')}</button></div>`;return}
  if(SET=='shop'){const p=(k,f,ty)=>`<label>${t(k)}</label><input ${ty||''} value="${E(SD[f])}" oninput="SD.${f}=${f=='ph'?'cleanPhone(this.value).slice(0,10)':'this.value'};this.value=SD.${f}">`;
   $('#mn').innerHTML=`<div class="card">${back}<h2><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg> ${t('prof')}</h2>${p('shop','shop')}${p('own','own')}${p('shopph','ph','inputmode="numeric" maxlength="10"')}<p id="phe" class="mut" style="color:var(--late);display:none"></p>${p('shopad','ad')}${p('em','em')}<label>${t('px')}</label><button class="chip" style="float:right" onclick="SD.px=suggestPx(SD.shop,SD.own);vSet()">${ic('refresh')} ${t('pxs')}</button><input value="${E(SD.px)}" maxlength="5" style="text-transform:uppercase" oninput="SD.px=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"><p class="mut">${t('pxh')}</p><label>${t('tp')}</label><div class="chips">${[['l','tl'],['g','tg_'],['b','tb']].map(x=>`<button class="chip ${SD.tp==x[0]?'on':''}" onclick="SD.tp='${x[0]}';vSet()">${t(x[1])}</button>`).join('')}</div><button class="btn" onclick="saveProf()"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> ${t('saveb')}</button><button class="btn sec" onclick="th()"><svg class="ic" aria-hidden="true"><use href="#i-theme"/></svg> ${t('theme')}</button></div>`;return}
@@ -1632,7 +1634,53 @@ function wStep(n,p){const o=D.o.find(x=>x.n==n);if(!o||!WK||!window.CLOUD)return
  const nv=cur+1,h=(o.h||[]).concat({p,s:nv,t:Date.now(),by:WK.wid}),prev={[k]:cur,h:o.h,u:o.u};
  o[k]=nv;o.h=h;o.u=Date.now();SY['orders'+n]=sj(o);render();toast('stepdone');
  CLOUD.wStep(WK.owner,n,{[k]:nv,h,u:o.u}).catch(()=>{Object.assign(o,prev);SY['orders'+n]=sj(o);render();toast('err')})}
-/* ---- printing: classic Bluetooth (Web Serial), Bluetooth LE, RawBT app, Android print service ---- */
+/* ---- A4 sheet printing ---- */
+Object.assign(S,{a4:'A4 प्रिंटिंग|A4 printing|A4 ਪ੍ਰਿੰਟਿੰਗ|A4 printing',a4new:'छपने बाकी|Not printed yet|ਛਪਣੇ ਬਾਕੀ|Print hone baaki',a4old:'छप चुके|Already printed|ਛਪ ਚੁੱਕੇ|Print ho chuke',a4chg:'बदला हुआ|Changed|ਬਦਲਿਆ ਹੋਇਆ|Badla hua',a4go:'A4 शीट प्रिंट / PDF|Print A4 sheet / PDF|A4 ਸ਼ੀਟ ਪ੍ਰਿੰਟ / PDF|A4 sheet print / PDF',a4ask:'क्या सब पर्चियाँ छप गईं?|Did all the slips print?|ਕੀ ਸਾਰੀਆਂ ਪਰਚੀਆਂ ਛਪ ਗਈਆਂ?|Kya sab parchi print ho gayi?',a4none:'छापने के लिए कोई ऑर्डर नहीं|No orders to print|ਛਾਪਣ ਲਈ ਕੋਈ ਆਰਡਰ ਨਹੀਂ|Print ke liye koi order nahi',a4slip:'दर्ज़ी पर्ची|Tailor slip|ਦਰਜ਼ੀ ਪਰਚੀ|Darzi parchi',a4rc:'ग्राहक रसीद|Customer receipt|ਗਾਹਕ ਰਸੀਦ|Customer raseed',a4all:'सब चुनें / हटाएँ|Select all / none|ਸਭ ਚੁਣੋ / ਹਟਾਓ|Sab chunein / hatayein',a4tip:'प्रिंट स्क्रीन पर कागज़ A4 और Margins "None" रखें।|On the print screen choose paper A4 and Margins "None".|ਪ੍ਰਿੰਟ ਸਕ੍ਰੀਨ ਤੇ ਕਾਗਜ਼ A4 ਤੇ Margins "None" ਰੱਖੋ।|Print screen par paper A4 aur Margins "None" rakhein.'});
+const A4={w:210,h:297,m:4,g:2,dpi:8}; /* mm; dpi = pixels per mm (about 200 dpi) */
+/* places slip pictures in columns and returns one canvas per A4 page */
+/* cuts the blank paper above and below a slip */
+function a4Trim(cv){const w=cv.width,h=cv.height,p=cv.getContext('2d').getImageData(0,0,w,h).data,ink=y=>{for(let i=y*w*4,e=i+w*4;i<e;i+=4)if(p[i+3]&&p[i]<235)return true;return false};
+ let a=0,b=h-1;while(a<h&&!ink(a))a++;while(b>a&&!ink(b))b--;if(a>=h)return cv;a=Math.max(0,a-4);b=Math.min(h-1,b+4);
+ const c=document.createElement('canvas');c.width=w;c.height=b-a+1;c.getContext('2d').drawImage(cv,0,a,w,c.height,0,0,w,c.height);return c}
+function a4Pages(list){
+ /* 49 mm is the real printed width of a 58 mm thermal printer, so the writing is the same size as on the roll */
+ const sw=PC.w==80?72:49,cols=Math.max(1,Math.floor((A4.w-2*A4.m+A4.g)/(sw+A4.g))),left=(A4.w-cols*sw-(cols-1)*A4.g)/2,maxH=A4.h-2*A4.m,pages=[];
+ const add=()=>{const c=document.createElement('canvas');c.width=A4.w*A4.dpi;c.height=A4.h*A4.dpi;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);const p={c,x,y:Array(cols).fill(A4.m)};pages.push(p);return p};
+ /* tallest first, each into the tightest gap left on any page */
+ list.map(a4Trim).map(cv=>{let w=sw,h=cv.height*sw/cv.width;if(h>maxH){w=sw*maxH/h;h=maxH}return{cv,w,h}}).sort((a,b)=>b.h-a.h).forEach(({cv,w,h})=>{let pg=null,i=-1,room=1e9;
+  pages.forEach(p=>p.y.forEach((y,j)=>{const r=A4.h-A4.m-y-h;if(r>=-.01&&r<room){pg=p;i=j;room=r}}));
+  if(!pg){pg=add();i=0}
+  const X=left+i*(sw+A4.g),Y=pg.y[i],x=pg.x,k=A4.dpi;x.drawImage(cv,(X+(sw-w)/2)*k,Y*k,w*k,h*k);
+  /* cut marks */
+  x.save();x.strokeStyle='#777';x.lineWidth=2;x.setLineDash([14,10]);x.strokeRect((X-A4.g/2)*k,(Y-A4.g/2)*k,(sw+A4.g)*k,(h+A4.g)*k);x.restore();
+  pg.y[i]=Y+h+A4.g});
+ return pages.map(p=>p.c)}
+/* opens the phone's print screen (printer or Save as PDF) */
+function a4Open(list,name){const w=window.open('','_blank');if(!w)throw new Error('popup blocked');const pages=a4Pages(list);
+ w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+E(name)+'</title><style>@page{size:A4;margin:0}html,body{margin:0;background:#fff}img{display:block;width:210mm;max-width:100%;height:auto;page-break-after:always;break-after:page}img:last-child{page-break-after:auto;break-after:auto}</style></head><body>'+pages.map(c=>'<img src="'+c.toDataURL('image/png')+'">').join('')+'<scr'+'ipt>onload=function(){setTimeout(function(){print()},300)}</scr'+'ipt></body></html>');w.document.close();return pages.length}
+let A4K='s',A4OFF=new Set(),A4ON=new Set();
+/* changes when what is written on the paper changes, so an edited order shows up again */
+const a4Sig=(o,k)=>{const c=cust(o),j=JSON.stringify([c.n,o.g,o.m,o.dl,o.nt,o.ur,(o.it||[]).map(i=>[i.su,i.bt,i.nk,i.sl,i.pn,i.ac,i.ab,i.qty,k=='r'?i.pr:0]),k=='r'?[o.adv,o.pay,o.extra,o.disc,c.p]:0]);let h=5381;for(let i=0;i<j.length;i++)h=(h*33^j.charCodeAt(i))>>>0;return h.toString(36)};
+const a4State=(o,k)=>{const v=o.a4&&o.a4[k];return !v?'new':v==a4Sig(o,k)?'done':'chg'};
+const a4List=()=>visO().filter(o=>os(o)<5).sort((a,b)=>a.n-b.n);
+const a4Sel=o=>{const st=a4State(o,A4K),id=String(o.n);return st=='new'?!A4OFF.has(id):A4ON.has(id)};
+function a4Tick(n){const o=ord(n),id=String(n),set=a4State(o,A4K)=='new'?A4OFF:A4ON;set.has(id)?set.delete(id):set.add(id);vSet()}
+function a4Kind(k){A4K=k;A4OFF=new Set();A4ON=new Set();vSet()}
+function a4All(){const l=a4List().filter(o=>a4State(o,A4K)!='done'),all=l.every(a4Sel);A4OFF=new Set();A4ON=new Set([...A4ON]);l.forEach(o=>{const id=String(o.n),nw=a4State(o,A4K)=='new';if(all){if(nw)A4OFF.add(id);else A4ON.delete(id)}else if(!nw)A4ON.add(id)});vSet()}
+function a4Page(back){const l=a4List(),todo=l.filter(o=>a4State(o,A4K)!='done'),done=l.filter(o=>a4State(o,A4K)=='done'),n=l.filter(a4Sel).length;
+ const row=o=>{const st=a4State(o,A4K);return `<label class="item" style="cursor:pointer"><input type="checkbox" style="width:22px;height:22px;flex:none;margin:0" ${a4Sel(o)?'checked':''} onchange="a4Tick(${o.n})"><span style="flex:1;min-width:0"><b>#${E(onumO(o))} ${E(cust(o).n)}</b><span class="mut" style="display:block">${t('dl')}: ${fd(o.dl)||'-'}${st=='chg'?' · <b style="color:var(--late)">'+t('a4chg')+'</b>':''}</span></span></label>`};
+ return `<div class="card">${back}<h2>${ic('printer')} ${t('a4')}</h2><div class="chips">${[['s','a4slip'],['r','a4rc']].map(x=>`<button class="chip ${A4K==x[0]?'on':''}" onclick="a4Kind('${x[0]}')">${t(x[1])}</button>`).join('')}</div>
+ <h3>${t('a4new')} (${todo.length})</h3>${todo.length?`<button class="chip" onclick="a4All()">${ic('check')} ${t('a4all')}</button>${todo.map(row).join('')}`:`<p class="mut">${t('a4none')}</p>`}
+ <button class="btn" ${n?'':'disabled'} onclick="a4Print()">${ic('printer')} ${t('a4go')} (${n})</button><p class="mut">${t('a4tip')}</p>
+ ${done.length?`<details${done.some(a4Sel)?' open':''}><summary><b>${t('a4old')} (${done.length})</b></summary>${done.map(row).join('')}</details>`:''}</div>`}
+function a4Print(){const k=A4K,sel=a4List().filter(a4Sel);if(!sel.length)return toast('a4none');const list=[];
+ sel.forEach(o=>{const c=cust(o);if(k=='r')return list.push(recCanvas(o,c));
+  /* each piece is its own slip: small slips fill the page much better */
+  o.it.forEach((it,j)=>{if(it.su)list.push(slipCanvas(o,c,j,'t'));if(it.bt)list.push(slipCanvas(o,c,j,'b'))})});
+ const sigs=sel.map(o=>[o.n,a4Sig(o,k)]);
+ try{a4Open(list,'mera-darzi-A4-'+today())}catch(e){return toast('err')}
+ cf(t('a4ask'),()=>{sigs.forEach(([n,g])=>{const o=ord(n);if(o)o.a4={...(o.a4||{}),[k]:g}});A4OFF=new Set();A4ON=new Set();save();toast('saved');if(SET=='a4')vSet()})}
+/* ---- printing: classic Bluetooth (Web Serial), Bluetooth LE, Android print service, A4 sheet ---- */
 const isAndroid=()=>/Android/i.test(navigator.userAgent);
 function stackCanvases(list){if(list.length==1)return list[0];const gap=64,w=list[0].width,h=list.reduce((a,c)=>a+c.height,0)+gap*(list.length-1),out=document.createElement('canvas');out.width=w;out.height=h;const x=out.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);let y=0;
  list.forEach((c,i)=>{x.drawImage(c,0,y);y+=c.height;if(i<list.length-1){const L=8,R=w-8,mid=y+gap/2;x.save();x.fillStyle='#000';x.fillRect(L,y+6,R-L,4);x.fillRect(L,y+13,R-L,2);x.fillRect(L,mid-13,R-L,26);x.fillRect(L,y+gap-15,R-L,2);x.fillRect(L,y+gap-10,R-L,4);x.fillStyle='#fff';x.font='bold 15px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('▼  '+t('pcs1').toUpperCase()+' '+(i+2)+' / '+list.length+'  ▼',w/2,mid+1);x.restore();y+=gap}});return out}
@@ -1640,27 +1688,28 @@ Object.assign(S,{
 prn:'प्रिंटर सेटिंग|Printer settings|ਪ੍ਰਿੰਟਰ ਸੈਟਿੰਗ|Printer setting',phow:'प्रिंट कैसे करना है?|How do you want to print?|ਪ੍ਰਿੰਟ ਕਿਵੇਂ ਕਰਨਾ ਹੈ?|Print kaise karna hai?',
 pspp:'ब्लूटूथ प्रिंटर|Bluetooth printer|ਬਲੂਟੁੱਥ ਪ੍ਰਿੰਟਰ|Bluetooth printer',psppd:'ज़्यादातर थर्मल प्रिंटर। पहले फ़ोन की ब्लूटूथ सेटिंग में जोड़ें।|Most thermal printers. Pair it in phone Bluetooth settings first.|ਜ਼ਿਆਦਾਤਰ ਥਰਮਲ ਪ੍ਰਿੰਟਰ। ਪਹਿਲਾਂ ਫ਼ੋਨ ਦੀ ਬਲੂਟੁੱਥ ਸੈਟਿੰਗ ਵਿੱਚ ਜੋੜੋ।|Zyadatar thermal printer. Pehle phone ki Bluetooth setting mein pair karein.',
 pble:'ब्लूटूथ LE प्रिंटर|Bluetooth LE printer|ਬਲੂਟੁੱਥ LE ਪ੍ਰਿੰਟਰ|Bluetooth LE printer',pbled:'नए BLE मॉडल। सीधे यहीं से जुड़ता है।|Newer BLE models. Connects from here.|ਨਵੇਂ BLE ਮਾਡਲ। ਸਿੱਧਾ ਇੱਥੋਂ ਜੁੜਦਾ ਹੈ।|Naye BLE model. Seedha yahin se judta hai.',
-praw:'RawBT ऐप|RawBT app|RawBT ਐਪ|RawBT app',prawd:'ब्लूटूथ, USB या Wi-Fi। RawBT ऐप इंस्टॉल होना चाहिए।|Bluetooth, USB or Wi-Fi. Needs the RawBT app installed.|ਬਲੂਟੁੱਥ, USB ਜਾਂ Wi-Fi। RawBT ਐਪ ਇੰਸਟਾਲ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ।|Bluetooth, USB ya Wi-Fi. RawBT app install honi chahiye.',
+pa4:'A4 शीट|A4 sheet|A4 ਸ਼ੀਟ|A4 sheet',pa4d:'साधारण प्रिंटर या PDF। कई पर्चियाँ एक पन्ने पर, काटने के निशान के साथ।|Normal printer or PDF. Many slips on one page, with cut marks.|ਸਧਾਰਨ ਪ੍ਰਿੰਟਰ ਜਾਂ PDF। ਕਈ ਪਰਚੀਆਂ ਇੱਕ ਪੰਨੇ ਤੇ, ਕੱਟਣ ਦੇ ਨਿਸ਼ਾਨ ਨਾਲ।|Normal printer ya PDF. Ek page par kai parchi, cut mark ke saath.',
 pand:'Android प्रिंट|Android print|Android ਪ੍ਰਿੰਟ|Android print',pandd:'फ़ोन की प्रिंट सेवा में जोड़ा गया प्रिंटर चुनें।|Pick any printer added to your phone’s print service.|ਫ਼ੋਨ ਦੀ ਪ੍ਰਿੰਟ ਸੇਵਾ ਵਿੱਚ ਜੋੜਿਆ ਪ੍ਰਿੰਟਰ ਚੁਣੋ।|Phone ki print service mein joda gaya printer chunein.',
 pna:'यहाँ उपलब्ध नहीं। Android पर नया Chrome खोलें।|Not available here. Use up-to-date Chrome on Android.|ਇੱਥੇ ਉਪਲਬਧ ਨਹੀਂ। Android ਤੇ ਨਵਾਂ Chrome ਖੋਲ੍ਹੋ।|Yahan available nahi. Android par naya Chrome kholein.',
 pconn:'जुड़ रहा है…|Connecting…|ਜੁੜ ਰਿਹਾ ਹੈ…|Connect ho raha hai…',psend:'प्रिंट हो रहा है…|Printing…|ਪ੍ਰਿੰਟ ਹੋ ਰਿਹਾ ਹੈ…|Print ho raha hai…',pok:'प्रिंटर को भेज दिया|Sent to printer|ਪ੍ਰਿੰਟਰ ਨੂੰ ਭੇਜ ਦਿੱਤਾ|Printer ko bhej diya',
 pnosel:'प्रिंटर नहीं चुना गया। सूची खाली है तो फ़ोन की ब्लूटूथ सेटिंग में प्रिंटर जोड़ें, या दूसरा तरीका चुनें।|No printer chosen. If the list was empty, pair the printer in phone Bluetooth settings or try another method.|ਪ੍ਰਿੰਟਰ ਨਹੀਂ ਚੁਣਿਆ। ਸੂਚੀ ਖਾਲੀ ਹੈ ਤਾਂ ਫ਼ੋਨ ਦੀ ਬਲੂਟੁੱਥ ਸੈਟਿੰਗ ਵਿੱਚ ਜੋੜੋ, ਜਾਂ ਦੂਜਾ ਤਰੀਕਾ ਚੁਣੋ।|Printer nahi chuna. List khali hai to phone ki Bluetooth setting mein pair karein, ya doosra tareeka chunein.',
 pfail:'प्रिंटर से नहीं जुड़ा। प्रिंटर चालू और पास रखें, या दूसरा प्रिंटर/तरीका चुनें।|Could not reach the printer. Keep it on and nearby, or choose another printer or method.|ਪ੍ਰਿੰਟਰ ਨਾਲ ਨਹੀਂ ਜੁੜਿਆ। ਪ੍ਰਿੰਟਰ ਚਾਲੂ ਤੇ ਨੇੜੇ ਰੱਖੋ, ਜਾਂ ਦੂਜਾ ਪ੍ਰਿੰਟਰ/ਤਰੀਕਾ ਚੁਣੋ।|Printer se connect nahi hua. Printer on aur paas rakhein, ya doosra printer/tareeka chunein.',
 ppick:'प्रिंटर चुनें|Choose printer|ਪ੍ਰਿੰਟਰ ਚੁਣੋ|Printer chunein',pforget:'प्रिंटर हटाएँ|Forget printer|ਪ੍ਰਿੰਟਰ ਹਟਾਓ|Printer hatayein',psaved:'प्रिंटर याद है|Printer remembered|ਪ੍ਰਿੰਟਰ ਯਾਦ ਹੈ|Printer yaad hai',pnone:'कोई प्रिंटर नहीं चुना|No printer chosen yet|ਕੋਈ ਪ੍ਰਿੰਟਰ ਨਹੀਂ ਚੁਣਿਆ|Koi printer nahi chuna',
-ppw:'कागज़ की चौड़ाई|Paper width|ਕਾਗਜ਼ ਦੀ ਚੌੜਾਈ|Paper width',pdk:'छपाई|Darkness|ਛਪਾਈ|Darkness',pdl:'हल्की|Light|ਹਲਕੀ|Halki',pdn:'सामान्य|Normal|ਸਧਾਰਨ|Normal',pdd:'गहरी|Dark|ਗੂੜ੍ਹੀ|Gehri',pcp:'कॉपी|Copies|ਕਾਪੀਆਂ|Copy',pfd:'अंत में खाली कागज़|Extra paper at end|ਅੰਤ ਵਿੱਚ ਖਾਲੀ ਕਾਗਜ਼|End mein khali kaagaz',pct:'ऑटो कटर|Auto cutter|ਆਟੋ ਕਟਰ|Auto cutter',pon:'चालू|On|ਚਾਲੂ|On',pof:'बंद|Off|ਬੰਦ|Off',ptest:'टेस्ट प्रिंट|Test print|ਟੈਸਟ ਪ੍ਰਿੰਟ|Test print',pget:'RawBT इंस्टॉल करें|Install RawBT|RawBT ਇੰਸਟਾਲ ਕਰੋ|RawBT install karein'});
+ppw:'कागज़ की चौड़ाई|Paper width|ਕਾਗਜ਼ ਦੀ ਚੌੜਾਈ|Paper width',pdk:'छपाई|Darkness|ਛਪਾਈ|Darkness',pdl:'हल्की|Light|ਹਲਕੀ|Halki',pdn:'सामान्य|Normal|ਸਧਾਰਨ|Normal',pdd:'गहरी|Dark|ਗੂੜ੍ਹੀ|Gehri',pcp:'कॉपी|Copies|ਕਾਪੀਆਂ|Copy',pfd:'अंत में खाली कागज़|Extra paper at end|ਅੰਤ ਵਿੱਚ ਖਾਲੀ ਕਾਗਜ਼|End mein khali kaagaz',pct:'ऑटो कटर|Auto cutter|ਆਟੋ ਕਟਰ|Auto cutter',pon:'चालू|On|ਚਾਲੂ|On',pof:'बंद|Off|ਬੰਦ|Off',ptest:'टेस्ट प्रिंट|Test print|ਟੈਸਟ ਪ੍ਰਿੰਟ|Test print'});
 const isWV=()=>/; wv\)/.test(navigator.userAgent);
-Object.assign(S,{pnole:'यह प्रिंटर Bluetooth LE से प्रिंट नहीं लेता। "ब्लूटूथ प्रिंटर" या RawBT चुनें।|This printer does not accept Bluetooth LE printing. Use Bluetooth printer or RawBT.|ਇਹ ਪ੍ਰਿੰਟਰ Bluetooth LE ਤੋਂ ਪ੍ਰਿੰਟ ਨਹੀਂ ਲੈਂਦਾ। "ਬਲੂਟੁੱਥ ਪ੍ਰਿੰਟਰ" ਜਾਂ RawBT ਚੁਣੋ।|Yeh printer Bluetooth LE se print nahi leta. Bluetooth printer ya RawBT chunein.',ptrys:'ब्लूटूथ प्रिंटर से कोशिश करें|Try as Bluetooth printer|ਬਲੂਟੁੱਥ ਪ੍ਰਿੰਟਰ ਨਾਲ ਕੋਸ਼ਿਸ਼ ਕਰੋ|Bluetooth printer se try karein',papk:'यह APK ब्लूटूथ इस्तेमाल नहीं कर सकता। Chrome में officialmeradarzi.github.io खोलें।|This APK cannot use Bluetooth. Open officialmeradarzi.github.io in Chrome.|ਇਹ APK ਬਲੂਟੁੱਥ ਨਹੀਂ ਵਰਤ ਸਕਦਾ। Chrome ਵਿੱਚ officialmeradarzi.github.io ਖੋਲ੍ਹੋ।|Yeh APK Bluetooth use nahi kar sakta. Chrome mein officialmeradarzi.github.io kholein.'});
+Object.assign(S,{pnole:'यह प्रिंटर Bluetooth LE से प्रिंट नहीं लेता। "ब्लूटूथ प्रिंटर" चुनें।|This printer does not accept Bluetooth LE printing. Use Bluetooth printer.|ਇਹ ਪ੍ਰਿੰਟਰ Bluetooth LE ਤੋਂ ਪ੍ਰਿੰਟ ਨਹੀਂ ਲੈਂਦਾ। "ਬਲੂਟੁੱਥ ਪ੍ਰਿੰਟਰ" ਚੁਣੋ।|Yeh printer Bluetooth LE se print nahi leta. Bluetooth printer chunein.',ptrys:'ब्लूटूथ प्रिंटर से कोशिश करें|Try as Bluetooth printer|ਬਲੂਟੁੱਥ ਪ੍ਰਿੰਟਰ ਨਾਲ ਕੋਸ਼ਿਸ਼ ਕਰੋ|Bluetooth printer se try karein',papk:'यह APK ब्लूटूथ इस्तेमाल नहीं कर सकता। Chrome में officialmeradarzi.github.io खोलें।|This APK cannot use Bluetooth. Open officialmeradarzi.github.io in Chrome.|ਇਹ APK ਬਲੂਟੁੱਥ ਨਹੀਂ ਵਰਤ ਸਕਦਾ। Chrome ਵਿੱਚ officialmeradarzi.github.io ਖੋਲ੍ਹੋ।|Yeh APK Bluetooth use nahi kar sakta. Chrome mein officialmeradarzi.github.io kholein.'});
 const PDEF={type:'',w:58,dk:'n',cp:1,feed:3,cut:0,ble:'',spp:0};
 let PC={...PDEF};try{Object.assign(PC,JSON.parse(localStorage.getItem('md_printer')||'{}'))}catch(_){}
 const pcSave=()=>{try{localStorage.setItem('md_printer',JSON.stringify(PC))}catch(_){}};
-const PTY=[['spp','bt'],['ble','bt'],['raw','package'],['and','printer']];
-const ptOK=k=>k=='spp'?'serial'in navigator:k=='ble'?!!(navigator.bluetooth&&navigator.bluetooth.requestDevice):k=='raw'?isAndroid():true;
+const PTY=[['spp','bt'],['ble','bt'],['and','printer'],['a4','note']];
+if(PC.type=='raw')PC.type='a4';
+const ptOK=k=>k=='spp'?'serial'in navigator:k=='ble'?!!(navigator.bluetooth&&navigator.bluetooth.requestDevice):true;
 const ptCur=()=>PC.type&&ptOK(PC.type)?PC.type:PTY.map(x=>x[0]).find(ptOK);
 let PRC=null,PRN='',PSCR='print',PBUSY=false,SPP=null,BLE=null;
 function printSlip(n,x,now){const o=ord(n);if(!o)return toast('nof');const c=cust(o);if(x!=null&&x>=0&&o.it[x])return printCv(slipCanvas(o,c,x),'slip-'+serO(o,x),now);printCv(allSlips(o,c),'slip-'+onumO(o),now)}
 function printRc(n,now){const o=ord(n);if(!o)return toast('nof');printCv(recCanvas(o,cust(o)),'receipt-'+onumO(o),now)}
 function printCv(cv,name,now){if(PBUSY)return;PRC=cv;PRN=name;showPrintOptions();if(now)doPrint()}
-const ptList=()=>`<div class="pty" role="radiogroup" aria-label="${E(t('phow'))}">${PTY.map(([k,i])=>`<button role="radio" aria-checked="${ptCur()==k}" ${ptOK(k)?'':'disabled'} onclick="ptSet('${k}')">${ic(i)}<span><b>${t('p'+k)}</b><small>${t(ptOK(k)?'p'+k+'d':isWV()&&k!='raw'?'papk':'pna')}</small></span></button>`).join('')}</div>`;
+const ptList=()=>`<div class="pty" role="radiogroup" aria-label="${E(t('phow'))}">${PTY.map(([k,i])=>`<button role="radio" aria-checked="${ptCur()==k}" ${ptOK(k)?'':'disabled'} onclick="ptSet('${k}')">${ic(i)}<span><b>${t('p'+k)}</b><small>${t(ptOK(k)?'p'+k+'d':isWV()&&k!='a4'?'papk':'pna')}</small></span></button>`).join('')}</div>`;
 /* Same choice, shown as chips right on the receipt and slip screens */
 const ptBar=()=>`<div class="pbar" role="radiogroup" aria-label="${E(t('phow'))}">${PTY.filter(x=>ptOK(x[0])).map(([k,i])=>`<button class="chip ${ptCur()==k?'on':''}" role="radio" data-pt="${k}" aria-checked="${ptCur()==k}" onclick="ptSet('${k}')">${ic(i)} ${t('p'+k)}</button>`).join('')}<button class="chip" onclick="prSet()">${ic('gear')} ${t('prn')}</button></div>`;
 function ptSet(k){if(PBUSY)return;PC.type=k;pcSave();document.querySelectorAll('[data-pt]').forEach(b=>{const on=b.dataset.pt==k;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});if($('#md2').classList.contains('on'))PSCR=='set'?prSet():showPrintOptions()}
@@ -1668,7 +1717,7 @@ function prClose(){if(!PBUSY)$('#md2').classList.remove('on')}
 function pMsg(k,c){const e=$('#pst');if(e){e.className=c||'';e.textContent=k?t(k):''}}
 function showPrintOptions(){if(!PRC)return;PSCR='print';
  $('#sh2').innerHTML=`<h2>${ic('printer')} ${t('phow')}</h2><div class="pprev"><img src="${PRC.toDataURL('image/png')}" alt="${E(PRN)}"></div>${PC.type?'':ptList()}<p id="pst" role="status"></p>
- <button class="btn" onclick="doPrint()">${ic('printer')} ${t('printb')}${PC.cp>1&&ptCur()!='and'?' × '+PC.cp:''}</button>
+ <button class="btn" onclick="doPrint()">${ic('printer')} ${t('printb')}${PC.cp>1&&ptCur()!='and'&&ptCur()!='a4'?' × '+PC.cp:''}</button>
  <button class="btn sec" onclick="prClose()">${t('close')}</button>`;$('#md2').classList.add('on')}
 function pcSet(k,v){if(PBUSY)return;PC[k]=v;pcSave();prSet()}
 function prSet(){if(PBUSY)return;if(PSCR!='set'||!$('#md2').classList.contains('on'))prSet.from=$('#md2').classList.contains('on')&&PRC?'print':'';PSCR='set';
@@ -1676,9 +1725,9 @@ function prSet(){if(PBUSY)return;if(PSCR!='set'||!$('#md2').classList.contains('
  step=(key,lo,hi)=>`<div class="chips" style="align-items:center"><button class="chip" aria-label="−" ${PC[key]<=lo?'disabled':''} onclick="pcSet('${key}',${PC[key]-1})">−</button><b>${PC[key]}</b><button class="chip" aria-label="+" ${PC[key]>=hi?'disabled':''} onclick="pcSet('${key}',${PC[key]+1})">+</button></div>`;
  $('#sh2').innerHTML=`<h2>${ic('gear')} ${t('prn')}</h2>${ptList()}
  ${k=='spp'||k=='ble'?`<div class="pset"><b>${kn?t('psaved')+(k=='ble'?': '+E(PC.ble):''):t('pnone')}</b><div class="chips"><button class="chip on" onclick="prPick()">${ic('bt')} ${t('ppick')}</button>${kn?`<button class="chip" onclick="prForget()">${ic('x')} ${t('pforget')}</button>`:''}</div></div>`:''}
- ${k=='raw'?`<div class="pset"><a class="chip" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=ru.a402d.rawbtprinter">${ic('download')} ${t('pget')}</a></div>`:''}
+ ${k=='a4'?`<div class="pset"><button class="chip on" onclick="prClose();go('set');openSet('a4')">${ic('note')} ${t('a4')}</button></div>`:''}
  <div class="pset"><b>${t('ppw')}</b>${seg('w',[[58,'58 mm'],[80,'80 mm']])}</div>
- ${k=='and'?'':`<div class="pset"><b>${t('pdk')}</b>${seg('dk',[['l',t('pdl')],['n',t('pdn')],['d',t('pdd')]])}</div>
+ ${k=='and'||k=='a4'?'':`<div class="pset"><b>${t('pdk')}</b>${seg('dk',[['l',t('pdl')],['n',t('pdn')],['d',t('pdd')]])}</div>
  <div class="pset"><b>${t('pcp')}</b>${step('cp',1,5)}</div><div class="pset"><b>${t('pfd')}</b>${step('feed',0,8)}</div>
  <div class="pset"><b>${t('pct')}</b>${seg('cut',[[0,t('pof')],[1,t('pon')]])}</div>`}
  <p id="pst" role="status"></p><button class="btn" onclick="doPrint(1)">${ic('printer')} ${t('ptest')}</button>
@@ -1708,14 +1757,13 @@ async function bleSend(data){const d=await bleGet();pMsg('pconn');const g=await 
   const nr=ch.properties.writeWithoutResponse&&ch.writeValueWithoutResponse;let sz=180;
   for(let i=0;i<data.length;){try{const part=data.slice(i,i+sz);await pLimit(nr?ch.writeValueWithoutResponse(part):ch.writeValue(part),8000);i+=part.length;if(nr)await pWait(12)}catch(e){if(i==0&&sz>20&&d.gatt.connected){sz=sz>100?100:20;continue}throw e}}
   await pDrain(data.length)}finally{try{d.gatt.disconnect()}catch(_){}}}
-function rawSend(data){let s='';for(let i=0;i<data.length;i+=8192)s+=String.fromCharCode.apply(null,data.subarray(i,i+8192));location.href='intent:base64,'+btoa(s)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;'}
 function androidPrint(cv,name){const w=window.open('','_blank');if(!w)throw new Error('popup blocked');const mm=PC.w,h=Math.ceil(cv.height*mm/cv.width)+4;
  w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+E(name)+'</title><style>@page{size:'+mm+'mm '+h+'mm;margin:0}html,body{margin:0;background:#fff}img{display:block;width:'+mm+'mm;max-width:100%}</style></head><body><img src="'+cv.toDataURL('image/png')+'" onload="setTimeout(function(){print()},300)"></body></html>');w.document.close()}
 async function pRun(fn,okk){if(PBUSY)return;PBUSY=true;const bs=[...document.querySelectorAll('#sh2 button')].filter(b=>!b.disabled);bs.forEach(b=>b.disabled=true);let r=0,perr='';
  try{await fn();r=1}catch(e){perr=((e&&e.name)||'')+': '+((e&&e.message)||e);console.error('print',e);r=e&&(e.name=='NotFoundError'||e.name=='AbortError')?'pnosel':'pfail'}
  PBUSY=false;bs.forEach(b=>b.disabled=false);if(r===1)pMsg(okk,'ok');else{if(r=='pfail'){SPP=null;BLE=null;if(/LE-NOCHANNEL/.test(perr))r='pnole'}pMsg(r,'bad');if(r!='pnosel'){const m=document.createElement('small');m.style.cssText='display:block;margin-top:6px';m.textContent='['+ptCur()+(isWV()?' · APK':'')+'] '+perr;$('#pst').append(m)}if(r!='pnosel'&&ptCur()=='ble'&&ptOK('spp')){const b=document.createElement('button');b.className='chip on';b.style.margin='8px 8px 0 0';b.textContent=t('ptrys');b.onclick=()=>{const w=PSCR=='set';ptSet('spp');doPrint(w)};$('#pst').append(b)}if(r=='pfail'&&['spp','ble'].includes(ptCur())){const b=document.createElement('button');b.className='chip';b.style.marginTop='8px';b.textContent=t('ppick');b.onclick=prPick;$('#pst').append(document.createElement('br'),b)}}return r===1}
 function doPrint(test){const cv=test?testCv():PRC,k=ptCur();if(!cv)return;PC.type=k;pcSave();
- return pRun(async()=>{if(k=='and')return androidPrint(cv,test?'test':PRN);const data=escBytes(cv);if(k=='raw')return rawSend(data);return k=='ble'?bleSend(data):sppSend(data)},k=='and'||k=='raw'?'':'pok')}
+ return pRun(async()=>{if(k=='a4')return a4Open([cv],test?'test':PRN);if(k=='and')return androidPrint(cv,test?'test':PRN);const data=escBytes(cv);return k=='ble'?bleSend(data):sppSend(data)},k=='and'||k=='a4'?'':'pok')}
 async function prPick(){if(await pRun(()=>ptCur()=='ble'?bleGet(1):sppGet(1),'psaved')){if(PSCR=='set')prSet();pMsg('psaved','ok')}}
 async function prForget(){const k=ptCur();try{if(k=='ble'){const d=BLE||(PC.bid&&navigator.bluetooth.getDevices&&(await navigator.bluetooth.getDevices()).find(x=>x.id==PC.bid));if(d&&d.forget)await d.forget()}else for(const p of await navigator.serial.getPorts())if(p.forget)await p.forget()}catch(_){}
  if(k=='ble'){BLE=null;PC.ble='';PC.bid=''}else{SPP=null;PC.spp=0}pcSave();prSet()}
