@@ -630,7 +630,7 @@ const fd=d=>d?d.split('-').reverse().join('/'):'';
 let tab='home',editId=0,OD=null,W={},WG='',CG='',SHW=new Set(),EM=0,U=null,TF='all',TQ='',RP='d',CE='',VW=0,STM=null,UN=[];
 const CFG=window.MD_FIREBASE,ON=!!(CFG&&CFG.apiKey&&!/^PASTE/.test(CFG.apiKey));
 const KEY=()=>'md3_'+(U?U.uid:'local'),trio=T;
-const APP_VERSION='2026.12.59';
+const APP_VERSION='2026.12.61';
 function draftSave(k,o){try{localStorage.setItem(KEY()+'_'+k,JSON.stringify(o))}catch(_){}}
 function draftLoad(k){try{const r=localStorage.getItem(KEY()+'_'+k);return r?JSON.parse(r):null}catch(_){return null}}
 function draftClear(k){try{localStorage.removeItem(KEY()+'_'+k)}catch(_){}}
@@ -934,13 +934,49 @@ function admList(){if(!$('#adml'))return;const q=ADM.q.trim().toLowerCase(),l=AD
   <label>Type</label><select class="admf" id="g_k" onchange="ADM.g.k=this.value;if(this.value!='paid'&&this.value!='pack')ADM.g.amt=0;this.blur();admList()">${opt('paid',g.k,'Paid Premium')}${opt('trial',g.k,'Free trial')}${opt('gift',g.k,'Free gift')}${premOn(p)?'':opt('pack',g.k,'Extra customers')}</select>
   ${g.k=='pack'?'<p class="mut">100 extra customers for 3 months</p>':''}<label style="${g.k=='pack'?'display:none':''}">How long</label><input style="${g.k=='pack'?'display:none':''}" class="admf" id="g_n" inputmode="numeric" value="${num(g.n)}" oninput="ADM.g.n=num(this.value)">${g.k=='pack'?'':`<select class="admf" onchange="ADM.g.u=this.value">${opt('d',g.u,'days')}${opt('m',g.u,'months')}${opt('y',g.u,'years')}</select>`}
   <label>Money received ₹</label><input class="admf" inputmode="numeric" value="${num(g.amt)}" oninput="ADM.g.amt=num(this.value)"><button class="btn" onclick="admGrant('${id}')">Approve</button>
-  <div class="chips"><button class="chip" style="color:var(--late)" onclick="admOff('${id}')">Remove Premium</button><button class="chip" onclick="admExtra('${id}',-100)">−100 customers</button>${p.packUntil?`<button class="chip" onclick="admSave('${id}',{packUntil:''},'Remove the 100-customer pack?')">Remove 100-pack</button>`:''}${ph.length==10?`<a class="chip" target="_blank" rel="noopener" href="https://wa.me/91${ph}">WhatsApp</a>`:''}</div>
-  ${[...tx].reverse().map(z=>`<div class="item"><div style="flex:1;min-width:0"><b>${txText(z)} · ₹${num(z.amt)}</b><div class="mut">${fd(z.d)}</div></div><button class="chip" onclick="admDelTx('${id}','${E(z.id)}')">Delete record</button></div>`).join('')}`:''}</div>`}).join('')||`<p class="mut" style="text-align:center">${ADM.acc.length?'No tailor matches.':'No tailors yet. A tailor appears after updating the app and opening it with internet.'}</p>`}
+  ${admPower(id,p)}<div class="chips"><button class="chip" style="color:var(--late)" onclick="admOff('${id}')">Remove Premium</button><button class="chip" onclick="admExtra('${id}',-100)">−100 customers</button>${p.packUntil?`<button class="chip" onclick="admSave('${id}',{packUntil:''},'Remove the 100-customer pack?')">Remove 100-pack</button>`:''}${ph.length==10?`<a class="chip" target="_blank" rel="noopener" href="https://wa.me/91${ph}">WhatsApp</a>`:''}</div>
+  ${[...tx].reverse().map(z=>`<div class="item"><div style="flex:1;min-width:0"><b>${txText(z)} · ₹${num(z.amt)}</b><div class="mut">${fd(z.d)}</div></div><button class="chip" style="color:var(--late)" onclick="admUndo('${id}','${E(z.id)}')">Take back</button><button class="chip" onclick="admDelTx('${id}','${E(z.id)}')">Delete record</button></div>`).join('')}`:''}</div>`}).join('')||`<p class="mut" style="text-align:center">${ADM.acc.length?'No tailor matches.':'No tailors yet. A tailor appears after updating the app and opening it with internet.'}</p>`}
 function admGrant(uid){const g=ADM.g,p=admPlan({id:uid});if(g.k=='trial'&&trialDone(p))return toast('tused');if(g.k=='pack'&&premOn(p))return toast('pprem');if(g.k=='pack')g.n=PACK_N;if(!(g.n>0))return toast('fill');let until=p.until||'',packUntil=p.packUntil||'';const extra=num(p.extra);
   const d=new Date(((g.k=='pack'?packUntil:until)>today()?(g.k=='pack'?packUntil:until):today())+'T00:00:00');
   if(g.k=='pack'){d.setMonth(d.getMonth()+PACK_M);packUntil=iso(d)}else{if(g.u=='d')d.setDate(d.getDate()+g.n);else if(g.u=='m')d.setMonth(d.getMonth()+g.n);else d.setFullYear(d.getFullYear()+g.n);until=iso(d)}
   const e={id:String(Date.now()),d:today(),k:g.k,n:g.n,u:g.u,amt:num(g.amt),until:g.k=='pack'?packUntil:until,extra};if(g.k=='pack')e.pm=PACK_M;if(g.req){e.utr=g.req.utr||'';if(ssOk(g.req.ss))e.ssh=ssHash(g.req.ss)}
   admSave(uid,{until,extra,packUntil,tx:txList(p).concat(e),...(g.k=='trial'?{trialUsed:true}:{}),...(g.req?{done:g.req.id,rej:''}:{})},E(txText(e))+' · ₹'+e.amt+' · till '+fd(e.until)+'?')}
+/* ---- admin power tools ---- */
+function admShift(base,n,u){const d=new Date(base+'T00:00:00');if(u=='d')d.setDate(d.getDate()+n);else if(u=='m')d.setMonth(d.getMonth()+n);else d.setFullYear(d.getFullYear()+n);return iso(d)}
+function admQuick(uid,n,u){const p=admPlan({id:uid});if(n<0&&!premOn(p))return alert('This tailor has no Premium to take back.');
+  let until=admShift(premOn(p)?p.until:today(),n,u);if(n<0&&until<=today())until='';
+  const what=(n>0?'Add ':'Take back ')+Math.abs(n)+' '+{d:'day(s)',m:'month(s)',y:'year(s)'}[u],patch={until};
+  if(n>0)patch.tx=txList(p).concat({id:String(Date.now()),d:today(),k:'gift',n,u,amt:0,until,extra:num(p.extra)});
+  admSave(uid,patch,what+' · '+(until?'till '+fd(until):'Premium ends now')+'?')}
+function admDates(uid){const until=$('#a_until').value,packUntil=$('#a_pack').value;admSave(uid,{until,packUntil},'Set Premium till '+(until?fd(until):'none')+' and 100-pack till '+(packUntil?fd(packUntil):'none')+'?')}
+function admUndo(uid,id){const p=admPlan({id:uid}),z=txList(p).find(a=>String(a.id)==String(id));if(!z)return;
+  const patch={tx:txList(p).filter(a=>String(a.id)!=String(id))},back=(date,n,u)=>{const s=admShift(date,-n,u);return s>today()?s:''};
+  if(trialDone(p))patch.trialUsed=true;
+  if(z.k=='pack'){if(z.pm){if(p.packUntil)patch.packUntil=back(p.packUntil,z.pm,'m')}else patch.extra=Math.max(0,num(p.extra)-num(z.n))}
+  else if(p.until)patch.until=back(p.until,num(z.n),z.u);
+  admSave(uid,patch,'Take back "'+txText(z)+'" and remove its time?')}
+async function admExport(uid){const x=ADM.acc.find(z=>z.id==uid)||{};if(!window.CLOUD||!CLOUD.all)return alert('Connect to the internet first.');
+  if(!confirm('Download all data of '+(x.shop||x.email)+'?\nGive it only to the real owner of this shop.'))return;
+  try{const [c,o,w,cfg]=await Promise.all(['customers','orders','workers','cfg'].map(k=>CLOUD.all('users/'+uid+'/'+k)));
+    if(!c.length&&!o.length)return alert('No customers or orders are saved for this account.');
+    const main=cfg[0]||{},d={...main,s:main.s||{},c,o,w,tr:[]},a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(d,strip)],{type:'application/json'}));a.download='mera-darzi-'+String(x.email||uid).replace(/[^\w.-]+/g,'_')+'-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+    alert('Saved: '+c.length+' customers, '+o.length+' orders.')}
+  catch(e){alert(e&&e.code=='permission-denied'?'Firebase blocked this. Add the admin lines to your Firestore rules first.':'Could not export. Check the internet and try again.')}}
+async function admMove(uid){const old=ADM.acc.find(z=>z.id==uid)||{};const em=(prompt('New Gmail of this tailor.\nThey must have opened the app with it once.')||'').trim().toLowerCase();if(!em)return;
+  const nw=ADM.acc.find(z=>String(z.email||'').toLowerCase()==em&&z.id!=uid);if(!nw)return alert('That Gmail is not in your list yet. Ask the tailor to sign in with it once.');
+  if(!confirm('Move the plan and payment history\nfrom '+old.email+'\nto '+nw.email+'?'))return;
+  const a=admPlan({id:uid}),b=admPlan({id:nw.id}),later=(x,y)=>String(x||'')>String(y||'')?x:(y||'');
+  try{await CLOUD.put('plans',nw.id,{until:later(a.until,b.until),packUntil:later(a.packUntil,b.packUntil),extra:Math.max(num(a.extra),num(b.extra)),tx:txList(b).concat(txList(a)),...(trialDone(a)||trialDone(b)?{trialUsed:true}:{})});
+    await CLOUD.put('plans',uid,{until:'',packUntil:'',extra:0,tx:[],trialUsed:true});
+    try{await CLOUD.freeW(uid);alert('Plan moved. Now restore the backup file on the new account.')}
+    catch(_){alert('Plan moved. Karigar logins could not be released: add the admin lines to your Firestore rules.')}}
+  catch(_){alert('Could not move the plan. Check the internet and try again.')}}
+function admPower(id,p){const q=(n,u,l)=>`<button class="chip"${n<0?' style="color:var(--late)"':''} onclick="admQuick('${id}',${n},'${u}')">${l}</button>`;
+  return `<label>Quick add</label><div class="chips">${q(7,'d','+7 days')}${q(15,'d','+15 days')}${q(1,'m','+1 month')}${q(1,'y','+1 year')}</div>
+  <label>Quick take back</label><div class="chips">${q(-7,'d','−7 days')}${q(-1,'m','−1 month')}${q(-1,'y','−1 year')}</div>
+  <label>Premium till</label><input class="admf" type="date" id="a_until" value="${E(p.until||'')}"><label>100-customer pack till</label><input class="admf" type="date" id="a_pack" value="${E(p.packUntil||'')}"><button class="btn sec" onclick="admDates('${id}')">Save these dates</button>
+  <label>Lost Gmail</label><div class="chips"><button class="chip" onclick="admExport('${id}')">1. Export data</button><button class="chip" onclick="admMove('${id}')">2. Move plan to new Gmail</button></div>`}
 function admLinks(){const used=k=>allTx().filter(z=>num(z.amt)>0&&(k=='p1'?z.k=='pack':z.k=='paid'&&z.u==(k=='py'?'y':'m'))).length,left=SALE.l_exp?daysLeft(SALE.l_exp):999;
   const warn=left<0?'Payment links have expired. Make new links and paste them below.':left<=30?'Payment links expire in '+left+' days.':'';
   return `<div class="card"><h2>${ic('share')} Payment links</h2><p class="mut">Valid till ${fd(SALE.l_exp)} · approved payments recorded here, out of ${LINK_MAX} per link</p>${warn?`<p style="color:var(--late)"><b>${warn}</b></p>`:''}${[['py','1 year'],['pm','1 month'],['p1','100 customers']].map(x=>{const n=used(x[0]);return `<div class="item"><div style="flex:1"><b>${x[1]}</b></div><b${n>=LINK_MAX-100?' style="color:var(--late)"':''}>${n} / ${LINK_MAX}</b></div>`}).join('')}</div>`}
@@ -1868,7 +1904,7 @@ document.addEventListener('keydown',e=>{if(e.key!='Enter'||e.isComposing||e.keyC
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,linkWithPopup,linkWithCredential,EmailAuthProvider,reauthenticateWithCredential,updatePassword,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,setDoc,deleteDoc,getDoc,getDocFromServer,updateDoc,query,where,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,setDoc,deleteDoc,getDoc,getDocFromServer,getDocsFromServer,updateDoc,query,where,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const c=window.MD_FIREBASE;
 if(c&&c.apiKey&&!/^PASTE/.test(c.apiKey)){
  const app=initializeApp(c),auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
@@ -1876,7 +1912,9 @@ if(c&&c.apiKey&&!/^PASTE/.test(c.apiKey)){
  const gProv=()=>{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p};
  window.CLOUD={google:()=>signInWithPopup(auth,gProv()),
   dListen:(c,id,cb)=>onSnapshot(doc(db,c,id),s=>cb(s.exists()?s.data():null),()=>{}),
-  cListen:(c,cb,err)=>onSnapshot(collection(db,c),s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),err),
+  all:(path)=>getDocsFromServer(collection(db,path)).then(s=>s.docs.map(d=>d.data())),
+   freeW:(uid)=>getDocsFromServer(query(collection(db,'workerIndex'),where('owner','==',uid))).then(s=>Promise.all(s.docs.map(d=>deleteDoc(d.ref)))),
+   cListen:(c,cb,err)=>onSnapshot(collection(db,c),s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),err),
   put:(c,id,o)=>setDoc(doc(db,c,id),o,{merge:true}),
   email:(e,p,mk)=>mk?createUserWithEmailAndPassword(auth,e,p):signInWithEmailAndPassword(auth,e,p),
   out:()=>signOut(auth),
@@ -1989,7 +2027,9 @@ if(c&&c.apiKey&&!/^PASTE/.test(c.apiKey)){
 .admtest{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.admtest button{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:13px;padding:10px 4px;cursor:pointer}
 .admrow{display:flex;align-items:center;gap:8px}.admrow b{flex:1;min-width:0;word-break:break-word}.admav{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:#8883}.admav.prem,.admav.soon{background:#e0b04f;color:#3a0a15}
 .admpill{font-size:12px;border-radius:20px;padding:3px 9px;border:1px solid var(--line);white-space:nowrap}.admpill.prem{background:#1f8a4c;border-color:#1f8a4c;color:#fff}.admpill.soon{background:#c8323c;border-color:#c8323c;color:#fff}.admmg{margin-top:6px}
-#tbar{position:fixed;left:8px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;align-items:center;gap:8px;background:#141414;color:#fff;border-radius:30px;padding:6px 6px 6px 12px;font-size:12px;box-shadow:0 6px 18px #0006}#tbar button{border:0;border-radius:20px;background:#e0b04f;color:#3a0a15;font:inherit;font-weight:700;padding:7px 11px}
+#tbar{position:fixed;left:0;right:0;top:0;box-sizing:border-box;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#141414;color:#fff;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px 12px;font-size:12px;box-shadow:0 4px 12px #0004}
+body:has(#tbar){padding-top:44px}body:has(#tbar) header{top:calc(44px + env(safe-area-inset-top,0px))}
+#tbar button{border:0;border-radius:20px;background:#e0b04f;color:#3a0a15;font:inherit;font-weight:700;padding:7px 11px}
 .admh{display:flex;align-items:center;gap:8px}.admbar{display:flex;align-items:flex-end;gap:6px;margin:8px 0}.admbar div{flex:1;display:flex;flex-direction:column;align-items:center}.admbar i{width:100%;background:#e0b04f;border-radius:4px}
 .pbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}.pbox.on{border:2px solid #e0b04f}
 </style>
