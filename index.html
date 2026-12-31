@@ -630,7 +630,7 @@ const fd=d=>d?d.split('-').reverse().join('/'):'';
 let tab='home',editId=0,OD=null,W={},WG='',CG='',SHW=new Set(),EM=0,U=null,TF='all',TQ='',RP='d',CE='',VW=0,STM=null,UN=[];
 const CFG=window.MD_FIREBASE,ON=!!(CFG&&CFG.apiKey&&!/^PASTE/.test(CFG.apiKey));
 const KEY=()=>'md3_'+(U?U.uid:'local'),trio=T;
-const APP_VERSION='2026.12.62';
+const APP_VERSION='2026.12.63';
 function draftSave(k,o){try{localStorage.setItem(KEY()+'_'+k,JSON.stringify(o))}catch(_){}}
 function draftLoad(k){try{const r=localStorage.getItem(KEY()+'_'+k);return r?JSON.parse(r):null}catch(_){return null}}
 function draftClear(k){try{localStorage.removeItem(KEY()+'_'+k)}catch(_){}}
@@ -642,7 +642,12 @@ const onum=n=>(D.s.px?D.s.px+'-':'')+n;
 const onumO=o=>{const px=o.px!==undefined?o.px:D.s.px;return (px?px+'-':'')+o.n};
 function cleanPhone(v){v=String(v||'').replace(/[\s-]/g,'');if(v.startsWith('+91'))v=v.slice(3);else if(v.startsWith('0091'))v=v.slice(4);v=v.replace(/\D/g,'');if(v.length==12&&v.startsWith('91'))v=v.slice(2);else if(v.length==11&&v.startsWith('0'))v=v.slice(1);return v}
 const validPhone=v=>/^\d{10}$/.test(cleanPhone(v));
-const suggestPx=(s1,s2)=>{const w=(s1||s2||'').toUpperCase().replace(/[^A-Z]/g,'');return (w.slice(0,3)||'MD')}
+const PXC={};
+/* 3 letters picked at random from the shop name and shuffled. Cached so it does not flicker on redraw; fresh=true picks again. */
+const suggestPx=(s1,s2,fresh)=>{const w=(s1||s2||'').toUpperCase().replace(/[^A-Z]/g,'');if(!fresh&&PXC[w])return PXC[w];
+ const rnd=n=>Math.floor(Math.random()*n),a=w.split('');while(a.length<3)a.push('ABCDEFGHJKLMNPRSTUVWXYZ'[rnd(23)]);
+ let out='';for(let i=0;i<20;i++){const b=a.slice();out='';while(out.length<3)out+=b.splice(rnd(b.length),1)[0];if(out!=PXC[w]&&out!=w.slice(0,3))break}
+ return PXC[w]=out};
 const hasT=o=>o.it.some(i=>i.su),hasB=o=>o.it.some(i=>i.bt);
 const os=o=>{const a=[];if(hasT(o))a.push(o.s1||0);if(hasB(o))a.push(o.s2||0);return a.length?Math.min(...a):0};
 const sn=i=>ln(D.stg[i]||''),ft=ms=>new Date(ms).toLocaleString([],{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -1374,13 +1379,18 @@ function ordView(n){if(WK){if(!wkPrem())return toast('wplan')}else if(!isPrem())
 function vTrack(){if(!WK&&!isPrem())return lockView();const td=today(),a=visO().filter(o=>os(o)<5),F=[['all','tf_all'],['td','tf_td'],['late','tf_late'],['rd','fr'],['dn','fdl'],['im','fim']].map(x=>[x[0],t(x[1])]);
  $('#mn').innerHTML=`<div class="sg"><div class="sb"><b>${a.filter(o=>o.dl==td).length}</b>${t('tf_td')}</div><div class="sb"><b style="color:var(--late)">${a.filter(o=>o.dl&&o.dl<td).length}</b>${t('tf_late')}</div><div class="sb"><b>${a.filter(o=>o.ur).length}</b>${t('urg')}</div><div class="sb"><b>${a.filter(o=>os(o)==4).length}</b>${t('fr')}</div></div>
  <div class="card"><input id="q" placeholder="${t('sq')}" value="${E(TQ)}" oninput="TQ=this.value;fillT()"><div class="chips" style="margin-top:10px">${F.map(f=>`<button class="chip ${TF==f[0]?'on':''}" onclick="TF='${f[0]}';vTrack()">${E(f[1])}</button>`).join('')}</div>${D.w.length?`<div class="chips" style="margin-top:8px">${[['','tf_w'],['-','unas']].map(x=>`<button class="chip ${TW==x[0]?'on':''}" onclick="TW='${x[0]}';vTrack()">${t(x[1])}</button>`).join('')}${D.w.map(w=>`<button class="chip ${TW==String(w.id)?'on':''}" onclick="TW='${w.id}';vTrack()"><svg class="ic" aria-hidden="true"><use href="#i-worker"/></svg> ${E(w.n)}</button>`).join('')}</div>`:''}</div><div id="tl"></div>`;fillT()}
+const TOPEN=new Set();
+function trkTog(n){TOPEN.has(n)?TOPEN.delete(n):TOPEN.add(n);fillT()}
 function fillT(){const td=today(),q=TQ.trim().toLowerCase();
  const l=visO().filter(o=>{const c=cust(o),s=os(o);if(q&&!(c.n.toLowerCase().includes(q)||String(o.n)==q||onumO(o).toLowerCase()==q))return false;if(TW=='-'&&o.w)return false;if(TW&&TW!='-'&&String(o.w)!=TW)return false;
-  if(TF=='td')return s<5&&o.dl==td;if(TF=='late')return s<5&&o.dl&&o.dl<td;if(TF=='rd')return s==4;if(TF=='dn')return s==5;if(TF=='im')return s<5&&o.ur;return true})
-  .sort((x,y)=>(os(x)==5)-(os(y)==5)||x.n-y.n);
+  if(TF=='all')return s<5||!!q;if(TF=='td')return s<5&&o.dl==td;if(TF=='late')return s<5&&o.dl&&o.dl<td;if(TF=='rd')return s==4;if(TF=='dn')return s==5;if(TF=='im')return s<5&&o.ur;return true})
+  .sort((x,y)=>(os(x)==5)-(os(y)==5)||String(x.dl||'9999').localeCompare(String(y.dl||'9999'))||(y.ur?1:0)-(x.ur?1:0)||x.n-y.n);
+ if(TF=='dn')l.reverse();
+ const tm=iso(new Date(new Date(td+'T00:00:00').getTime()+864e5)),grp=o=>os(o)>=5?'fdl':!o.dl?'gnod':o.dl<td?'tf_late':o.dl==td?'tf_td':o.dl==tm?'gtom':'glater',cnt={};l.forEach(o=>cnt[grp(o)]=(cnt[grp(o)]||0)+1);let last='';
  $('#tl').innerHTML=l.length?l.slice(0,TMAX).map(o=>{const c=cust(o),b=bal(o),lt=os(o)<5&&o.dl&&o.dl<td;
-  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div onclick="ordView(${o.n})" style="cursor:pointer;flex:1"><b>${o.ur?'<svg class="ic f" aria-hidden="true"><use href="#i-star"/></svg> ':''}#${onumO(o)} ${sym(o.g)} ${E(c.n)}</b>${wName(o)?`<span class="bd w"><svg class="ic" aria-hidden="true"><use href="#i-worker"/></svg> ${E(wName(o))}</span>`:''}<div class="mut"${lt?' style="color:var(--late);font-weight:700"':''}>${t('dl')}: ${fd(o.dl)||'-'} · ${t('bal')}: ₹${money(b)} <span class="bd ${b<=0?'p':o.adv>0?'':'u'}">${t(pst(o))}</span></div></div><button class="chip" onclick="ur(${o.n})">${o.ur?'<svg class="ic f" aria-hidden="true"><use href="#i-star"/></svg>':'<svg class="ic" aria-hidden="true"><use href="#i-staro"/></svg>'}</button></div>
-  ${oth(o)}${trkAll(o)}<div class="chips" style="margin-top:8px">${os(o)==4&&c.p?`<a class="chip on" target="_blank" rel="noopener" href="${waurl(o,c,'r')}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> ${t('wa_r')}</a>`:''}${b>0&&c.p&&os(o)<5?`<a class="chip" target="_blank" rel="noopener" href="${waurl(o,c,'b')}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> ${t('wa_b')}</a>`:''}${WK||os(o)>=5?'':`<button class="chip" onclick="editOrd(${o.n})">${ic('pencil')} ${t('edito')}</button>`}<button class="chip" onclick="printSlip(${o.n})"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg> ${t('printb')}</button><button class="chip" onclick="ordView(${o.n})"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg> ${t('viewo')}</button></div></div>`}).join('')+moreB(l.length-TMAX,'TMAX+=30;fillT()'):`<p class="mut">${t('nn')}</p>`}
+  const g=grp(o),head=g!=last?`<h3 style="margin:14px 4px 6px${g=='tf_late'?';color:var(--late)':''}">${t(g)} (${cnt[g]})</h3>`:'',op=TOPEN.has(o.n);last=g;
+  return head+`<div class="card"><div style="display:flex;align-items:flex-start;gap:8px"><button class="chip" onclick="trkTog(${o.n})" aria-expanded="${op}" aria-label="${t('viewo')}" style="min-width:44px;min-height:44px;font-size:18px">${op?'▲':'▼'}</button><div onclick="trkTog(${o.n})" style="cursor:pointer;flex:1;min-width:0"><b>${o.ur?'<svg class="ic f" aria-hidden="true"><use href="#i-star"/></svg> ':''}#${onumO(o)} ${sym(o.g)} ${E(c.n)}</b>${wName(o)?`<span class="bd w"><svg class="ic" aria-hidden="true"><use href="#i-worker"/></svg> ${E(wName(o))}</span>`:''}<div class="mut"${lt?' style="color:var(--late);font-weight:700"':''}>${t('dl')}: ${fd(o.dl)||'-'} · ${t('bal')}: ₹${money(b)} <span class="bd ${b<=0?'p':o.adv>0?'':'u'}">${t(pst(o))}</span> <span class="bd w">${E(sn(effS(os(o))))}</span></div></div><button class="chip" onclick="ur(${o.n})">${o.ur?'<svg class="ic f" aria-hidden="true"><use href="#i-star"/></svg>':'<svg class="ic" aria-hidden="true"><use href="#i-staro"/></svg>'}</button></div>
+  ${op?`${oth(o)}${trkAll(o)}<div class="chips" style="margin-top:8px">${os(o)==4&&c.p?`<a class="chip on" target="_blank" rel="noopener" href="${waurl(o,c,'r')}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> ${t('wa_r')}</a>`:''}${b>0&&c.p&&os(o)<5?`<a class="chip" target="_blank" rel="noopener" href="${waurl(o,c,'b')}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> ${t('wa_b')}</a>`:''}${WK||os(o)>=5?'':`<button class="chip" onclick="editOrd(${o.n})">${ic('pencil')} ${t('edito')}</button>`}<button class="chip" onclick="printSlip(${o.n})"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg> ${t('printb')}</button><button class="chip" onclick="ordView(${o.n})"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg> ${t('viewo')}</button></div>`:''}</div>`}).join('')+moreB(l.length-TMAX,'TMAX+=30;fillT()'):`<p class="mut">${t('nn')}</p>`}
 /* ---- reports + pending ---- */
 const mon=d=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()-(x.getDay()+6)%7);return iso(x)},ky=d=>RP=='d'?d:RP=='w'?mon(d):RP=='m'?d.slice(0,7):d.slice(0,4),pays=o=>o.pay||(o.adv?[{d:o.d,a:o.adv}]:[]);
 function bars(v,lb,c){const m=Math.max(...v,1),w=300/v.length;return `<svg viewBox="0 0 320 160" style="width:100%;color:var(--txt)">`+v.map((x,i)=>{const h=x/m*100,x0=10+i*w;return `<rect x="${x0+w*.15}" y="${125-h}" width="${w*.7}" height="${h}" fill="${c}" rx="2"/><text x="${x0+w/2}" y="${120-h}" font-size="10" text-anchor="middle" fill="currentColor">${x||''}</text><text x="${x0+w/2}" y="145" font-size="10" text-anchor="middle" fill="currentColor">${lb[i]}</text>`}).join('')+`<path d="M10 125H310" stroke="currentColor" opacity=".3"/></svg>`}
@@ -1403,7 +1413,7 @@ function dirtySet(){if(!SD)return false;
 function openSet(k){if(k=='help')return helpOpen();if(k=='history')return histView();if(k=='plans')return buy();if(k=='prn')return prSet();if(k=='ntf')return ntSet();SET=k;WF=null;if(['lang','shop','stage'].includes(k))sd();vSet()}
 function backSet(force){if(!force&&dirtySet()){cf(t('unsaved'),()=>{SET=null;SD=null;vSet()});return}SET=null;SD=null;vSet()}
 function saveLang(){D.s.L=SD.L;save();sd();toast('saved');vSet()}
-function saveProf(){if(SD.ph&&!validPhone(SD.ph)){const e=$('#phe');e.style.display='block';e.textContent=t('phbad');return}Object.assign(D.s,{shop:SD.shop,own:SD.own,ph:cleanPhone(SD.ph),ad:SD.ad,em:SD.em,tp:SD.tp,px:(SD.px||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)});save();sd();toast('saved');vSet()}
+function saveProf(){if(SD.ph&&!validPhone(SD.ph)){const e=$('#phe');e.style.display='block';e.textContent=t('phbad');return}D.o.forEach(o=>{if(o.px===undefined)o.px=D.s.px||''});Object.assign(D.s,{shop:SD.shop,own:SD.own,ph:cleanPhone(SD.ph),ad:SD.ad,em:SD.em,tp:SD.tp,px:(SD.px||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)});save();sd();toast('saved');vSet()}
 function saveStg(){D.stg=D.stg.map((x,i)=>SD.stg[i]&&SD.stg[i]!==ln(x)?trio(SD.stg[i]):x);save();sd();toast('saved');vSet()}
 const SETMENU=[['help','<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>'],['history','<svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg>'],['plans','<svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>'],['lang','<svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>'],['shop','<svg class="ic" aria-hidden="true"><use href="#i-store"/></svg>'],['staff','<svg class="ic" aria-hidden="true"><use href="#i-worker"/></svg>'],['suit','<svg class="ic" aria-hidden="true"><use href="#i-thread"/></svg>'],['stage','<svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>'],['ntf','<svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>'],['prn','<svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg>'],['a4','<svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>'],['acct','<svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>'],['bk','<svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>'],['trash','<svg class="ic" aria-hidden="true"><use href="#i-restore"/></svg>']];
 function vSet(){if(!SET){$('#mn').innerHTML=lockBanner()+planCard()+`<div class="card">${SETMENU.map(x=>`<div class="item" onclick="openSet('${x[0]}')" style="cursor:pointer"><b class="smi"><span class="tile">${x[1]}</span>${t(x[0]=='help'?'hlp':x[0]=='shop'?'prof':x[0]=='suit'?'lists':x[0]=='stage'?'stgs':x[0]=='staff'?'l_w':x[0]=='acct'?'account':x[0])}${x[0]=='help'&&helpUnread()?' <sup class="bg">●</sup>':''}</b><span class="mut"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span></div>`).join('')}</div><p class="mut" style="text-align:center">Mera Darzi v${APP_VERSION}</p><div style="text-align:center"><button class="chip" id="updb" onclick="checkUpdate(1)"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> ${t('updchk')}</button></div>${credit()}`;return}
@@ -1411,7 +1421,7 @@ function vSet(){if(!SET){$('#mn').innerHTML=lockBanner()+planCard()+`<div class=
  if(SET=='a4'){$('#mn').innerHTML=a4Page(back);return}
  if(SET=='lang'){$('#mn').innerHTML=`<div class="card">${back}<h2><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg> ${t('lang')}</h2><div class="chips">${LN.map((n,i)=>`<button class="chip ${i==SD.L?'on':''}" onclick="SD.L=${i};vSet()">${n}</button>`).join('')}</div><button class="btn" onclick="saveLang()"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> ${t('saveb')}</button></div>`;return}
  if(SET=='shop'){const p=(k,f,ty)=>`<label>${t(k)}</label><input ${ty||''} value="${E(SD[f])}" oninput="SD.${f}=${f=='ph'?'cleanPhone(this.value).slice(0,10)':'this.value'};this.value=SD.${f}">`;
-  $('#mn').innerHTML=`<div class="card">${back}<h2><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg> ${t('prof')}</h2>${p('shop','shop')}${p('own','own')}${p('shopph','ph','inputmode="numeric" maxlength="10"')}<p id="phe" class="mut" style="color:var(--late);display:none"></p>${p('shopad','ad')}${p('em','em')}<label>${t('px')}</label><button class="chip" style="float:right" onclick="SD.px=suggestPx(SD.shop,SD.own);vSet()">${ic('refresh')} ${t('pxs')}</button><input value="${E(SD.px)}" maxlength="5" style="text-transform:uppercase" oninput="SD.px=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"><p class="mut">${t('pxh')}</p><label>${t('tp')}</label><div class="chips">${[['l','tl'],['g','tg_'],['b','tb']].map(x=>`<button class="chip ${SD.tp==x[0]?'on':''}" onclick="SD.tp='${x[0]}';vSet()">${t(x[1])}</button>`).join('')}</div><button class="btn" onclick="saveProf()"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> ${t('saveb')}</button><button class="btn sec" onclick="th()"><svg class="ic" aria-hidden="true"><use href="#i-theme"/></svg> ${t('theme')}</button></div>`;return}
+  $('#mn').innerHTML=`<div class="card">${back}<h2><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg> ${t('prof')}</h2>${p('shop','shop')}${p('own','own')}${p('shopph','ph','inputmode="numeric" maxlength="10"')}<p id="phe" class="mut" style="color:var(--late);display:none"></p>${p('shopad','ad')}${p('em','em')}<label>${t('px')}</label><button class="chip" style="float:right" onclick="SD.px=suggestPx(SD.shop,SD.own,true);vSet()">${ic('refresh')} ${t('pxs')}</button><input value="${E(SD.px)}" maxlength="5" style="text-transform:uppercase" oninput="SD.px=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"><p class="mut">${t('pxh')}</p><label>${t('tp')}</label><div class="chips">${[['l','tl'],['g','tg_'],['b','tb']].map(x=>`<button class="chip ${SD.tp==x[0]?'on':''}" onclick="SD.tp='${x[0]}';vSet()">${t(x[1])}</button>`).join('')}</div><button class="btn" onclick="saveProf()"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> ${t('saveb')}</button><button class="btn sec" onclick="th()"><svg class="ic" aria-hidden="true"><use href="#i-theme"/></svg> ${t('theme')}</button></div>`;return}
  if(SET=='suit'){const gl=(D.s.tp!='g'?['f']:[]).concat(D.s.tp!='l'?['m']:[]);
   $('#mn').innerHTML=`<div class="card">${back}<h2><svg class="ic" aria-hidden="true"><use href="#i-thread"/></svg> ${t('lists')}</h2>${gl.map(g=>['su','bt'].map(l=>`<label>${sym(g)} ${t('l_'+l)}</label><div class="chips">${chips(l+'_'+g,()=>0,()=>'',1)}</div>`).join('')
   +`<label>${sym(g)} ${t('acct')}</label><div class="chips">${chips('ac_'+g+'_t',()=>0,()=>'',1)}</div>`
@@ -2084,45 +2094,58 @@ body:has(#tbar){padding-top:44px}body:has(#tbar) header{top:calc(44px + env(safe
 <script>
 /* Help chat. The tailor's messages are kept in accounts/{uid}.help and the owner's replies in plans/{uid}.help,
    the same documents the payment flow already uses, so the Firestore rules do not change. */
-var MYHELP=null,HREADY=0,HUID='',HBAR='',HPING=0,HSEEN=null;
+var MYHELP=null,HREADY=0,HUID='',HBAR='',HPING=0,HSEEN=null,HSEL='',HLATEST='',HNEW=false;
+Object.assign(S,{hshut:'यह चैट बंद हो चुकी है|This chat is closed|ਇਹ ਚੈਟ ਬੰਦ ਹੋ ਚੁੱਕੀ ਹੈ|Yeh chat band ho chuki hai',hstartnew:'नई चैट शुरू करें|Start new chat|ਨਵੀਂ ਚੈਟ ਸ਼ੁਰੂ ਕਰੋ|Nayi chat shuru karein',hopen:'खुली|Open|ਖੁੱਲ੍ਹੀ|Open',hdone:'बंद|Closed|ਬੰਦ|Band',gtom:'कल|Tomorrow|ਕੱਲ੍ਹ|Kal',glater:'आगे|Later|ਅੱਗੇ|Aage',gnod:'तारीख नहीं|No date|ਤਾਰੀਖ ਨਹੀਂ|Date nahi'});
 const HMAX=60,HPICS=3,hPic=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
 const hLast=l=>(l||[]).reduce((a,m)=>Math.max(a,m.ts||0),0);
 function hSides(uid){if(ADM){const a=ADM.acc.find(z=>z.id==uid)||{},p=ADM.plans[uid]||{};return{me:a.help||{},adm:p.help||{},acc:a}}return{me:MYHELP||{},adm:PLAN.help||{},acc:{}}}
 function hTicket(uid){const s=hSides(uid),l=s.me.msgs||[],m=l[l.length-1];return m&&!(s.adm.closed||[]).includes(m.tk)?m.tk:''}
+/* one session = one ticket number. Oldest first. */
+function hSessions(uid){const s=hSides(uid),first={};[...(s.me.msgs||[]),...(s.adm.msgs||[])].forEach(m=>{if(m.tk&&!(first[m.tk]<=m.ts))first[m.tk]=m.ts});return Object.keys(first).sort((a,b)=>first[a]-first[b])}
+const hShut=(uid,tk)=>!!tk&&(hSides(uid).adm.closed||[]).includes(tk);
+/* the session on screen; a newly arrived session takes over */
+function hView(uid){const l=hSessions(uid),lt=l[l.length-1]||'';if(lt!=HLATEST){HLATEST=lt;HSEL=lt;HNEW=false}if(!l.includes(HSEL))HSEL=lt;return HNEW?'':HSEL}
+function hPick(tk){HSEL=tk;HNEW=false;helpDraw(1)}
+function hStart(){if(ADM)return;HNEW=true;helpDraw(1)}
 function helpUnread(){return !ADM&&hLast((PLAN.help||{}).msgs)>((MYHELP||{}).seen||0)}
 function admUnread(uid){const s=hSides(uid);return hLast(s.me.msgs)>(s.adm.seen||0)}
 function hWrite(uid,patch){return ADM?CLOUD.put('plans',uid,{help:patch}):CLOUD.put('accounts',uid,{...accBase(),help:patch})}
 function hAdd(list,m){const l=(list||[]).concat(m).slice(-HMAX);let n=0;for(let i=l.length-1;i>=0;i--)if(l[i].img&&++n>HPICS)l[i]={...l[i],img:'',gone:1};return l}
 function helpOpen(uid){if(!ADM){if(DEMO||TEST||!U||!U.email||!window.CLOUD||!CLOUD.put)return toast('needon');uid=U.uid}
- HUID=uid;HBAR='';let el=document.getElementById('chat');if(!el){el=document.createElement('div');el.id='chat';document.body.appendChild(el)}
+ HUID=uid;HBAR='';HSEL='';HLATEST='';HNEW=false;let el=document.getElementById('chat');if(!el){el=document.createElement('div');el.id='chat';document.body.appendChild(el)}
  el.innerHTML=`<header><button onclick="helpClose()" aria-label="Back">‹</button><b id="hname"></b><span id="htn"></span></header><div id="htop"></div><div id="hms"></div><div id="hbar"></div>`;helpDraw(1)}
 function helpClose(){HUID='';const el=document.getElementById('chat');if(el)el.remove();if(ADM)admRender();else if(tab=='set'&&!SET)vSet()}
-function helpDraw(down){const uid=HUID,el=document.getElementById('chat');if(!uid||!el)return;const s=hSides(uid),tk=hTicket(uid),box=document.getElementById('hms'),atEnd=down||box.scrollHeight-box.scrollTop-box.clientHeight<80;
+function helpDraw(down){const uid=HUID,el=document.getElementById('chat');if(!uid||!el)return;const s=hSides(uid),tk=hView(uid),shut=hShut(uid,tk),sess=hSessions(uid),box=document.getElementById('hms'),atEnd=down||box.scrollHeight-box.scrollTop-box.clientHeight<80;
  document.getElementById('hname').textContent=ADM?(s.acc.shop||s.acc.email||''):t('hlp');
  document.getElementById('htn').textContent=tk?'#'+tk:'';
- document.getElementById('htop').innerHTML=ADM?`${E(s.acc.email||'')} ${E(s.acc.ph||'')}<br><button class="chip" onclick="admPhoto()">${s.adm.photo?'Photos: ON (tap to stop)':'Photos: OFF (tap to allow)'}</button>${tk?`<button class="chip" onclick="admClose()">Close ticket #${E(tk)}</button>`:''}`
+ document.getElementById('htop').innerHTML=ADM?`${E(s.acc.email||'')} ${E(s.acc.ph||'')}<br><button class="chip" onclick="admPhoto()">${s.adm.photo?'Photos: ON (tap to stop)':'Photos: OFF (tap to allow)'}</button>${tk&&!shut?`<button class="chip" onclick="admClose()">Close chat #${E(tk)}</button>`:''}`
   :`${t('hrep')}${SALE.mail?`<br><a class="chip" href="mailto:${E(SALE.mail)}?subject=${encodeURIComponent('Mera Darzi help '+(tk?'#'+tk:''))}">${t('hmail')}</a>`:''}`;
- let last='';const all=[...(s.me.msgs||[]).map(m=>({...m,mine:!ADM})),...(s.adm.msgs||[]).map(m=>({...m,mine:!!ADM}))].sort((a,b)=>a.ts-b.ts);
+ if(sess.length>1||HNEW)document.getElementById('htop').insertAdjacentHTML('beforeend',`<div>${sess.slice(-8).map(k=>`<button class="chip ${k==tk?'on':''}" onclick="hPick('${E(k).replace(/[^A-Za-z0-9]/g,'')}')">#${E(k)} · ${t(hShut(uid,k)?'hdone':'hopen')}</button>`).join('')}</div>`);
+ let last='';const all=[...(s.me.msgs||[]).map(m=>({...m,mine:!ADM})),...(s.adm.msgs||[]).map(m=>({...m,mine:!!ADM}))].filter(m=>!HNEW&&(m.tk||'')==tk).sort((a,b)=>a.ts-b.ts);
  box.innerHTML=all.map(m=>{const h=m.tk&&m.tk!=last?`<span class="htk">Ticket #${E(m.tk)}</span>`:'';last=m.tk||last;
    return h+`<div class="hb${m.mine?' me':''}">${m.img&&hPic.test(m.img)?`<img src="${m.img}" alt="">`:m.gone?'<i>Photo removed to save space</i>':''}${E(m.x||'')}<small>${new Date(m.ts).toLocaleString([], {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</small></div>`}).join('')||`<p class="mut" style="text-align:center">${ADM?'No messages yet.':t('hstart')}</p>`;
  if(atEnd)box.scrollTop=box.scrollHeight;
- const pics=ADM||!!s.adm.photo,key=pics?'p':'n';
+ const pics=ADM||!!s.adm.photo,key=shut?'c'+tk+sess.length:pics?'p':'n';
  if(HBAR!=key){const old=document.getElementById('hin'),v=old?old.value:'';HBAR=key;
-  document.getElementById('hbar').innerHTML=`${pics?`<label title="Photo">📷<input type="file" accept="image/*" hidden onchange="hFile(this)"></label>`:''}<input type="text" id="hin" maxlength="500" placeholder="${E(t('htype'))}" onkeydown="if(event.key=='Enter')hSend()"><button onclick="hSend()">➤</button>`;
-  document.getElementById('hin').value=v}
+  document.getElementById('hbar').innerHTML=shut?`<div style="flex:1;text-align:center"><p style="margin:4px 0"><b>🔒 ${t('hshut')}</b></p>${tk!=sess[sess.length-1]?'':ADM?`<button class="chip" onclick="admReopen()">Reopen chat</button>`:`<button class="btn" onclick="hStart()">${t('hstartnew')}</button>`}</div>`:`${pics?`<label title="Photo">📷<input type="file" accept="image/*" hidden onchange="hFile(this)"></label>`:''}<input type="text" id="hin" maxlength="500" placeholder="${E(t('htype'))}" onkeydown="if(event.key=='Enter')hSend()"><button onclick="hSend()">➤</button>`;
+  const ni=document.getElementById('hin');if(ni)ni.value=v}
  if(ADM){const l=hLast(s.me.msgs);if(ADM.plansOk&&l>(s.adm.seen||0))hWrite(uid,{seen:l}).catch(()=>{})}
  else{const l=hLast(s.adm.msgs);if(HREADY&&l>(s.me.seen||0))hWrite(uid,{seen:l}).catch(()=>{})}}
 function hSend(img){const uid=HUID,inp=document.getElementById('hin');if(!uid||!inp)return;const x=img?'':inp.value.trim().slice(0,500);if(!x&&!img)return;
- if(ADM?!ADM.plansOk:!HREADY)return toast('needon');const s=hSides(uid),mine=ADM?s.adm:s.me,theirs=s.me.msgs||[],open=hTicket(uid);
- const tk=open||(ADM?(theirs[theirs.length-1]||{}).tk||'':'T'+Date.now().toString(36).toUpperCase().slice(-6));
+ if(ADM?!ADM.plansOk:!HREADY)return toast('needon');const s=hSides(uid),mine=ADM?s.adm:s.me,view=hView(uid);
+ if(hShut(uid,view)){helpDraw(1);return toast('hshut')}
+ const tk=view||(ADM?'':'T'+Date.now().toString(36).toUpperCase().slice(-6));
  const m={ts:Date.now(),x,tk};if(img)m.img=img;
+ HNEW=false;HSEL=tk;
  hWrite(uid,{msgs:hAdd(mine.msgs,m)}).catch(()=>toast('err'));if(!img)inp.value='';
- if(!ADM&&Date.now()-HPING>60000){HPING=Date.now();const tp=String(SALE.ntfy||'').trim();if(/^[\w-]{8,64}$/.test(tp))fetch('https://ntfy.sh/'+tp,{method:'POST',body:'Mera Darzi: new help message. Open the admin dashboard.'}).catch(()=>{})}}
+ if(!ADM&&Date.now()-HPING>60000){HPING=Date.now();const tp=String(SALE.ntfy||'').trim();if(/^[\w-]{8,64}$/.test(tp))fetch('https://ntfy.sh/'+tp,{method:'POST',body:'Mera Darzi: new help message. Open the admin dashboard.'}).catch(()=>{})}
+ helpDraw(1)}
 function hFile(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f||!/^image\//.test(f.type))return;const url=URL.createObjectURL(f),im=new Image();
  im.onload=()=>{let max=800,q=.6,d='';do{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);max*=.8}while(d.length>90000&&max>200);URL.revokeObjectURL(url);hSend(d)};
  im.onerror=()=>{URL.revokeObjectURL(url);toast('ssbad')};im.src=url}
 function admPhoto(){if(!ADM.plansOk)return;hWrite(HUID,{photo:!hSides(HUID).adm.photo}).catch(()=>toast('err'))}
-function admClose(){const tk=hTicket(HUID);if(!tk||!ADM.plansOk)return;hWrite(HUID,{closed:(hSides(HUID).adm.closed||[]).concat(tk).slice(-100),photo:false}).catch(()=>toast('err'))}
+function admReopen(){const tk=hView(HUID);if(!tk||!ADM.plansOk)return;hWrite(HUID,{closed:(hSides(HUID).adm.closed||[]).filter(k=>k!=tk)}).catch(()=>toast('err'))}
+function admClose(){const tk=hView(HUID);if(!tk||hShut(HUID,tk)||!ADM.plansOk)return;hWrite(HUID,{closed:(hSides(HUID).adm.closed||[]).concat(tk).slice(-100),photo:false}).catch(()=>toast('err'))}
 function helpAdmList(){const l=ADM.acc.filter(x=>x.help&&(x.help.msgs||[]).length).sort((a,b)=>hLast(b.help.msgs)-hLast(a.help.msgs));
  return `${admHead('bell','Help tickets')}${l.map(x=>{const m=x.help.msgs[x.help.msgs.length-1],tk=hTicket(x.id),nw=admUnread(x.id);
   return `<div class="card" onclick="helpOpen('${E(x.id)}')" style="cursor:pointer"><b>#${E(m.tk||'')} · ${E(x.shop||x.email||'')}</b>${nw?' <span class="admpill soon">New</span>':''}${tk?'':' <span class="admpill free">Closed</span>'}<div class="mut">${E((m.x||'Photo').slice(0,80))}</div></div>`}).join('')||'<div class="card"><p class="mut">No help messages yet.</p></div>'}
