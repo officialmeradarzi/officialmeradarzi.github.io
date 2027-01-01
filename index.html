@@ -630,7 +630,7 @@ const fd=d=>d?d.split('-').reverse().join('/'):'';
 let tab='home',editId=0,OD=null,W={},WG='',CG='',SHW=new Set(),EM=0,U=null,TF='all',TQ='',RP='d',CE='',VW=0,STM=null,UN=[];
 const CFG=window.MD_FIREBASE,ON=!!(CFG&&CFG.apiKey&&!/^PASTE/.test(CFG.apiKey));
 const KEY=()=>'md3_'+(U?U.uid:'local'),trio=T;
-const APP_VERSION='2026.12.63';
+const APP_VERSION='2026.12.64';
 function draftSave(k,o){try{localStorage.setItem(KEY()+'_'+k,JSON.stringify(o))}catch(_){}}
 function draftLoad(k){try{const r=localStorage.getItem(KEY()+'_'+k);return r?JSON.parse(r):null}catch(_){return null}}
 function draftClear(k){try{localStorage.removeItem(KEY()+'_'+k)}catch(_){}}
@@ -688,7 +688,7 @@ function cloudPush(){if(!ON||!U||!window.CLOUD||WK)return;
 const TK=()=>KEY()+'_del';
 function tombGet(){try{return JSON.parse(localStorage.getItem(TK())||'[]')}catch(_){return[]}}
 function tombSet(a){try{localStorage.setItem(TK(),JSON.stringify(a))}catch(_){}}
-function tombAdd(n){const a=tombGet();if(!a.some(z=>String(z)==String(n))){a.push(n);tombSet(a)}}
+function tombAdd(n){trkDrop(n);const a=tombGet();if(!a.some(z=>String(z)==String(n))){a.push(n);tombSet(a)}}
 function tombFlush(){if(!ON||!U||!window.CLOUD||!CLOUD.del)return;
  tombGet().forEach(n=>{try{CLOUD.del('orders',n).then(()=>tombSet(tombGet().filter(z=>String(z)!=String(n)))).catch(()=>{})}catch(_){}})}
 const CTK=()=>KEY()+'_cdel';
@@ -697,7 +697,29 @@ function ctombSet(a){try{localStorage.setItem(CTK(),JSON.stringify(a))}catch(_){
 function ctombAdd(id){const a=ctombGet();if(!a.some(z=>String(z)==String(id))){a.push(id);ctombSet(a)}}
 function ctombFlush(){if(!ON||!U||!window.CLOUD||!CLOUD.del)return;
  ctombGet().forEach(id=>{try{CLOUD.del('customers',id).then(()=>ctombSet(ctombGet().filter(z=>String(z)!=String(id)))).catch(()=>{})}catch(_){}})}
-const save=()=>{if(WK)return wkPush();cloudPush();lsave()};
+const save=()=>{if(WK)return wkPush();cloudPush();lsave();trkLater()};
+/* Customer tracking: one small read-only card per order in track/{ORDERNO_MOBILE}. It never holds the name, and holds measurements only if the tailor turns them on. */
+var TRKT=0;const TRKP={};
+const trkKey=()=>KEY()+'_trk',trkOn=()=>!!(ON&&U&&!WK&&!ADM&&!DEMO&&!TEST&&window.CLOUD&&CLOUD.trkSet);
+function trkMap(){try{return JSON.parse(localStorage.getItem(trkKey())||'{}')}catch(_){return{}}}
+function trkPut(n,v){const m=trkMap();if(v)m[n]=v;else delete m[n];try{localStorage.setItem(trkKey(),JSON.stringify(m))}catch(_){}}
+const trkNo=v=>{v=String(v||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');const m=v.match(/^([A-Z]+)(\d+)$/);return m?m[1]+'-'+m[2]:v};
+const addDays=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return iso(x)};
+function trkCard(o,c){const st=os(o),done=st>=5?[...(o.h||[])].reverse().find(h=>h.p=='d'&&h.s==5):null;let exp=addDays(PLAN.until,7);
+ if(st>=5){const e=addDays(done?iso(new Date(done.t)):(o.dl||o.d),7);if(e<exp)exp=e}
+ return{shop:D.s.shop||'Mera Darzi',sph:D.s.ph||'',no:onumO(o),st:effS(st),stg:D.stg,d:o.d||'',dl:o.dl||'',tot:tot(o),paid:num(o.adv),bal:bal(o),
+  it:o.it.map(i=>({t:i.su||'',b:i.bt||'',q:num(i.qty||1)})),m:o.sm?D.ms.filter(d=>(o.m||{})[d.k]&&alw(d,o.g)).map(d=>({k:lab(d,o.g),v:String(o.m[d.k])})):[],exp}}
+function trkDrop(n){const e=trkMap()[n];if(!e||!trkOn())return;delete TRKP[e.id];CLOUD.trkDel(e.id).catch(()=>{});trkPut(n)}
+function trkSync(){if(!trkOn()||!isPrem()||!PLAN.until)return;const map=trkMap(),td=today();
+ D.o.forEach(o=>{const c=D.c.find(x=>x.id==o.cid);if(!c)return;const ph=cleanPhone(c.p||''),old=map[o.n],card=trkCard(o,c),id=trkNo(card.no)+'_'+ph;
+  if(!validPhone(ph)||card.exp<td){if(old)trkDrop(o.n);return}
+  const sig=JSON.stringify(card);if(old&&old.id!=id)trkDrop(o.n);else if(old&&old.sig==sig)return;
+  if(TRKP[id]==sig)return;TRKP[id]=sig;
+  CLOUD.trkSet(id,JSON.parse(sig)).then(()=>{if(D.o.some(z=>z.n==o.n))trkPut(o.n,{id,sig});else CLOUD.trkDel(id).catch(()=>{})}).catch(()=>{})})}
+const trkLater=()=>{clearTimeout(TRKT);TRKT=setTimeout(()=>{try{trkSync()}catch(_){}},300)};
+/* the link is added to a message only after the card really reached the server */
+const trkLink=o=>{const e=trkMap()[o.n];return e&&isPrem()?APP_URL+'?o='+encodeURIComponent(trkNo(onumO(o)))+'&l='+L():''};
+function trkSm(n){const o=ord(n);if(!o||WK)return;o.sm=o.sm?0:1;save();ref(n);toast('saved')}
 function soft(){if(D.s.setup)$('#lk').classList.remove('on');const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.id!='gs')return;if(formBusy())return;render()}
 const formBusy=()=>(tab=='home'&&(HF||editId))||!!WF||(tab=='set'&&(SET=='bk'||SET=='acct'||dirtySet()));
 function netUI(){$('#of').textContent=t('offl');$('#of').hidden=navigator.onLine;soft()}
@@ -990,7 +1012,7 @@ function admExtra(uid,n){const p=admPlan({id:uid}),v=Math.max(0,num(p.extra)+n);
 function admOff(uid){admSave(uid,{until:''},'Remove Premium?')}
 function admSale(){if(ADM)ADM.dirty=0;const o={upi:$('#s_upi').value.trim(),mail:$('#s_mail').value.trim(),wa:cleanPhone($('#s_wa').value).slice(-10),p1:num($('#s_p1').value),pm:num($('#s_pm').value),py:num($('#s_py').value),trial:num($('#s_trial').value)||15,l_p1:$('#s_l_p1').value.trim(),l_pm:$('#s_l_pm').value.trim(),l_py:$('#s_l_py').value.trim(),l_exp:$('#s_l_exp').value||LINKS.l_exp,ntfy:$('#s_ntfy').value.trim()};document.activeElement.blur();CLOUD.put('config','sales',o).then(()=>toast('saved')).catch(()=>toast('err'))}
 function admSave(uid,patch,msg){const x=ADM.acc.find(z=>z.id==uid)||{};cf(msg+'<br>'+E(x.email||''),()=>{$('#md2').classList.remove('on');CLOUD.put('plans',uid,patch).then(()=>toast('saved')).catch(()=>toast('err'))})}
-function render(){dueTick();if(D.s.th)document.documentElement.dataset.theme=D.s.th;
+function render(){dueTick();trkLater();if(D.s.th)document.documentElement.dataset.theme=D.s.th;
  if(ADM){admRender();return}
  $('#sn').textContent=[D.s.shop,D.s.ph].filter(Boolean).join(' · ');$('#gs').placeholder=t('gsp');
  document.documentElement.lang=['hi','en','pa','hi'][L()];$('#of').textContent=t('offl');$('#of').hidden=navigator.onLine;
@@ -1052,7 +1074,7 @@ async function pickContact(){if(!(navigator.contacts&&navigator.contacts.select)
  }catch(_){}}
 function saveC(){const n=$('#cn').value.trim();if(!n){$('#cn').focus();return}if(!WG){toast('pickg');return}
  const rawp=$('#cp').value.trim(),ph=cleanPhone(rawp);
- if(rawp&&!validPhone(rawp)){const e=$('#cpe');e.style.display='block';e.textContent=t('phbad');$('#cp').focus();return}
+ if(!validPhone(rawp)){const e=$('#cpe');e.style.display='block';e.textContent=t('phbad');$('#cp').focus();return}
  if(!editId&&!Object.values(mfilter(W,WG)).some(v=>String(v).trim()!=='')){const field=$('#mr input');if(field)field.focus();toast('needmeasure');return}
  if(!editId&&!canAddCust()){buy(1);return}
  const o={n,p:ph,a:$('#ca').value.trim(),d:$('#cd').value||today(),g:WG,m:mfilter(W,WG)};
@@ -1097,7 +1119,7 @@ function vOrder(){if(WK?!wkPrem():!isPrem()&&!(OD&&OD.eid))return WK?($('#mn').i
 function fillO(){const q=$('#q').value.trim().toLowerCase(),l=q?visC().filter(c=>c.n.toLowerCase().includes(q)||(c.p||'').includes(q)):visC();
  $('#ol').innerHTML=l.length?[...l].reverse().slice(0,60).map(c=>`<div class="item" onclick="pick(${c.id})" style="cursor:pointer"><div class="rowic"><span class="av ${c.g=='m'?'m':'f'}" aria-hidden="true">${E(ini(c.n))}</span><div><b>${E(c.n)}</b> ${sym(c.g)}<div class="mut">${[c.p,c.a].filter(Boolean).map(E).join(' · ')}</div></div></div><span class="mut">M-${c.no} ${ic('chev')}</span></div>`).join(''):`<div class="empty"><img src="img/ladies.webp" alt=""><p class="mut">${t('noc')}</p>${wcan('cust')?`<button class="btn" onclick="openForm()">${ic('userplus')} ${t('addc')}</button>`:''}</div>`}
 const NI=()=>({su:'',bt:'',ac:[],ab:[],pr:'',qty:'1',pn:'',sl:'',nk:''});
-function pick(id){if(isHid(id))return lockedMsg();if(WK?!wkPrem():!isPrem())return;const c=D.c.find(x=>x.id==id);WG=c.g||gOf(c)||'f';W={...c.m};SHW=new Set();RE.pm=1;
+function pick(id){if(isHid(id))return lockedMsg();if(WK?!wkPrem():!isPrem())return;const c=D.c.find(x=>x.id==id);if(!validPhone(c.p||'')&&(!WK||wcan('cust'))){tab='home';render();openForm(id);toast('phbad');return}WG=c.g||gOf(c)||'f';W={...c.m};SHW=new Set();RE.pm=1;
  OD={cid:id,g:WG,orig:{...c.m},it:[NI()],adv:'',dl:'',nt:'',step:1};PO={};
  $('#sh').innerHTML=`<h2>${t('confT')}</h2><p><b>${sym(WG)} ${E(c.n)}</b> · ${E(c.p)}<br><span class="mut">${t('mdate')}: ${fd(c.d)}</span></p><p class="mut">${t('confQ')}</p><div id="mr">${mrows(1)}</div><button class="btn" id="cb" onclick="conf()">${t('cont')}</button><button class="btn sec" onclick="mclose()">${t('cancel')}</button>`;$('#md').classList.add('on')}
 function chg(){const ch=D.ms.some(d=>(W[d.k]||'')!=(OD.orig[d.k]||''));$('#cb').textContent=t(ch?'updc':'cont')}
@@ -1191,7 +1213,7 @@ const WM={n:['नमस्ते {n}, आपका ऑर्डर नं. {o} �
 r:['नमस्ते {n}, आपका ऑर्डर नं. {o} तैयार है। कृपया ले जाएँ।{x} - {s}','Hello {n}, your order no. {o} is ready. Please collect it.{x} - {s}','ਸਤ ਸ੍ਰੀ ਅਕਾਲ {n}, ਤੁਹਾਡਾ ਆਰਡਰ ਨੰ. {o} ਤਿਆਰ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਲੈ ਜਾਓ।{x} - {s}','Namaste {n}, aapka order no. {o} taiyar hai. Kripya le jaiye.{x} - {s}'],
 b:['नमस्ते {n}, ऑर्डर नं. {o} की बाकी रकम ₹{b} है। कृपया जमा करें। - {s}','Hello {n}, balance ₹{b} is pending for order no. {o}. Please pay. - {s}','ਸਤ ਸ੍ਰੀ ਅਕਾਲ {n}, ਆਰਡਰ ਨੰ. {o} ਦੀ ਬਾਕੀ ਰਕਮ ₹{b} ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਜਮ੍ਹਾ ਕਰੋ। - {s}','Namaste {n}, order no. {o} ka baaki ₹{b} hai. Kripya jama karein. - {s}']};
 function watxt(o,c,k){const b=bal(o),V={n:c.n,o:o.n,p:o.it.length+' '+t('pcs'),d:fd(o.dl)||'—',t:tot(o),a:o.adv,b,s:D.s.shop||'Mera Darzi',x:b>0?[' बाकी ₹'+b+'।',' Balance ₹'+b+'.',' ਬਾਕੀ ₹'+b+'।',' Baaki ₹'+b+'.'][L()]:''};
- V.o=onumO(o);return WM[k][L()].replace(/\{(\w)\}/g,(_,z)=>V[z])}
+ V.o=onumO(o);const u=k=='b'?'':trkLink(o);return WM[k][L()].replace(/\{(\w)\}/g,(_,z)=>V[z])+(u?'\n'+['ऑर्डर देखें','Track your order','ਆਰਡਰ ਵੇਖੋ','Order dekhein'][L()]+': '+u:'')}
 function waurl(o,c,k){return 'https://wa.me/91'+String(c.p||'').replace(/\D/g,'').slice(-10)+'?text='+encodeURIComponent(watxt(o,c,k))}
 /* ---- receipt + tailor slip (58 mm) ---- */
 const BK=['salwar','paj','plen','poncha','thigh','knee','pl','pw'],BB=BK.concat(['hip','waist']);
@@ -1374,7 +1396,7 @@ function ordView(n){if(WK){if(!wkPrem())return toast('wplan')}else if(!isPrem())
  ${trkAll(o)}
  <h3><svg class="ic" aria-hidden="true"><use href="#i-worker"/></svg> ${t('assign')}</h3>${assignChips(o.w,id=>`asg(${n},'${id}')`,1)}
  <h3>${t('orders')}</h3>${o.it.map(i=>`<div class="item">${i.su?gi(i.su,'su_'+o.g):''}${i.bt?gi(i.bt,'bt_'+o.g):''}<div style="flex:1;min-width:0"><b>${E(ln(i.su||'—'))}${i.bt?' + '+E(ln(i.bt)):''}${i.pn?' ('+E(ln(i.pn))+')':''}${num(i.qty||1)>1?' × '+num(i.qty||1):''}</b><div class="mut">${[(i.ac||[]).map(a=>ln(a)).join(', '),i.sl&&ln(i.sl),i.nk&&ln(i.nk)].filter(Boolean).map(E).join(' · ')}${(i.ab||[]).length?' | '+(i.ab||[]).map(a=>E(ln(a))).join(', '):''}</div></div><b>₹${money(num(i.pr)*num(i.qty||1))}</b></div>`).join('')}${(num(o.extra)>0||num(o.disc)>0)?`<div class="item"><span>${t('extra')}</span><b>₹${money(o.extra)}</b></div><div class="item"><span>${t('disc')}</span><b>-₹${money(o.disc)}</b></div>`:''}
- <h3>${t('meas')}</h3>${D.ms.filter(d=>o.m[d.k]&&alw(d,o.g)).map(d=>`<div><span>${E(ln(lab(d,o.g)))}</span><b>${E(o.m[d.k])}</b></div>`).join('').replace(/^(?=.)/,'<div class="mgrid">').replace(/(.)$/,'$1</div>')}${o.nt?`<p><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg> ${E(o.nt)}</p>`:''}
+ <h3>${t('meas')}</h3>${WK?'':`<button class="chip ${o.sm?'on':''}" aria-pressed="${!!o.sm}" onclick="trkSm(${n})">${o.sm?'🔓 '+t('smon'):'🔒 '+t('smoff')}</button>`}${D.ms.filter(d=>o.m[d.k]&&alw(d,o.g)).map(d=>`<div><span>${E(ln(lab(d,o.g)))}</span><b>${E(o.m[d.k])}</b></div>`).join('').replace(/^(?=.)/,'<div class="mgrid">').replace(/(.)$/,'$1</div>')}${o.nt?`<p><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg> ${E(o.nt)}</p>`:''}
  <div class="chips" style="margin-top:10px">${(WK&&String(o.w)!=WK.wid)||os(o)>=5?'':`<button class="chip" onclick="editOrd(${n})">${ic('pencil')} ${t('edito')}</button>`}<button class="chip on" onclick="printSlip(${n})"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg> ${t('printb')}</button><button class="chip" onclick="showSl(${n},'s')"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg> ${t('tslip')}</button><button class="chip" onclick="showSl(${n},'r')"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg> ${t('recp')}</button>${rd&&c.p?`<a class="chip on" target="_blank" rel="noopener" href="${waurl(o,c,'r')}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> ${t('wa_r')}</a>`:''}${b>0&&c.p?`<a class="chip" target="_blank" rel="noopener" href="${waurl(o,c,'b')}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> ${t('wa_b')}</a>`:''}</div><div class="g2" style="margin-top:10px"><button class="btn sec" onclick="mclose()">${t('close')}</button><button class="btn sec" style="color:var(--late)" onclick="delOrder(${n})"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg> ${t('delo')}</button></div>`;$('#md').classList.add('on')}
 function vTrack(){if(!WK&&!isPrem())return lockView();const td=today(),a=visO().filter(o=>os(o)<5),F=[['all','tf_all'],['td','tf_td'],['late','tf_late'],['rd','fr'],['dn','fdl'],['im','fim']].map(x=>[x[0],t(x[1])]);
  $('#mn').innerHTML=`<div class="sg"><div class="sb"><b>${a.filter(o=>o.dl==td).length}</b>${t('tf_td')}</div><div class="sb"><b style="color:var(--late)">${a.filter(o=>o.dl&&o.dl<td).length}</b>${t('tf_late')}</div><div class="sb"><b>${a.filter(o=>o.ur).length}</b>${t('urg')}</div><div class="sb"><b>${a.filter(o=>os(o)==4).length}</b>${t('fr')}</div></div>
@@ -1936,6 +1958,9 @@ if(c&&c.apiKey&&!/^PASTE/.test(c.apiKey)){
    freeW:(uid)=>getDocsFromServer(query(collection(db,'workerIndex'),where('owner','==',uid))).then(s=>Promise.all(s.docs.map(d=>deleteDoc(d.ref)))),
    cListen:(c,cb,err)=>onSnapshot(collection(db,c),s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),err),
   put:(c,id,o)=>setDoc(doc(db,c,id),o,{merge:true}),
+  trkGet:id=>getDocFromServer(doc(db,'track',id)).then(s=>s.exists()?s.data():null),
+  trkSet:(id,o)=>setDoc(doc(db,'track',id),{...o,owner:auth.currentUser.uid}),
+  trkDel:id=>deleteDoc(doc(db,'track',id)),
   email:(e,p,mk)=>mk?createUserWithEmailAndPassword(auth,e,p):signInWithEmailAndPassword(auth,e,p),
   out:()=>signOut(auth),
   linkGoogle:()=>linkWithPopup(auth.currentUser,gProv()),
@@ -2094,6 +2119,7 @@ body:has(#tbar){padding-top:44px}body:has(#tbar) header{top:calc(44px + env(safe
 <script>
 /* Help chat. The tailor's messages are kept in accounts/{uid}.help and the owner's replies in plans/{uid}.help,
    the same documents the payment flow already uses, so the Firestore rules do not change. */
+Object.assign(S,{smon:'ग्राहक को नाप दिख रहा है|Customer can see measurements|ਗਾਹਕ ਨੂੰ ਨਾਪ ਦਿਸ ਰਿਹਾ ਹੈ|Customer ko naap dikh raha hai',smoff:'ग्राहक से नाप छिपा है|Measurements hidden from customer|ਗਾਹਕ ਤੋਂ ਨਾਪ ਲੁਕਿਆ ਹੈ|Customer se naap chhupa hai'});
 var MYHELP=null,HREADY=0,HUID='',HBAR='',HPING=0,HSEEN=null,HSEL='',HLATEST='',HNEW=false;
 Object.assign(S,{hshut:'यह चैट बंद हो चुकी है|This chat is closed|ਇਹ ਚੈਟ ਬੰਦ ਹੋ ਚੁੱਕੀ ਹੈ|Yeh chat band ho chuki hai',hstartnew:'नई चैट शुरू करें|Start new chat|ਨਵੀਂ ਚੈਟ ਸ਼ੁਰੂ ਕਰੋ|Nayi chat shuru karein',hopen:'खुली|Open|ਖੁੱਲ੍ਹੀ|Open',hdone:'बंद|Closed|ਬੰਦ|Band',gtom:'कल|Tomorrow|ਕੱਲ੍ਹ|Kal',glater:'आगे|Later|ਅੱਗੇ|Aage',gnod:'तारीख नहीं|No date|ਤਾਰੀਖ ਨਹੀਂ|Date nahi'});
 const HMAX=60,HPICS=3,hPic=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
@@ -2158,6 +2184,31 @@ function helpRefresh(){if(HUID)helpDraw();
  if(HSEEN!==null&&now>HSEEN&&unread&&!HUID){toast('hnew');try{navigator.vibrate(150)}catch(_){}
   if(window.Notification&&Notification.permission=='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('Mera Darzi',{body:t('hnew'),icon:'icon-192.png'})).catch(()=>{})}
  HSEEN=now}
+</script>
+<script>
+/* Public order tracking page: opens with ?o=ORDERNO. No login. */
+(function(){const q=new URLSearchParams(location.search);if(!q.has('o')&&!q.has('track'))return;
+const W={h:['अपना ऑर्डर देखें','Track your order','ਆਪਣਾ ਆਰਡਰ ਵੇਖੋ','Apna order dekhein'],no:['ऑर्डर नंबर','Order number','ਆਰਡਰ ਨੰਬਰ','Order number'],ph:['रजिस्टर्ड मोबाइल नंबर','Registered mobile number','ਰਜਿਸਟਰਡ ਮੋਬਾਈਲ ਨੰਬਰ','Registered mobile number'],go:['देखें','Show','ਵੇਖੋ','Dekhein'],
+bad:['ऑर्डर नहीं मिला। नंबर जाँचें या दर्ज़ी से पूछें।','Order not found. Check the numbers or ask your tailor.','ਆਰਡਰ ਨਹੀਂ ਮਿਲਿਆ। ਨੰਬਰ ਜਾਂਚੋ ਜਾਂ ਦਰਜ਼ੀ ਤੋਂ ਪੁੱਛੋ।','Order nahi mila. Number check karein ya darzi se poochhein.'],net:['अभी नहीं खुल पाया। इंटरनेट जाँचकर फिर कोशिश करें।','Could not open. Check internet and try again.','ਹੁਣੇ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਜਾਂਚ ਕੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।','Abhi nahi khula. Internet check karke dobara try karein.'],
+dl:['डिलीवरी','Delivery','ਡਿਲੀਵਰੀ','Delivery'],tot:['कुल','Total','ਕੁੱਲ','Total'],paid:['जमा','Paid','ਜਮ੍ਹਾ','Jama'],bal:['बाकी','Balance','ਬਾਕੀ','Baaki'],meas:['नाप (इंच)','Measurements (inch)','ਨਾਪ (ਇੰਚ)','Naap (inch)'],hid:['नाप बंद है। दर्ज़ी से पूछें।','Measurements are locked. Ask your tailor.','ਨਾਪ ਬੰਦ ਹੈ। ਦਰਜ਼ੀ ਤੋਂ ਪੁੱਛੋ।','Naap lock hai. Darzi se poochhein.'],call:['दर्ज़ी को फ़ोन करें','Call the tailor','ਦਰਜ਼ੀ ਨੂੰ ਫ਼ੋਨ ਕਰੋ','Darzi ko phone karein']};
+let l=Math.min(3,Math.max(0,+q.get('l')||0)),no=trkNo(q.get('o')),ph='',card=null,msg='',busy=0;
+const el=document.createElement('div');el.id='trkpg';el.style.cssText='position:fixed;inset:0;z-index:60;overflow-y:auto;background:var(--bg,#fffdf8);padding:calc(12px + env(safe-area-inset-top,0px)) 12px 30px';document.body.appendChild(el);
+const w=k=>W[k][l],nm=x=>E(String(x||'').split('|')[l]||String(x||'').split('|')[0]),money2=v=>E(Math.round((+v||0)*100)/100);
+function draw(){let h=`<div style="max-width:440px;margin:0 auto"><div class="chips" style="justify-content:center">${LN.map((n,i)=>`<button class="chip ${i==l?'on':''}" data-l="${i}">${n}</button>`).join('')}</div><h2 style="text-align:center">${w('h')}</h2>
+<div class="card"><label>${w('no')}</label><input id="tk_no" value="${E(no)}" autocapitalize="characters" maxlength="14"><label>${w('ph')}</label><input id="tk_ph" inputmode="numeric" maxlength="10" value="${E(ph)}"><button class="btn" id="tk_go">${busy?'…':w('go')}</button>${msg?`<p style="color:var(--late)">${w(msg)}</p>`:''}</div>`;
+ if(card){const c=card,stg=c.stg||[];
+  h+=`<div class="card"><b>${E(c.shop)}</b><h2 style="margin:6px 0">#${E(c.no)}</h2>${[1,2,4,5].map(i=>`<div style="padding:4px 0;${c.st==i?'font-weight:700':c.st>i?'':'opacity:.4'}">${c.st>i||c.st==5?'✔':c.st==i?'●':'○'} ${nm(stg[i])}</div>`).join('')}${c.st<1?`<div><b>● ${nm(stg[0])}</b></div>`:''}
+  <p>${w('dl')}: <b>${c.dl?E(fd(c.dl)):'—'}</b></p>${(c.it||[]).map(i=>`<div>${[i.t&&nm(i.t),i.b&&nm(i.b)].filter(Boolean).join(' + ')}${i.q>1?' × '+E(i.q):''}</div>`).join('')}
+  <p>${w('tot')} ₹${money2(c.tot)} · ${w('paid')} ₹${money2(c.paid)} · <b>${w('bal')} ₹${money2(c.bal)}</b></p></div>
+  <div class="card"><h3>${w('meas')}</h3>${(c.m||[]).length?`<div class="mgrid">${c.m.map(m=>`<div><span>${nm(m.k)}</span><b>${E(m.v)}</b></div>`).join('')}</div>`:`<p class="mut">🔒 ${w('hid')}</p>`}</div>
+  ${/^\d{10}$/.test(c.sph)?`<a class="btn sec" href="tel:+91${c.sph}">${w('call')}</a>`:''}`}
+ el.innerHTML=h+'</div>'}
+function read(){no=trkNo(el.querySelector('#tk_no').value);ph=cleanPhone(el.querySelector('#tk_ph').value).slice(-10)}
+async function find(){if(busy)return;read();card=null;msg='';if(!no||!/^\d{10}$/.test(ph)){msg='bad';return draw()}busy=1;draw();
+ try{for(let i=0;i<60&&!(window.CLOUD&&CLOUD.trkGet);i++)await new Promise(r=>setTimeout(r,250));
+  const c=await CLOUD.trkGet(no+'_'+ph);if(c&&c.exp>=today())card=c;else msg='bad'}catch(_){msg='net'}busy=0;draw()}
+el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l!==undefined){read();l=+b.dataset.l;draw()}else if(b.id=='tk_go')find()});
+draw()})();
 </script>
 </body>
 </html>
