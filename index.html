@@ -630,7 +630,7 @@ const fd=d=>d?d.split('-').reverse().join('/'):'';
 let tab='home',editId=0,OD=null,W={},WG='',CG='',SHW=new Set(),EM=0,U=null,TF='all',TQ='',RP='d',CE='',VW=0,STM=null,UN=[];
 const CFG=window.MD_FIREBASE,ON=!!(CFG&&CFG.apiKey&&!/^PASTE/.test(CFG.apiKey));
 const KEY=()=>'md3_'+(U?U.uid:'local'),trio=T;
-const APP_VERSION='2026.12.65';
+const APP_VERSION='2026.12.66';
 function draftSave(k,o){try{localStorage.setItem(KEY()+'_'+k,JSON.stringify(o))}catch(_){}}
 function draftLoad(k){try{const r=localStorage.getItem(KEY()+'_'+k);return r?JSON.parse(r):null}catch(_){return null}}
 function draftClear(k){try{localStorage.removeItem(KEY()+'_'+k)}catch(_){}}
@@ -688,7 +688,7 @@ function cloudPush(){if(!ON||!U||!window.CLOUD||WK)return;
 const TK=()=>KEY()+'_del';
 function tombGet(){try{return JSON.parse(localStorage.getItem(TK())||'[]')}catch(_){return[]}}
 function tombSet(a){try{localStorage.setItem(TK(),JSON.stringify(a))}catch(_){}}
-function tombAdd(n){trkDrop(n);const a=tombGet();if(!a.some(z=>String(z)==String(n))){a.push(n);tombSet(a)}}
+function tombAdd(n){trkDrop(n);phDropOrder(n);const a=tombGet();if(!a.some(z=>String(z)==String(n))){a.push(n);tombSet(a)}}
 function tombFlush(){if(!ON||!U||!window.CLOUD||!CLOUD.del)return;
  tombGet().forEach(n=>{try{CLOUD.del('orders',n).then(()=>tombSet(tombGet().filter(z=>String(z)!=String(n)))).catch(()=>{})}catch(_){}})}
 const CTK=()=>KEY()+'_cdel';
@@ -700,6 +700,31 @@ function ctombFlush(){if(!ON||!U||!window.CLOUD||!CLOUD.del)return;
 const save=()=>{if(WK)return wkPush();cloudPush();lsave();trkLater()};
 /* Customer tracking: one small read-only card per order in track/{ORDERNO_MOBILE}. It never holds the name, and holds measurements only if the tailor turns them on. */
 var TRKT=0;const TRKP={};
+/* Suit photos (Premium). Kept small in users/{uid}/photos/{pid}; copied to the customer's tracking card; deleted when the order is delivered. */
+let PHS={};
+const phCan=()=>!WK&&!ADM&&isPrem(),phRid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const phCloud=()=>!!(ON&&U&&!DEMO&&!TEST&&!WK&&window.CLOUD&&CLOUD.set&&CLOUD.del);
+function phDel(pid){if(!PHS[pid])return;delete PHS[pid];if(phCloud())CLOUD.del('photos',pid).catch(()=>{})}
+function phDropOrder(n){Object.keys(PHS).forEach(k=>{if(PHS[k].n==n)phDel(k)})}
+function phSweep(){if(WK)return;Object.keys(PHS).forEach(k=>{const o=D.o.find(x=>x.n==PHS[k].n);if(o&&os(o)>=5)phDel(k)})}
+const phHas=o=>o.it.some(i=>i.pid&&PHS[i.pid]);
+function phDraw(src,max,q,paint){return new Promise((ok,no)=>{const im=new Image();im.onerror=no;im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);if(paint)paint(x,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};im.src=src})}
+/* order number and customer name printed on the photo itself */
+function phStamp(x,w,h,no,name){const fit=(txt,size,max)=>{do{x.font='bold '+size+'px sans-serif'}while(x.measureText(txt).width>max&&--size>9);return size};
+ x.save();x.translate(w/2,h/2);x.rotate(-Math.PI/7);x.textAlign='center';x.textBaseline='middle';fit(no,Math.round(w/6),w*.8);x.fillStyle='rgba(255,255,255,.35)';x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=2;x.strokeText(no,0,0);x.fillText(no,0,0);x.restore();
+ const band=Math.max(34,Math.round(h*.09)),txt=no+' · '+name;x.fillStyle='rgba(0,0,0,.65)';x.fillRect(0,h-band,w,band);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';fit(txt,Math.round(band*.55),w-16);x.fillText(txt,w/2,h-band/2)}
+async function phSave(n,pics){for(const [pid,raw,j] of pics){const o=ord(n);if(!o)return;const name=cust(o).n,no='#'+serO(o,j);
+  try{let max=800,q=.7,img='';do{img=await phDraw(raw,max,q,(x,w,h)=>phStamp(x,w,h,no,name));max=Math.round(max*.85);q=Math.max(.45,q-.05)}while(img.length>60000&&max>260);
+   const d={id:pid,n,img,t:Date.now()};PHS[pid]=d;if(phCloud())CLOUD.set('photos',pid,d).catch(()=>toast('err'))}catch(_){toast('ssbad')}}
+ trkLater();if(document.querySelector('#sh .phg[data-n="'+n+'"]'))ordView(n);else if(tab=='track')vTrack()}
+function phPick(inp,i){const f=inp.files&&inp.files[0];inp.value='';if(!f||!/^image\//.test(f.type)||!OD||!OD.it[i])return;const url=URL.createObjectURL(f),it=OD.it[i];
+ phDraw(url,1000,.8).then(d=>{URL.revokeObjectURL(url);it.pic=d;delete it.rm;saveODraft();vStep2()}).catch(()=>{URL.revokeObjectURL(url);toast('ssbad')})}
+function phRemove(i){const it=OD&&OD.it[i];if(!it)return;delete it.pic;it.rm=1;saveODraft();vStep2()}
+function phBox(it,i){if(!phCan())return '';const img=it.pic||(!it.rm&&it.pid&&PHS[it.pid]?PHS[it.pid].img:'');
+ return `<div style="margin:8px 0">${ssOk(img)?`<img src="${img}" alt="" style="max-width:100%;max-height:170px;border-radius:8px;display:block;margin:0 auto 6px">`:''}<label class="btn sec" style="display:block;text-align:center;cursor:pointer;margin:0">${ic('camera')} ${t(img?'phchange':'phadd')}<input type="file" accept="image/*" style="display:none" onchange="phPick(this,${i})"></label>${img?`<button class="chip" style="color:var(--late);margin-top:6px" onclick="phRemove(${i})">${ic('trash')} ${t('phdel')}</button>`:''}</div>`}
+function phGallery(o){if(WK||!phHas(o))return '';return `<div class="phg" data-n="${o.n}" style="display:flex;gap:8px;overflow-x:auto;margin:8px 0">${o.it.map((i,j)=>{const p=i.pid&&PHS[i.pid];return p&&ssOk(p.img)?`<img src="${p.img}" alt="#${E(serO(o,j))}" onclick="phBig('${E(i.pid).replace(/[^a-z0-9]/gi,'')}')" style="height:110px;border-radius:8px;cursor:pointer">`:''}).join('')}</div>`}
+function phBig(pid){const p=PHS[pid];if(!p||!ssOk(p.img))return;$('#sh2').innerHTML=`<img src="${p.img}" alt="" style="width:100%;border-radius:8px"><button class="btn sec" onclick="$('#md2').classList.remove('on')">${t('close')}</button>`;$('#md2').classList.add('on')}
+const trkHash=x=>{let h=5381;for(let i=0;i<x.length;i++)h=(h*33^x.charCodeAt(i))>>>0;return h.toString(36)+'-'+x.length};
 const trkKey=()=>KEY()+'_trk',trkOn=()=>!!(ON&&U&&!WK&&!ADM&&!DEMO&&!TEST&&window.CLOUD&&CLOUD.trkSet);
 function trkMap(){try{return JSON.parse(localStorage.getItem(trkKey())||'{}')}catch(_){return{}}}
 function trkPut(n,v){const m=trkMap();if(v)m[n]=v;else delete m[n];try{localStorage.setItem(trkKey(),JSON.stringify(m))}catch(_){}}
@@ -707,18 +732,18 @@ const trkNo=v=>{v=String(v||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
  /* a sub order number (SLT-20-1) opens its order (SLT-20) */
  v=v.replace(/^([A-Z0-9]*[A-Z][A-Z0-9]*-\d+)-\d+$/,'$1').replace(/^(\d+)-\d+$/,'$1');const m=v.match(/^([A-Z]+)(\d+)$/);return m?m[1]+'-'+m[2]:v};
 const addDays=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return iso(x)};
-function trkCard(o,c){const st=os(o),done=st>=5?[...(o.h||[])].reverse().find(h=>h.p=='d'&&h.s==5):null;let exp=addDays(PLAN.until,7);
+function trkCard(o,c){let room=800000;const pic=i=>{const p=i.pid&&PHS[i.pid];if(!p||os(o)>=5||p.img.length>room)return '';room-=p.img.length;return p.img};const st=os(o),done=st>=5?[...(o.h||[])].reverse().find(h=>h.p=='d'&&h.s==5):null;let exp=addDays(PLAN.until,7);
  if(st>=5){const e=addDays(done?iso(new Date(done.t)):(o.dl||o.d),7);if(e<exp)exp=e}
  return{shop:D.s.shop||'Mera Darzi',sph:D.s.ph||'',no:onumO(o),st:effS(st),stg:D.stg,d:o.d||'',dl:o.dl||'',tot:tot(o),paid:num(o.adv),bal:bal(o),
-  it:o.it.map((i,j)=>({n:serO(o,j),t:i.su||'',b:i.bt||'',q:num(i.qty||1),s:['t','b'].filter(p=>hasP(i,p)).map(p=>({p,s:st>=5?5:effS(pS(o,j,p=='t'?'s1':'s2'))}))})),sm:o.sm?1:0,m:o.sm?D.ms.filter(d=>(o.m||{})[d.k]&&alw(d,o.g)).map(d=>({k:lab(d,o.g),v:String(o.m[d.k])})):[],exp}}
+  it:o.it.map((i,j)=>({img:pic(i),n:serO(o,j),t:i.su||'',b:i.bt||'',q:num(i.qty||1),s:['t','b'].filter(p=>hasP(i,p)).map(p=>({p,s:st>=5?5:effS(pS(o,j,p=='t'?'s1':'s2'))}))})),sm:o.sm?1:0,m:o.sm?D.ms.filter(d=>(o.m||{})[d.k]&&alw(d,o.g)).map(d=>({k:lab(d,o.g),v:String(o.m[d.k])})):[],exp}}
 function trkDrop(n){const e=trkMap()[n];if(!e||!trkOn())return;delete TRKP[e.id];CLOUD.trkDel(e.id).catch(()=>{});trkPut(n)}
 function trkSync(){if(!trkOn()||!isPrem()||!PLAN.until)return;const map=trkMap(),td=today();
  D.o.forEach(o=>{const c=D.c.find(x=>x.id==o.cid);if(!c)return;const ph=cleanPhone(c.p||''),old=map[o.n],card=trkCard(o,c),id=trkNo(card.no)+'_'+ph;
   if(!validPhone(ph)||card.exp<td){if(old)trkDrop(o.n);return}
-  const sig=JSON.stringify(card);if(old&&old.id!=id)trkDrop(o.n);else if(old&&old.sig==sig)return;
+  const body=JSON.stringify(card),sig=trkHash(body);if(old&&old.id!=id)trkDrop(o.n);else if(old&&old.sig==sig)return;
   if(TRKP[id]==sig)return;TRKP[id]=sig;
-  CLOUD.trkSet(id,JSON.parse(sig)).then(()=>{if(D.o.some(z=>z.n==o.n))trkPut(o.n,{id,sig});else CLOUD.trkDel(id).catch(()=>{})}).catch(()=>{})})}
-const trkLater=()=>{clearTimeout(TRKT);TRKT=setTimeout(()=>{try{trkSync()}catch(_){}},300)};
+  CLOUD.trkSet(id,JSON.parse(body)).then(()=>{if(D.o.some(z=>z.n==o.n))trkPut(o.n,{id,sig});else CLOUD.trkDel(id).catch(()=>{})}).catch(()=>{})})}
+const trkLater=()=>{clearTimeout(TRKT);TRKT=setTimeout(()=>{try{phSweep();trkSync()}catch(_){}},300)};
 /* the link is added to a message only after the card really reached the server */
 const trkLink=o=>{const e=trkMap()[o.n];return e&&isPrem()?APP_URL+'?o='+encodeURIComponent(trkNo(onumO(o)))+'&l='+L():''};
 const smBtn=o=>WK||os(o)>=5?'':`<button class="btn sec" onclick="trkSm(${o.n})">${o.sm?'🔓 '+t('smhide'):'🔒 '+t('smshow')}</button><p class="mut" style="margin-top:0">${t(o.sm?'smon':'smoff')}</p>`;
@@ -730,7 +755,7 @@ function listen(){UN.forEach(f=>f());UN=[];if(!ON||!window.CLOUD)return;
  UN.push(CLOUD.listen('customers',(rs,rm)=>{const tb=ctombGet();let ch=0;(rm||[]).forEach(id=>{const i=D.c.findIndex(x=>String(x.id)==String(id));if(i>=0){D.c.splice(i,1);delete SY['customers'+id];ch=1}});rs.forEach(r=>{if(tb.some(z=>String(z)==String(r.id)))return;if(num(r.no)>num(D.s.cn)){D.s.cn=num(r.no);ch=1}const i=D.c.findIndex(x=>x.id==r.id);if(i<0){D.c.push(r);ch=1}else if((r.u||0)>(D.c[i].u||0)){D.c[i]=r;ch=1}SY['customers'+r.id]=sj(r)});if(ch){lsave();soft()}}));
  UN.push(CLOUD.listen('orders',(rs,rm)=>{const tb=tombGet();let ch=0;(rm||[]).forEach(id=>{const i=D.o.findIndex(x=>String(x.n)==String(id));if(i>=0){D.o.splice(i,1);delete SY['orders'+id];ch=1}});rs.forEach(r=>{if(tb.some(z=>String(z)==String(r.n)))return;if(num(r.n)>num(D.s.bn)){D.s.bn=num(r.n);ch=1}const i=D.o.findIndex(x=>x.n==r.n);if(i<0){D.o.push(r);ch=1}else if((r.u||0)>(D.o[i].u||0)){D.o[i]=r;ch=1}else if(!D.o[i].ph1&&r.ph1){D.o[i].ph1=r.ph1;D.o[i].ph2=r.ph2;ch=1}SY['orders'+r.n]=sj(D.o.find(x=>x.n==r.n))});if(ch){lsave();soft()}}));
  UN.push(CLOUD.listen('cfg',rs=>{const r=rs[0];if(r&&(r.u||0)>(D.u||0)){const bn=Math.max(D.s.bn,r.s.bn),cn=Math.max(D.s.cn,r.s.cn);for(const k in r)if(k!='c'&&k!='o'&&k!='w')D[k]=r[k];D.s.bn=bn;D.s.cn=cn;fix();SY.cfg=sj(cfgO());lsave();soft()}}));
- UN.push(CLOUD.listen('workers',(rs,rm)=>{let ch=0;(rm||[]).forEach(id=>{const i=D.w.findIndex(x=>String(x.id)==String(id));if(i>=0){D.w.splice(i,1);delete SY['workers'+id];ch=1}});rs.forEach(r=>{const i=D.w.findIndex(x=>String(x.id)==String(r.id));if(i<0){D.w.push(r);ch=1}else if((r.u||0)>(D.w[i].u||0)){D.w[i]=r;ch=1}SY['workers'+r.id]=sj(r)});if(ch){lsave();soft()}}));tombFlush();ctombFlush();setTimeout(purgeOrphans,8000)}
+ UN.push(CLOUD.listen('workers',(rs,rm)=>{let ch=0;(rm||[]).forEach(id=>{const i=D.w.findIndex(x=>String(x.id)==String(id));if(i>=0){D.w.splice(i,1);delete SY['workers'+id];ch=1}});rs.forEach(r=>{const i=D.w.findIndex(x=>String(x.id)==String(r.id));if(i<0){D.w.push(r);ch=1}else if((r.u||0)>(D.w[i].u||0)){D.w[i]=r;ch=1}SY['workers'+r.id]=sj(r)});if(ch){lsave();soft()}}));PHS={};UN.push(CLOUD.listen('photos',(rs,rm)=>{(rm||[]).forEach(id=>delete PHS[id]);rs.forEach(r=>{if(r&&r.id)PHS[r.id]=r});trkLater();soft()}));tombFlush();ctombFlush();setTimeout(purgeOrphans,8000)}
 var LPICK=null;
 window.onAuth=u=>{if(DEMO||TEST)return;wkStop();ADM=null;PLAN={};document.body.classList.remove('adm');U=u;if(u){try{localStorage.setItem('md_last',u.uid)}catch(_){}loadD(KEY());listen();planListen();if(LPICK!=null){D.s.L=LPICK;LPICK=null;save()}}else{UN.forEach(f=>f());UN=[];const l=D.s.L;D=DEF();D.s.L=l}lock();render()};
 if(!ON)loadD(KEY());
@@ -1149,7 +1174,7 @@ function pk(i,f,title){const list=f+'_'+OD.g,v=OD.it[i][f],k=i+f,op=EM||pkOpen(i
 function acPk(i,f,list,sel,fil){const src=D[list];return `<div class="pkg sm">${src.map((s,j)=>fil(s)?`<button class="op ${sel.includes(s)?'on':''}" id="a${i}${f}_${j}" aria-pressed="${sel.includes(s)}" onclick="tg(${i},${j},'${f}')">${gi(s,list)}${E(ln(s))}</button>`:'').join('')}${WK?'':`<button class="op" onclick="addL('${list}')"><span class="no">${ic('plus')}</span>${t('newopt')}</button>`}</div>`}
 function odBack(){if(OD.eid){const n=OD.eid;cf(t('unsaved'),()=>{OD=null;PO={};EM=0;tab='track';render();ordView(n)});return}const go2=()=>{OD=null;PO={};EM=0;draftClear('odraft');vOrder();scrollTo(0,0)};OD.it.some(i=>i.su||i.bt||num(i.pr))?cf(t('unsaved'),go2):go2()}
 function vStep2(){saveODraft();const c=D.c.find(x=>x.id==OD.cid)||cust({cid:OD.cid,cn:OD.cn,g:OD.g}),g=OD.g,K=l=>l+'_'+g,tt=odTotal(),fo=document.activeElement&&document.activeElement.id;
- $('#mn').innerHTML=(OD.eid?`<h2>${ic('pencil')} ${t('edito')} #${E(onumO(ord(OD.eid)||{n:OD.eid}))}</h2>${wcan('meas')&&D.c.some(x=>x.id==OD.cid)?`<button class="btn sec" onclick="OD.m={...(D.c.find(x=>x.id==OD.cid)||{}).m};toast('saved')">${ic('ruler')} ${t('lmeas')}</button>`:''}`:'')+`<div class="card" style="padding:12px 14px"><div class="pch2"><button class="chip" onclick="odBack()" aria-label="${t('back')}">${ic('back')}</button><div style="flex:1;min-width:0"><b style="font-size:18px">${sym(g)} ${E(c.n)}</b><div class="mut">M-${c.no}${c.p?' · '+E(c.p):''}</div></div>${WK?'':`<button class="chip ${EM?'on':''}" onclick="EM=!EM;vStep2()" aria-label="${t('editl')}">${ic(EM?'check':'pencil')}</button>`}</div></div>`+OD.it.map((it,i)=>`<div class="card"><div class="pch2"><h2>${t('pcs1')} ${i+1}</h2>${OD.it.length>1?`<button class="chip" style="color:var(--late)" onclick="OD.it.splice(${i},1);PO={};vStep2()">${ic('trash')} ${t('rmv')}</button>`:''}</div>
+ $('#mn').innerHTML=(OD.eid?`<h2>${ic('pencil')} ${t('edito')} #${E(onumO(ord(OD.eid)||{n:OD.eid}))}</h2>${wcan('meas')&&D.c.some(x=>x.id==OD.cid)?`<button class="btn sec" onclick="OD.m={...(D.c.find(x=>x.id==OD.cid)||{}).m};toast('saved')">${ic('ruler')} ${t('lmeas')}</button>`:''}`:'')+`<div class="card" style="padding:12px 14px"><div class="pch2"><button class="chip" onclick="odBack()" aria-label="${t('back')}">${ic('back')}</button><div style="flex:1;min-width:0"><b style="font-size:18px">${sym(g)} ${E(c.n)}</b><div class="mut">M-${c.no}${c.p?' · '+E(c.p):''}</div></div>${WK?'':`<button class="chip ${EM?'on':''}" onclick="EM=!EM;vStep2()" aria-label="${t('editl')}">${ic(EM?'check':'pencil')}</button>`}</div></div>`+OD.it.map((it,i)=>`<div class="card"><div class="pch2"><h2>${t('pcs1')} ${i+1}</h2>${OD.it.length>1?`<button class="chip" style="color:var(--late)" onclick="OD.it.splice(${i},1);PO={};vStep2()">${ic('trash')} ${t('rmv')}</button>`:''}</div>${phBox(it,i)}
  ${pk(i,'su',topL(g))}${it.su?pk(i,'nk',t(g=='m'?'nkm':'nk'))+pk(i,'sl',t('sl')):''}
  ${it.su?`<div class="sec">${t('acct')}</div>${acPk(i,'ac',K('ac')+'_t',it.ac,s=>g!='m'||enN(s)!=='Lining'||enN(it.su)==='Blazer / coat')}`:''}
  <div style="height:6px"></div>${pk(i,'bt',botL(g))}
@@ -1187,7 +1212,9 @@ function saveEdit(it){const x=ord(OD.eid);if(!x||os(x)>=5||(WK&&String(x.w)!=WK.
 function mk(){const it=OD.it.filter(i=>i.su||i.bt).map(i=>({...i,pr:num(i.pr),qty:num(i.qty||1)||1,ac:i.su?(i.ac||[]):[],sl:i.su?i.sl:'',nk:i.su?i.nk:'',ab:i.bt?(i.ab||[]):[],pn:i.bt&&!NO_PONCHA.has(enN(i.bt))?i.pn:''}));if(!it.length){toast('pickit');return}
  if(odTotal()<0||(odTotal()>0&&num(OD.adv)>odTotal())){toast('overamt');return}
  const a=num(OD.adv),o={n:WK||OD.eid?0:++D.s.bn,cid:OD.cid,g:OD.g,d:today(),dl:OD.dl,it,extra:num(OD.extra),disc:num(OD.disc),px:D.s.px||'',m:{...OD.m},adv:a,s1:0,s2:0,h:[],pay:a?[{d:today(),a}]:[],nt:OD.nt||'',ur:0,w:OD.w&&wById(OD.w)?String(OD.w):'',wn:OD.w&&wById(OD.w)?wById(OD.w).n:'',cn:cust({cid:OD.cid}).n};
- if(OD.eid)return saveEdit(it);if(WK)return wkNewOrder(o);D.o.push(o);save();draftClear('odraft');OD=null;tab='track';render();flow(o.n,1);toast('oc')}
+ const pics=[];it.forEach((i,j)=>{if(!WK){if(i.rm&&!i.pic)delete i.pid;if(i.pic&&phCan()){i.pid=i.pid||phRid();pics.push([i.pid,i.pic,j])}}delete i.pic;delete i.rm});
+ if(OD.eid){const n=OD.eid,old=((ord(n)||{}).it||[]).map(i=>i.pid).filter(Boolean);saveEdit(it);if(!WK){const now=((ord(n)||{}).it||[]).map(i=>i.pid);old.filter(k=>!now.includes(k)).forEach(phDel);phSave(n,pics)}return}
+ if(WK)return wkNewOrder(o);D.o.push(o);save();draftClear('odraft');OD=null;tab='track';render();flow(o.n,1);toast('oc');phSave(o.n,pics)}
 /* calculator */
 const KP=['7','8','9','/','4','5','6','*','1','2','3','-','0','.','BACK','+'];
 const kpLbl=k=>k=='BACK'?'<svg class="ic" aria-hidden="true"><use href="#i-backspace"/></svg>':k=='/'?'÷':k=='*'?'×':k=='-'?'−':k;
@@ -1346,8 +1373,8 @@ function ordSt(o){const s=os(o),ef=effS(s),pd=s<4?pending(o):[];
  return `<div class="ost"><b><svg class="ic" aria-hidden="true"><use href="#i-package"/></svg> ${t('ost')}: ${E(sn(ef))}</b> <span class="mut">(${t('auto')})</span>${steps(TV,ef)}
  ${s>=5?`<div class="g2"><span class="okmsg"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> ${E(sn(5))}</span><button class="btn sec" onclick="undlv(${o.n})">${ic('undo')} ${t('und')}</button></div>`:s==4?`<button class="btn" onclick="dlv(${o.n})"><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg> ${t('dlvb')}</button>`:`<p class="mut wait"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg> ${t('wfor')}: ${pd.map(E).join(', ')}</p><p class="mut wait"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg> ${t('nrd')}</p>`}</div>`}
 function finishDlv(o,n){['t','b'].forEach(p=>{const k=p=='t'?'s1':'s2';if(p=='t'?hasT(o):hasB(o)){o[k]=5;o.it.forEach(x=>{if(hasP(x,p))x[k]=5})}});o.h=o.h||[];o.h.push({p:'d',s:5,t:Date.now()});save();ref(n);toast('st4')}
-function dlv(n){const o=ord(n);if(!o||os(o)!=4)return;const due=bal(o);if(due<=0)return finishDlv(o,n);
- $('#sh2').innerHTML=`<h2>${t('dlvb')}</h2><p class="mut">${t('cfd').replace('{b}',money(due))}</p><button class="btn" onclick="dlvConfirm(${n},'any')">${t('dlvany')}</button><button class="btn sec" onclick="dlvConfirm(${n},'received')">${t('balrecv')}</button><button class="btn sec" onclick="$('#md2').classList.remove('on')">${t('cancel')}</button>`;$('#md2').classList.add('on')}
+function dlv(n){const o=ord(n);if(!o||os(o)!=4)return;const due=bal(o);if(due<=0)return phHas(o)?cf(t('phgone'),()=>{if(os(o)==4)finishDlv(o,n)}):finishDlv(o,n);
+ $('#sh2').innerHTML=`<h2>${t('dlvb')}</h2><p class="mut">${t('cfd').replace('{b}',money(due))}</p>${phHas(o)?`<p class="mut">${t('phgone')}</p>`:''}<button class="btn" onclick="dlvConfirm(${n},'any')">${t('dlvany')}</button><button class="btn sec" onclick="dlvConfirm(${n},'received')">${t('balrecv')}</button><button class="btn sec" onclick="$('#md2').classList.remove('on')">${t('cancel')}</button>`;$('#md2').classList.add('on')}
 function dlvConfirm(n,action){$('#md2').classList.remove('on');const o=ord(n);if(!o||os(o)!=4)return;if(action=='received'){const due=bal(o);if(due>0){o.pay=pays(o).concat({d:today(),a:due});o.adv=Math.round(o.pay.reduce((sum,p)=>sum+num(p.a),0)*100)/100}}finishDlv(o,n)}
 function undlv(n){const o=ord(n);if(!o||os(o)<5)return;['s1','s2'].forEach(k=>{if(o[k]>=5)o[k]=4;o.it.forEach(x=>{if(x[k]>=5)x[k]=4})});o.h=o.h||[];o.h.push({p:'d',s:4,t:Date.now()});save();ref(n)}
 function trkAll(o){return (multi(o)?'':(hasT(o)?trk(o,'t'):'')+(hasB(o)?trk(o,'b'):''))+pieceTrk(o)+ordSt(o)}
@@ -1396,7 +1423,7 @@ function ordView(n){if(WK){if(!wkPrem())return toast('wplan')}else if(!isPrem())
  $('#sh').innerHTML=`<h2>#${onumO(o)} ${sym(o.g)} ${E(c.n)} <button class="chip" style="float:right" onclick="ur(${n})">${o.ur?'<svg class="ic f" aria-hidden="true"><use href="#i-star"/></svg>':'<svg class="ic" aria-hidden="true"><use href="#i-staro"/></svg>'}</button></h2><p class="mut">${E(c.p)} · ${E(c.a)}</p>
  <div class="g2"><div><div class="mut">${t('dl')}</div><b>${fd(o.dl)||'-'}</b></div><div><div class="mut">${t('bal')}</div><b>₹${money(b)}</b> <span class="bd ${b<=0?'p':o.adv>0?'':'u'}">${t(pst(o))}</span></div></div>
  <p>${t('tot')} ₹${money(tot(o))} · ${t('adv')} ₹${money(o.adv)} <button class="btn sm sec" onclick="addPay(${n})">${ic('plus')} ${t('addp')}</button></p>${pays(o).map((p,pi)=>`<div class="mut">${fd(p.d)} — ₹${p.a}${WK||NOM()?'':` <button class="chip" style="padding:2px 8px;color:var(--late)" aria-label="${t('delpq')}" onclick="delPay(${n},${pi})"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>`}</div>`).join('')}${custBal(o.cid,o.n)>0?`<p class="mut">${t('prevbal')}: ₹${custBal(o.cid,o.n)}</p>`:''}
- ${smBtn(o)}
+ ${phGallery(o)}${smBtn(o)}
  ${trkAll(o)}
  <h3><svg class="ic" aria-hidden="true"><use href="#i-worker"/></svg> ${t('assign')}</h3>${assignChips(o.w,id=>`asg(${n},'${id}')`,1)}
  <h3>${t('orders')}</h3>${o.it.map(i=>`<div class="item">${i.su?gi(i.su,'su_'+o.g):''}${i.bt?gi(i.bt,'bt_'+o.g):''}<div style="flex:1;min-width:0"><b>${E(ln(i.su||'—'))}${i.bt?' + '+E(ln(i.bt)):''}${i.pn?' ('+E(ln(i.pn))+')':''}${num(i.qty||1)>1?' × '+num(i.qty||1):''}</b><div class="mut">${[(i.ac||[]).map(a=>ln(a)).join(', '),i.sl&&ln(i.sl),i.nk&&ln(i.nk)].filter(Boolean).map(E).join(' · ')}${(i.ab||[]).length?' | '+(i.ab||[]).map(a=>E(ln(a))).join(', '):''}</div></div><b>₹${money(num(i.pr)*num(i.qty||1))}</b></div>`).join('')}${(num(o.extra)>0||num(o.disc)>0)?`<div class="item"><span>${t('extra')}</span><b>₹${money(o.extra)}</b></div><div class="item"><span>${t('disc')}</span><b>-₹${money(o.disc)}</b></div>`:''}
@@ -1416,7 +1443,7 @@ function fillT(){const td=today(),q=TQ.trim().toLowerCase();
  $('#tl').innerHTML=l.length?l.slice(0,TMAX).map(o=>{const c=cust(o),b=bal(o),lt=os(o)<5&&o.dl&&o.dl<td;
   const g=grp(o),head=g!=last?`<h3 style="margin:14px 4px 6px${g=='tf_late'?';color:var(--late)':''}">${t(g)} (${cnt[g]})</h3>`:'',op=TOPEN.has(o.n);last=g;
   return head+`<div class="card"><div style="display:flex;align-items:flex-start;gap:8px"><button class="chip" onclick="trkTog(${o.n})" aria-expanded="${op}" aria-label="${t('viewo')}" style="min-width:44px;min-height:44px;font-size:18px">${op?'▲':'▼'}</button><div onclick="trkTog(${o.n})" style="cursor:pointer;flex:1;min-width:0"><b>${o.ur?'<svg class="ic f" aria-hidden="true"><use href="#i-star"/></svg> ':''}#${onumO(o)} ${sym(o.g)} ${E(c.n)}</b>${wName(o)?`<span class="bd w"><svg class="ic" aria-hidden="true"><use href="#i-worker"/></svg> ${E(wName(o))}</span>`:''}<div class="mut"${lt?' style="color:var(--late);font-weight:700"':''}>${t('dl')}: ${fd(o.dl)||'-'} · ${t('bal')}: ₹${money(b)} <span class="bd ${b<=0?'p':o.adv>0?'':'u'}">${t(pst(o))}</span> <span class="bd w">${E(sn(effS(os(o))))}</span></div></div><button class="chip" onclick="ur(${o.n})">${o.ur?'<svg class="ic f" aria-hidden="true"><use href="#i-star"/></svg>':'<svg class="ic" aria-hidden="true"><use href="#i-staro"/></svg>'}</button></div>
-  ${op?`${oth(o)}${smBtn(o)}${trkAll(o)}<div class="chips" style="margin-top:8px">${os(o)==4&&c.p?`<a class="chip on" target="_blank" rel="noopener" href="${waurl(o,c,'r')}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> ${t('wa_r')}</a>`:''}${b>0&&c.p&&os(o)<5?`<a class="chip" target="_blank" rel="noopener" href="${waurl(o,c,'b')}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> ${t('wa_b')}</a>`:''}${WK||os(o)>=5?'':`<button class="chip" onclick="editOrd(${o.n})">${ic('pencil')} ${t('edito')}</button>`}<button class="chip" onclick="printSlip(${o.n})"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg> ${t('printb')}</button><button class="chip" onclick="ordView(${o.n})"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg> ${t('viewo')}</button></div>`:''}</div>`}).join('')+moreB(l.length-TMAX,'TMAX+=30;fillT()'):`<p class="mut">${t('nn')}</p>`}
+  ${op?`${oth(o)}${phGallery(o)}${smBtn(o)}${trkAll(o)}<div class="chips" style="margin-top:8px">${os(o)==4&&c.p?`<a class="chip on" target="_blank" rel="noopener" href="${waurl(o,c,'r')}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> ${t('wa_r')}</a>`:''}${b>0&&c.p&&os(o)<5?`<a class="chip" target="_blank" rel="noopener" href="${waurl(o,c,'b')}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> ${t('wa_b')}</a>`:''}${WK||os(o)>=5?'':`<button class="chip" onclick="editOrd(${o.n})">${ic('pencil')} ${t('edito')}</button>`}<button class="chip" onclick="printSlip(${o.n})"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg> ${t('printb')}</button><button class="chip" onclick="ordView(${o.n})"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg> ${t('viewo')}</button></div>`:''}</div>`}).join('')+moreB(l.length-TMAX,'TMAX+=30;fillT()'):`<p class="mut">${t('nn')}</p>`}
 /* ---- reports + pending ---- */
 const mon=d=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()-(x.getDay()+6)%7);return iso(x)},ky=d=>RP=='d'?d:RP=='w'?mon(d):RP=='m'?d.slice(0,7):d.slice(0,4),pays=o=>o.pay||(o.adv?[{d:o.d,a:o.adv}]:[]);
 function bars(v,lb,c){const m=Math.max(...v,1),w=300/v.length;return `<svg viewBox="0 0 320 160" style="width:100%;color:var(--txt)">`+v.map((x,i)=>{const h=x/m*100,x0=10+i*w;return `<rect x="${x0+w*.15}" y="${125-h}" width="${w*.7}" height="${h}" fill="${c}" rx="2"/><text x="${x0+w/2}" y="${120-h}" font-size="10" text-anchor="middle" fill="currentColor">${x||''}</text><text x="${x0+w/2}" y="145" font-size="10" text-anchor="middle" fill="currentColor">${lb[i]}</text>`}).join('')+`<path d="M10 125H310" stroke="currentColor" opacity=".3"/></svg>`}
@@ -2123,7 +2150,7 @@ body:has(#tbar){padding-top:44px}body:has(#tbar) header{top:calc(44px + env(safe
 <script>
 /* Help chat. The tailor's messages are kept in accounts/{uid}.help and the owner's replies in plans/{uid}.help,
    the same documents the payment flow already uses, so the Firestore rules do not change. */
-Object.assign(S,{smshow:'ग्राहक को नाप दिखाएँ|Show measurements to customer|ਗਾਹਕ ਨੂੰ ਨਾਪ ਦਿਖਾਓ|Customer ko naap dikhayein',smhide:'ग्राहक से नाप छिपाएँ|Hide measurements from customer|ਗਾਹਕ ਤੋਂ ਨਾਪ ਲੁਕਾਓ|Customer se naap chhupayein',smon:'ग्राहक को नाप दिख रहा है|Customer can see measurements|ਗਾਹਕ ਨੂੰ ਨਾਪ ਦਿਸ ਰਿਹਾ ਹੈ|Customer ko naap dikh raha hai',smoff:'ग्राहक से नाप छिपा है|Measurements hidden from customer|ਗਾਹਕ ਤੋਂ ਨਾਪ ਲੁਕਿਆ ਹੈ|Customer se naap chhupa hai'});
+Object.assign(S,{phadd:'सूट की फ़ोटो डालें|Add suit photo|ਸੂਟ ਦੀ ਫੋਟੋ ਪਾਓ|Suit ki photo daalein',phchange:'फ़ोटो बदलें|Change photo|ਫੋਟੋ ਬਦਲੋ|Photo badlein',phdel:'फ़ोटो हटाएँ|Remove photo|ਫੋਟੋ ਹਟਾਓ|Photo hatayein',phgone:'डिलीवर करने पर इस ऑर्डर की फ़ोटो मिट जाएँगी|Delivering will delete this order\'s photos|ਡਿਲੀਵਰ ਕਰਨ ਤੇ ਇਸ ਆਰਡਰ ਦੀਆਂ ਫੋਟੋਆਂ ਮਿਟ ਜਾਣਗੀਆਂ|Deliver karne par is order ki photos delete ho jayengi',smshow:'ग्राहक को नाप दिखाएँ|Show measurements to customer|ਗਾਹਕ ਨੂੰ ਨਾਪ ਦਿਖਾਓ|Customer ko naap dikhayein',smhide:'ग्राहक से नाप छिपाएँ|Hide measurements from customer|ਗਾਹਕ ਤੋਂ ਨਾਪ ਲੁਕਾਓ|Customer se naap chhupayein',smon:'ग्राहक को नाप दिख रहा है|Customer can see measurements|ਗਾਹਕ ਨੂੰ ਨਾਪ ਦਿਸ ਰਿਹਾ ਹੈ|Customer ko naap dikh raha hai',smoff:'ग्राहक से नाप छिपा है|Measurements hidden from customer|ਗਾਹਕ ਤੋਂ ਨਾਪ ਲੁਕਿਆ ਹੈ|Customer se naap chhupa hai'});
 var MYHELP=null,HREADY=0,HUID='',HBAR='',HPING=0,HSEEN=null,HSEL='',HLATEST='',HNEW=false;
 Object.assign(S,{hshut:'यह चैट बंद हो चुकी है|This chat is closed|ਇਹ ਚੈਟ ਬੰਦ ਹੋ ਚੁੱਕੀ ਹੈ|Yeh chat band ho chuki hai',hstartnew:'नई चैट शुरू करें|Start new chat|ਨਵੀਂ ਚੈਟ ਸ਼ੁਰੂ ਕਰੋ|Nayi chat shuru karein',hopen:'खुली|Open|ਖੁੱਲ੍ਹੀ|Open',hdone:'बंद|Closed|ਬੰਦ|Band',gtom:'कल|Tomorrow|ਕੱਲ੍ਹ|Kal',glater:'आगे|Later|ਅੱਗੇ|Aage',gnod:'तारीख नहीं|No date|ਤਾਰੀਖ ਨਹੀਂ|Date nahi'});
 const HMAX=60,HPICS=3,hPic=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
@@ -2175,14 +2202,17 @@ function hFile(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f||!/^image
  im.onerror=()=>{URL.revokeObjectURL(url);toast('ssbad')};im.src=url}
 function admPhoto(){if(!ADM.plansOk)return;hWrite(HUID,{photo:!hSides(HUID).adm.photo}).catch(()=>toast('err'))}
 function admReopen(){const tk=hView(HUID);if(!tk||!ADM.plansOk)return;hWrite(HUID,{closed:(hSides(HUID).adm.closed||[]).filter(k=>k!=tk)}).catch(()=>toast('err'))}
-function admClose(){const tk=hView(HUID);if(!tk||hShut(HUID,tk)||!ADM.plansOk)return;hWrite(HUID,{closed:(hSides(HUID).adm.closed||[]).concat(tk).slice(-100),photo:false}).catch(()=>toast('err'))}
+/* drop the pictures of closed chats */
+const hStrip=(list,closed)=>(list||[]).map(m=>m.img&&closed.includes(m.tk)?{...m,img:'',gone:1}:m);
+function hPurge(){if(ADM||!HREADY||!MYHELP||!window.CLOUD||!CLOUD.put||!U)return;const closed=(PLAN.help||{}).closed||[];if(!(MYHELP.msgs||[]).some(m=>m.img&&closed.includes(m.tk)))return;const msgs=hStrip(MYHELP.msgs,closed);MYHELP={...MYHELP,msgs};hWrite(U.uid,{msgs}).catch(()=>{})}
+function admClose(){const tk=hView(HUID);if(!tk||hShut(HUID,tk)||!ADM.plansOk)return;hWrite(HUID,{closed:(hSides(HUID).adm.closed||[]).concat(tk).slice(-100),photo:false,msgs:hStrip(hSides(HUID).adm.msgs,[tk])}).catch(()=>toast('err'))}
 function helpAdmList(){const l=ADM.acc.filter(x=>x.help&&(x.help.msgs||[]).length).sort((a,b)=>hLast(b.help.msgs)-hLast(a.help.msgs));
  return `${admHead('bell','Help tickets')}${l.map(x=>{const m=x.help.msgs[x.help.msgs.length-1],tk=hTicket(x.id),nw=admUnread(x.id);
   return `<div class="card" onclick="helpOpen('${E(x.id)}')" style="cursor:pointer"><b>#${E(m.tk||'')} · ${E(x.shop||x.email||'')}</b>${nw?' <span class="admpill soon">New</span>':''}${tk?'':' <span class="admpill free">Closed</span>'}<div class="mut">${E((m.x||'Photo').slice(0,80))}</div></div>`}).join('')||'<div class="card"><p class="mut">No help messages yet.</p></div>'}
  ${SALE.mail?'':'<p class="mut">Add your help email in Settings to show an Email button to tailors.</p>'}`}
 const admHelpCount=()=>ADM?ADM.acc.filter(x=>x.help&&admUnread(x.id)).length:0;
 /* called whenever either side's document changes */
-function helpRefresh(){if(HUID)helpDraw();
+function helpRefresh(){hPurge();if(HUID)helpDraw();
  const now=ADM?ADM.acc.reduce((a,x)=>Math.max(a,hLast((x.help||{}).msgs)),0):hLast((PLAN.help||{}).msgs);
  const unread=ADM?admHelpCount()>0:helpUnread();
  if(HSEEN!==null&&now>HSEEN&&unread&&!HUID){toast('hnew');try{navigator.vibrate(150)}catch(_){}
@@ -2202,7 +2232,7 @@ function draw(){let h=`<div style="max-width:440px;margin:0 auto"><div class="ch
 <div class="card"><label>${w('no')}</label><input id="tk_no" value="${E(no)}" autocapitalize="characters" maxlength="14"><label>${w('ph')}</label><input id="tk_ph" inputmode="numeric" maxlength="10" value="${E(ph)}"><button class="btn" id="tk_go">${busy?'…':w('go')}</button>${msg?`<p style="color:var(--late)">${w(msg)}</p>`:''}</div>`;
  if(card){const c=card,stg=c.stg||[];
   h+=`<div class="card"><b>${E(c.shop)}</b><h2 style="margin:6px 0">#${E(c.no)}</h2>${[1,2,4,5].map(i=>`<div style="padding:4px 0;${c.st==i?'font-weight:700':c.st>i?'':'opacity:.4'}">${c.st>i||c.st==5?'✔':c.st==i?'●':'○'} ${nm(stg[i])}</div>`).join('')}${c.st<1?`<div><b>● ${nm(stg[0])}</b></div>`:''}
-  <p>${w('dl')}: <b>${c.dl?E(fd(c.dl)):'—'}</b></p>${(c.it||[]).map(i=>`<div style="border-top:1px solid #8883;padding:6px 0"><b>${(c.it.length>1?'#'+E(i.n)+' · ':'')+[i.t&&nm(i.t),i.b&&nm(i.b)].filter(Boolean).join(' + ')}${i.q>1?' × '+E(i.q):''}</b>${(i.s||[]).map(x=>`<div class="mut">${nm(x.p=='t'?i.t:i.b)}: ${nm(stg[x.s])}</div>`).join('')}</div>`).join('')}
+  <p>${w('dl')}: <b>${c.dl?E(fd(c.dl)):'—'}</b></p>${(c.it||[]).map(i=>`<div style="border-top:1px solid #8883;padding:6px 0"><b>${(c.it.length>1?'#'+E(i.n)+' · ':'')+[i.t&&nm(i.t),i.b&&nm(i.b)].filter(Boolean).join(' + ')}${i.q>1?' × '+E(i.q):''}</b>${ssOk(i.img)?`<img src="${i.img}" alt="" style="max-width:100%;border-radius:8px;display:block;margin:6px 0">`:''}${(i.s||[]).map(x=>`<div class="mut">${nm(x.p=='t'?i.t:i.b)}: ${nm(stg[x.s])}</div>`).join('')}</div>`).join('')}
   <p>${w('tot')} ₹${money2(c.tot)} · ${w('paid')} ₹${money2(c.paid)} · <b>${w('bal')} ₹${money2(c.bal)}</b></p></div>
   <div class="card"><h3>${w('meas')}</h3>${(c.m||[]).length?`<div class="mgrid">${c.m.map(m=>`<div><span>${nm(m.k)}</span><b>${E(m.v)}</b></div>`).join('')}</div>`:(c.sm?'<p class="mut">—</p>':`<p class="mut">🔒 ${w('hid')}</p>`)}</div>
   ${/^\d{10}$/.test(c.sph)?`<a class="btn sec" href="tel:+91${c.sph}">${w('call')}</a>`:''}`}
