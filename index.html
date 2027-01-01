@@ -630,7 +630,7 @@ const fd=d=>d?d.split('-').reverse().join('/'):'';
 let tab='home',editId=0,OD=null,W={},WG='',CG='',SHW=new Set(),EM=0,U=null,TF='all',TQ='',RP='d',CE='',VW=0,STM=null,UN=[];
 const CFG=window.MD_FIREBASE,ON=!!(CFG&&CFG.apiKey&&!/^PASTE/.test(CFG.apiKey));
 const KEY=()=>'md3_'+(U?U.uid:'local'),trio=T;
-const APP_VERSION='2026.12.66';
+const APP_VERSION='2026.12.67';
 function draftSave(k,o){try{localStorage.setItem(KEY()+'_'+k,JSON.stringify(o))}catch(_){}}
 function draftLoad(k){try{const r=localStorage.getItem(KEY()+'_'+k);return r?JSON.parse(r):null}catch(_){return null}}
 function draftClear(k){try{localStorage.removeItem(KEY()+'_'+k)}catch(_){}}
@@ -714,15 +714,19 @@ function phStamp(x,w,h,no,name){const fit=(txt,size,max)=>{do{x.font='bold '+siz
  x.save();x.translate(w/2,h/2);x.rotate(-Math.PI/7);x.textAlign='center';x.textBaseline='middle';fit(no,Math.round(w/6),w*.8);x.fillStyle='rgba(255,255,255,.35)';x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=2;x.strokeText(no,0,0);x.fillText(no,0,0);x.restore();
  const band=Math.max(34,Math.round(h*.09)),txt=no+' · '+name;x.fillStyle='rgba(0,0,0,.65)';x.fillRect(0,h-band,w,band);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';fit(txt,Math.round(band*.55),w-16);x.fillText(txt,w/2,h-band/2)}
 async function phSave(n,pics){for(const [pid,raw,j] of pics){const o=ord(n);if(!o)return;const name=cust(o).n,no='#'+serO(o,j);
-  try{let max=800,q=.7,img='';do{img=await phDraw(raw,max,q,(x,w,h)=>phStamp(x,w,h,no,name));max=Math.round(max*.85);q=Math.max(.45,q-.05)}while(img.length>60000&&max>260);
-   const d={id:pid,n,img,t:Date.now()};PHS[pid]=d;if(phCloud())CLOUD.set('photos',pid,d).catch(()=>toast('err'))}catch(_){toast('ssbad')}}
- trkLater();if(document.querySelector('#sh .phg[data-n="'+n+'"]'))ordView(n);else if(tab=='track')vTrack()}
+  try{let max=480,q=.6,img='';do{img=await phDraw(raw,max,q,(x,w,h)=>phStamp(x,w,h,no,name));max=Math.round(max*.85);q=Math.max(.4,q-.05)}while(img.length>24000&&max>220);
+   const d={id:pid,n,img,t:Date.now()};PHS[pid]=d;const itm=o.it.find(x=>x.pid==pid);if(itm)itm.pv=d.t;if(phCloud())CLOUD.set('photos',pid,d).catch(()=>toast('err'))}catch(_){toast('ssbad')}}
+ if(pics.length)save();trkLater();if(document.querySelector('#sh .phg[data-n="'+n+'"]'))ordView(n);else if(tab=='track')vTrack()}
 function phPick(inp,i){const f=inp.files&&inp.files[0];inp.value='';if(!f||!/^image\//.test(f.type)||!OD||!OD.it[i])return;const url=URL.createObjectURL(f),it=OD.it[i];
- phDraw(url,1000,.8).then(d=>{URL.revokeObjectURL(url);it.pic=d;delete it.rm;saveODraft();vStep2()}).catch(()=>{URL.revokeObjectURL(url);toast('ssbad')})}
+ phDraw(url,640,.75).then(d=>{URL.revokeObjectURL(url);it.pic=d;delete it.rm;saveODraft();vStep2()}).catch(()=>{URL.revokeObjectURL(url);toast('ssbad')})}
 function phRemove(i){const it=OD&&OD.it[i];if(!it)return;delete it.pic;it.rm=1;saveODraft();vStep2()}
 function phBox(it,i){if(!phCan())return '';const img=it.pic||(!it.rm&&it.pid&&PHS[it.pid]?PHS[it.pid].img:'');
- return `<div style="margin:8px 0">${ssOk(img)?`<img src="${img}" alt="" style="max-width:100%;max-height:170px;border-radius:8px;display:block;margin:0 auto 6px">`:''}<label class="btn sec" style="display:block;text-align:center;cursor:pointer;margin:0">${ic('camera')} ${t(img?'phchange':'phadd')}<input type="file" accept="image/*" style="display:none" onchange="phPick(this,${i})"></label>${img?`<button class="chip" style="color:var(--late);margin-top:6px" onclick="phRemove(${i})">${ic('trash')} ${t('phdel')}</button>`:''}</div>`}
-function phGallery(o){if(WK||!phHas(o))return '';return `<div class="phg" data-n="${o.n}" style="display:flex;gap:8px;overflow-x:auto;margin:8px 0">${o.it.map((i,j)=>{const p=i.pid&&PHS[i.pid];return p&&ssOk(p.img)?`<img src="${p.img}" alt="#${E(serO(o,j))}" onclick="phBig('${E(i.pid).replace(/[^a-z0-9]/gi,'')}')" style="height:110px;border-radius:8px;cursor:pointer">`:''}).join('')}</div>`}
+ return `<div style="margin:8px 0">${ssOk(img)?`<img src="${img}" alt="" style="max-width:100%;max-height:120px;border-radius:8px;display:block;margin:0 auto 6px">`:''}<label class="btn sec" style="display:block;text-align:center;cursor:pointer;margin:0">${ic('camera')} ${t(img?'phchange':'phadd')}<input type="file" accept="image/*" style="display:none" onchange="phPick(this,${i})"></label>${img?`<button class="chip" style="color:var(--late);margin-top:6px" onclick="phRemove(${i})">${ic('trash')} ${t('phdel')}</button>`:''}</div>`}
+/* a karigar downloads only the photos of orders on screen; pv changes when the owner replaces one */
+let PHW={};
+function wPhotos(o){if(!WK||!window.CLOUD||!CLOUD.wGet||os(o)>=5)return;o.it.forEach(i=>{const pid=i.pid,v=i.pv||0;if(!pid||PHW[pid]===v)return;PHW[pid]=v;
+ CLOUD.wGet(WK.owner,'photos',pid).then(d=>{if(!WK||!d)return;PHS[pid]=d;if(VW==o.n&&$('#md').classList.contains('on'))ordView(o.n);soft()}).catch(()=>{delete PHW[pid]})})}
+function phGallery(o){if(WK)wPhotos(o);if(!phHas(o))return '';return `<div class="phg" data-n="${o.n}" style="display:flex;gap:8px;overflow-x:auto;margin:8px 0">${o.it.map((i,j)=>{const p=i.pid&&PHS[i.pid];return p&&ssOk(p.img)?`<img src="${p.img}" alt="#${E(serO(o,j))}" onclick="phBig('${E(i.pid).replace(/[^a-z0-9]/gi,'')}')" style="height:84px;border-radius:8px;cursor:pointer">`:''}).join('')}</div>`}
 function phBig(pid){const p=PHS[pid];if(!p||!ssOk(p.img))return;$('#sh2').innerHTML=`<img src="${p.img}" alt="" style="width:100%;border-radius:8px"><button class="btn sec" onclick="$('#md2').classList.remove('on')">${t('close')}</button>`;$('#md2').classList.add('on')}
 const trkHash=x=>{let h=5381;for(let i=0;i<x.length;i++)h=(h*33^x.charCodeAt(i))>>>0;return h.toString(36)+'-'+x.length};
 const trkKey=()=>KEY()+'_trk',trkOn=()=>!!(ON&&U&&!WK&&!ADM&&!DEMO&&!TEST&&window.CLOUD&&CLOUD.trkSet);
@@ -1728,7 +1732,7 @@ const stopAll=a=>{a.forEach(f=>{try{f()}catch(_){}});a.length=0};
 function wkStop(){stopAll(WDN);stopAll(WUN);if(WK){WK=null;document.body.classList.remove('wk','wkn')}}
 window.onWorker=(u,ix)=>{if(TEST)return;UN.forEach(f=>f());UN=[];wkStop();U=u;
  let L0=0;try{L0=+localStorage.getItem('md_wkL')||0}catch(_){}
- D=DEF();D.s.L=L0;D.s.shop=ix.shop||'';for(const k in SY)delete SY[k];
+ D=DEF();D.s.L=L0;D.s.shop=ix.shop||'';for(const k in SY)delete SY[k];PHS={};PHW={};
  WK={owner:ix.owner,wid:String(ix.wid),n:ix.n||u.name||'',role:ix.role||'',shop:ix.shop||'',sk:skOf(ix),em:String(u.email||'').toLowerCase(),f:'act',mine:1,ready:0,err:0,busy:0};
  document.body.classList.add('wk');$('#lk').classList.remove('on');tab='wk';
  WPLAN=null;if(window.CLOUD&&CLOUD.dListen)WUN.push(CLOUD.dListen('plans',ix.owner,x=>{WPLAN=x||{};render()}));
@@ -1776,7 +1780,7 @@ function vWorker(){const td=today(),A=wcan('all')&&!WK.mine?visO():visO().filter
 function wCard(o){const td=today(),lt=os(o)<4&&o.dl&&o.dl<td,ms=wcan('meas')?D.ms.filter(d=>o.m&&o.m[d.k]&&alw(d,o.g)):[],other=o.w&&String(o.w)!=WK.wid,b=bal(o);
  const det=i=>[i.sl&&ln(i.sl),i.nk&&ln(i.nk)].concat((i.ac||[]).map(a=>ln(a)),(i.ab||[]).map(a=>ln(a))).filter(Boolean);
  return `<article class="card${o.ur?' ur':''}"><div class="wo-h"><div><div class="ono2">#${E(onumO(o))}</div><b>${sym(o.g)} ${E(o.cn||'—')}</b>${o.ur?` <span class="bd u"><svg class="ic f" aria-hidden="true"><use href="#i-star"/></svg> ${t('urg')}</span>`:''}${other&&o.wn?` <span class="bd w"><svg class="ic" aria-hidden="true"><use href="#i-worker"/></svg> ${E(o.wn)}</span>`:''}</div><div class="dl${lt?' late':''}"><span>${t('dl')}</span><b>${fd(o.dl)||'—'}</b></div></div>
- ${oth(o)}<ul class="wi">${o.it.map(i=>`<li><b>${E([i.su&&ln(i.su),i.bt&&ln(i.bt)+(i.pn?' ('+ln(i.pn)+')':'')].filter(Boolean).join(' + '))}${num(i.qty||1)>1?' × '+num(i.qty||1):''}</b>${det(i).length?`<div class="mut">${det(i).map(E).join(' · ')}</div>`:''}</li>`).join('')}</ul>
+ ${oth(o)}${phGallery(o)}<ul class="wi">${o.it.map(i=>`<li><b>${E([i.su&&ln(i.su),i.bt&&ln(i.bt)+(i.pn?' ('+ln(i.pn)+')':'')].filter(Boolean).join(' + '))}${num(i.qty||1)>1?' × '+num(i.qty||1):''}</b>${det(i).length?`<div class="mut">${det(i).map(E).join(' · ')}</div>`:''}</li>`).join('')}</ul>
  ${o.nt?`<p class="note"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg> ${E(o.nt)}</p>`:''}
  ${String(o.w)==WK.wid&&os(o)<5?`<button class="btn sec" onclick="editOrd(${o.n})">${ic('pencil')} ${t('edito')}</button>`:''}
   ${wcan('money')?`<div class="tots sm"><div><span>${t('tot')}</span><b>₹${money(tot(o))}</b></div><div><span>${t('adv')}</span><b>₹${money(o.adv)}</b></div><div class="hl"><span>${t('bal')}</span><b>₹${money(b)}</b></div></div>`:''}
@@ -2010,6 +2014,7 @@ if(c&&c.apiKey&&!/^PASTE/.test(c.apiKey)){
   wHas:(owner,p,id)=>getDoc(doc(db,'users',owner,p,String(id))).then(s=>s.exists()),
   idxListen:(em,cb)=>onSnapshot(doc(db,'workerIndex',em),s=>cb(s.exists()?s.data():null,s.metadata.fromCache),()=>{}),
   metaListen:(owner,cb)=>onSnapshot(doc(db,'users',owner,'meta','staff'),s=>cb(s.exists()?s.data():null),()=>{}),
+  wGet:(owner,p,id)=>{const r=doc(db,'users',owner,p,String(id));return getDocFromServer(r).catch(()=>getDoc(r)).then(s=>s.exists()?s.data():null)},
   wStep:(owner,n,patch)=>updateDoc(doc(db,'users',owner,'orders',String(n)),patch)};
  onAuthStateChanged(auth,async u=>{
   if(!u)return window.onAuth(null);
@@ -2232,7 +2237,7 @@ function draw(){let h=`<div style="max-width:440px;margin:0 auto"><div class="ch
 <div class="card"><label>${w('no')}</label><input id="tk_no" value="${E(no)}" autocapitalize="characters" maxlength="14"><label>${w('ph')}</label><input id="tk_ph" inputmode="numeric" maxlength="10" value="${E(ph)}"><button class="btn" id="tk_go">${busy?'…':w('go')}</button>${msg?`<p style="color:var(--late)">${w(msg)}</p>`:''}</div>`;
  if(card){const c=card,stg=c.stg||[];
   h+=`<div class="card"><b>${E(c.shop)}</b><h2 style="margin:6px 0">#${E(c.no)}</h2>${[1,2,4,5].map(i=>`<div style="padding:4px 0;${c.st==i?'font-weight:700':c.st>i?'':'opacity:.4'}">${c.st>i||c.st==5?'✔':c.st==i?'●':'○'} ${nm(stg[i])}</div>`).join('')}${c.st<1?`<div><b>● ${nm(stg[0])}</b></div>`:''}
-  <p>${w('dl')}: <b>${c.dl?E(fd(c.dl)):'—'}</b></p>${(c.it||[]).map(i=>`<div style="border-top:1px solid #8883;padding:6px 0"><b>${(c.it.length>1?'#'+E(i.n)+' · ':'')+[i.t&&nm(i.t),i.b&&nm(i.b)].filter(Boolean).join(' + ')}${i.q>1?' × '+E(i.q):''}</b>${ssOk(i.img)?`<img src="${i.img}" alt="" style="max-width:100%;border-radius:8px;display:block;margin:6px 0">`:''}${(i.s||[]).map(x=>`<div class="mut">${nm(x.p=='t'?i.t:i.b)}: ${nm(stg[x.s])}</div>`).join('')}</div>`).join('')}
+  <p>${w('dl')}: <b>${c.dl?E(fd(c.dl)):'—'}</b></p>${(c.it||[]).map(i=>`<div style="border-top:1px solid #8883;padding:6px 0"><b>${(c.it.length>1?'#'+E(i.n)+' · ':'')+[i.t&&nm(i.t),i.b&&nm(i.b)].filter(Boolean).join(' + ')}${i.q>1?' × '+E(i.q):''}</b>${ssOk(i.img)?`<img src="${i.img}" alt="" style="max-width:100%;max-height:220px;border-radius:8px;display:block;margin:6px 0">`:''}${(i.s||[]).map(x=>`<div class="mut">${nm(x.p=='t'?i.t:i.b)}: ${nm(stg[x.s])}</div>`).join('')}</div>`).join('')}
   <p>${w('tot')} ₹${money2(c.tot)} · ${w('paid')} ₹${money2(c.paid)} · <b>${w('bal')} ₹${money2(c.bal)}</b></p></div>
   <div class="card"><h3>${w('meas')}</h3>${(c.m||[]).length?`<div class="mgrid">${c.m.map(m=>`<div><span>${nm(m.k)}</span><b>${E(m.v)}</b></div>`).join('')}</div>`:(c.sm?'<p class="mut">—</p>':`<p class="mut">🔒 ${w('hid')}</p>`)}</div>
   ${/^\d{10}$/.test(c.sph)?`<a class="btn sec" href="tel:+91${c.sph}">${w('call')}</a>`:''}`}
