@@ -630,7 +630,7 @@ const fd=d=>d?d.split('-').reverse().join('/'):'';
 let tab='home',editId=0,OD=null,W={},WG='',CG='',SHW=new Set(),EM=0,U=null,TF='all',TQ='',RP='d',CE='',VW=0,STM=null,UN=[];
 const CFG=window.MD_FIREBASE,ON=!!(CFG&&CFG.apiKey&&!/^PASTE/.test(CFG.apiKey));
 const KEY=()=>'md3_'+(U?U.uid:'local'),trio=T;
-const APP_VERSION='2026.12.68';
+const APP_VERSION='2026.12.69';
 function draftSave(k,o){try{localStorage.setItem(KEY()+'_'+k,JSON.stringify(o))}catch(_){}}
 function draftLoad(k){try{const r=localStorage.getItem(KEY()+'_'+k);return r?JSON.parse(r):null}catch(_){return null}}
 function draftClear(k){try{localStorage.removeItem(KEY()+'_'+k)}catch(_){}}
@@ -1651,40 +1651,9 @@ function liveExit(){if(!LIVE)return;const u=U;['#md','#md2'].forEach(q=>{const e
  LIVE=0;try{sessionStorage.removeItem('md_live')}catch(_){}
  const L0=D.s.L;D=DEF();D.s.L=L0;PHS={};PLAN={};WPLAN=null;tab='home';SET=null;SD=null;OD=null;editId=0;HF=0;VW=0;
  delete document.documentElement.dataset.theme;scrollTo(0,0);window.onAdmin(u)}
-/* ---- admin dashboard: app numbers, and Firebase usage read from Google Cloud Monitoring (the same figures the Firebase console draws) ---- */
-const FREE_USE={read:50000,write:20000,del:20000,bytes:1073741824};
-var USG=null,USGB=0,USGE='',MTOK=null;
-const ptDay=ms=>new Date(ms).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
-async function usgGet(tok,metric,secs,step,aligner){const end=Date.now(),q=new URLSearchParams({filter:'metric.type="firestore.googleapis.com/'+metric+'"','interval.startTime':new Date(end-secs*1000).toISOString(),'interval.endTime':new Date(end).toISOString(),'aggregation.alignmentPeriod':step+'s','aggregation.perSeriesAligner':aligner,'aggregation.crossSeriesReducer':'REDUCE_SUM'});
- const r=await fetch('https://monitoring.googleapis.com/v3/projects/'+window.MD_FIREBASE.projectId+'/timeSeries?'+q,{headers:{Authorization:'Bearer '+tok}}),j=await r.json().catch(()=>({}));
- if(!r.ok){const e=new Error((j.error&&j.error.message)||'Error '+r.status);e.status=r.status;throw e}
- return (j.timeSeries||[]).flatMap(s=>(s.points||[]).map(p=>({t:Date.parse(p.interval.endTime),v:Number(p.value.int64Value||p.value.doubleValue||0)})))}
-async function usgLoad(){if(USGB)return;if(!window.CLOUD||!CLOUD.monToken)return toast('err');if(!navigator.onLine)return toast('needon');
- const need=!MTOK||Date.now()>MTOK.exp,ask=need?CLOUD.monToken():null;USGB=1;USGE='';admRender();
- try{if(need)MTOK={v:await ask,exp:Date.now()+3e6};const tk=MTOK.v;
-  const [r,w,d,s]=await Promise.all([...['read_count','write_count','delete_count'].map(m=>usgGet(tk,'document/'+m,8*86400,600,'ALIGN_SUM')),usgGet(tk,'storage/data_and_index_storage_bytes',3*86400,3600,'ALIGN_NEXT_OLDER')]);
-  const days=[];for(let i=6;i>=0;i--){const k=ptDay(Date.now()-i*864e5),sum=a=>a.filter(p=>ptDay(p.t-1000)==k).reduce((q,p)=>q+p.v,0);days.push({k,r:sum(r),w:sum(w),d:sum(d)})}
-  const last=s.sort((a,b)=>b.t-a.t)[0];USG={at:Date.now(),days,bytes:last?last.v:null};try{localStorage.setItem('md_adm_usage',JSON.stringify(USG))}catch(_){}}
- catch(e){USGE=usgErr(e)}
- USGB=0;if(ADM)admRender()}
-function usgErr(e){const m=String((e&&e.message)||''),c=(e&&e.code)||'',pj=encodeURIComponent(window.MD_FIREBASE.projectId);
- if(e&&e.status==401)MTOK=null;
- if(/popup-closed|cancelled-popup/.test(c))return '';
- if(/popup-blocked/.test(c))return 'Your browser blocked the Google window. Allow pop-ups and tap again.';
- if(/user-mismatch/.test(c))return 'Choose the same Gmail you used to open this dashboard.';
- if(/insufficient.*scope/i.test(m)){MTOK=null;return 'Permission was not given. Tap again and allow viewing monitoring data.'}
- if(/has not been used|is disabled/i.test(m))return `One step is left: switch on Cloud Monitoring API, wait 2 minutes, then tap again.<br><a class="btn sec" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/library/monitoring.googleapis.com?project=${pj}">Open and tap Enable</a>`;
- if(e&&e.status==403){MTOK=null;return 'This Gmail cannot see the usage figures. Use the Gmail that owns the Firebase project.<br><small>'+E(m)+'</small>'}
- return 'Could not load: '+E(m||c||'unknown error')}
-const usgSize=b=>b<1048576?Math.round(b/1024)+' KB':b<FREE_USE.bytes?(b/1048576).toFixed(1)+' MB':(b/FREE_USE.bytes).toFixed(2)+' GiB';
-function admUsage(){if(!USG){try{USG=JSON.parse(localStorage.getItem('md_adm_usage')||'null')}catch(_){}}
- const n=v=>Math.round(v).toLocaleString('en-IN'),bar=(name,v,max,txt)=>{const p=v/max*100;return `<div class="usg"><div><b>${name}</b><span>${txt}</span></div><em><i style="width:${Math.min(100,Math.max(v?1:0,p))}%;background:${p>=80?'var(--late)':'var(--ok)'}"></i></em><small>${p<0.1&&v?'under 0.1':p.toFixed(1)}% of free limit used</small></div>`};
- let body='<p class="mut">Tap the button to see your real reads, writes and storage.</p>';
- if(USG&&USG.days){const today=ptDay(Date.now()),x=USG.days.find(d=>d.k==today)||{r:0,w:0,d:0};
-  body=[['Reads today',x.r,FREE_USE.read],['Writes today',x.w,FREE_USE.write],['Deletes today',x.d,FREE_USE.del]].map(a=>bar(a[0],a[1],a[2],n(a[1])+' / '+n(a[2]))).join('')+
-  (USG.bytes==null?'<p class="mut">Storage: Google has not reported it yet.</p>':bar('Storage used',USG.bytes,FREE_USE.bytes,usgSize(USG.bytes)+' / 1 GiB'))+
-  `<details><summary><b>Last 7 days</b></summary><table class="usgt"><tr><th>Day</th><th>Reads</th><th>Writes</th><th>Deletes</th></tr>${[...USG.days].reverse().map(d=>`<tr><td>${fd(d.k)}</td><td>${n(d.r)}</td><td>${n(d.w)}</td><td>${n(d.d)}</td></tr>`).join('')}</table></details><p class="mut">Loaded ${E(whenTxt(USG.at))}. Google can be a few minutes late. A new day starts about 12:30 to 1:30 PM India time.</p>`}
- return `<div class="card"><h2>${ic('chart')} Firebase usage</h2>${body}${USGE?`<p style="color:var(--late)">${USGE}</p>`:''}<button class="btn" onclick="usgLoad()"${USGB?' disabled':''}>${ic('refresh')} ${USGB?'Loading…':USG?'Refresh':'Load usage'}</button><a class="btn sec" target="_blank" rel="noopener" href="https://console.firebase.google.com/project/${encodeURIComponent((window.MD_FIREBASE||{}).projectId||'')}/usage">Open Firebase console</a></div>`}
+/* ---- admin dashboard: app numbers. Real reads, writes and storage stay in the Firebase console: reading them from inside the app needs Google billing ---- */
+function admUsage(){const u='https://console.firebase.google.com/project/'+encodeURIComponent((window.MD_FIREBASE||{}).projectId||'')+'/usage',row=(a,b)=>`<div class="item"><div style="flex:1">${a}</div><b>${b}</b></div>`;
+ return `<div class="card"><h2>${ic('chart')} Firebase usage</h2><p class="mut">Free limits. See your real numbers in Firebase.</p>${row('Reads per day','50,000')}${row('Writes per day','20,000')}${row('Deletes per day','20,000')}${row('Storage','1 GiB')}<a class="btn" target="_blank" rel="noopener" href="https://accounts.google.com/AccountChooser?continue=${encodeURIComponent(u)}">${ic('chart')} See real usage (choose Gmail)</a></div>`}
 function admOverview(){const td=today(),wk=addDays(td,-6),l=ADM.acc,tx=allTx(),sum=a=>a.reduce((q,x)=>q+num(x.amt),0),c=(v,n)=>`<div><b>${v}</b><span>${n}</span></div>`;
  return `<div class="card"><h2>${ic('users')} App activity</h2><div class="admgrid">${c(l.filter(x=>x.last==td).length,'Opened today')}${c(l.filter(x=>String(x.last||'')>=wk).length,'Opened in 7 days')}${c(l.reduce((a,x)=>a+num(x.cust),0),'Customers saved')}${c('₹'+sum(tx.filter(x=>String(x.d).slice(0,7)==td.slice(0,7))),'This month')}${c('₹'+sum(tx),'Total money')}${c(admHelpCount(),'Chats to answer')}</div></div>`}
 /* ---- shared bits ---- */
@@ -2033,7 +2002,7 @@ document.addEventListener('keydown',e=>{if(e.key!='Enter'||e.isComposing||e.keyC
 </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,linkWithPopup,linkWithCredential,EmailAuthProvider,reauthenticateWithCredential,reauthenticateWithPopup,updatePassword,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,linkWithPopup,linkWithCredential,EmailAuthProvider,reauthenticateWithCredential,updatePassword,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,setDoc,deleteDoc,getDoc,getDocFromServer,getDocsFromServer,updateDoc,query,where,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const c=window.MD_FIREBASE;
 if(c&&c.apiKey&&!/^PASTE/.test(c.apiKey)){
@@ -2041,8 +2010,6 @@ if(c&&c.apiKey&&!/^PASTE/.test(c.apiKey)){
  /* Popup only: signInWithRedirect loses the login when the site and authDomain are different domains (browsers block third-party storage). */
  const gProv=()=>{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p};
  window.CLOUD={google:()=>signInWithPopup(auth,gProv()),
-  /* admin only: asks Google for permission to view usage figures */
-  monToken:()=>{const p=new GoogleAuthProvider();p.addScope('https://www.googleapis.com/auth/monitoring.read');p.setCustomParameters({login_hint:auth.currentUser.email});return reauthenticateWithPopup(auth.currentUser,p).then(r=>GoogleAuthProvider.credentialFromResult(r).accessToken)},
   dListen:(c,id,cb)=>onSnapshot(doc(db,c,id),s=>cb(s.exists()?s.data():null),()=>{}),
   all:(path)=>getDocsFromServer(collection(db,path)).then(s=>s.docs.map(d=>d.data())),
    freeW:(uid)=>getDocsFromServer(query(collection(db,'workerIndex'),where('owner','==',uid))).then(s=>Promise.all(s.docs.map(d=>deleteDoc(d.ref)))),
@@ -2165,8 +2132,6 @@ if(c&&c.apiKey&&!/^PASTE/.test(c.apiKey)){
 .admpill{font-size:12px;border-radius:20px;padding:3px 9px;border:1px solid var(--line);white-space:nowrap}.admpill.prem{background:#1f8a4c;border-color:#1f8a4c;color:#fff}.admpill.soon{background:#c8323c;border-color:#c8323c;color:#fff}.admmg{margin-top:6px}
 #tbar{position:fixed;left:0;right:0;top:0;box-sizing:border-box;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#141414;color:#fff;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px 12px;font-size:12px;box-shadow:0 4px 12px #0004}
 .admgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.admgrid b{display:block;font-size:20px}.admgrid span{font-size:12px;opacity:.75}
-.usg{margin:10px 0}.usg>div{display:flex;justify-content:space-between;gap:8px}.usg em{display:block;height:8px;border-radius:8px;background:#8883;overflow:hidden;margin:4px 0}.usg i{display:block;height:100%}.usg small{opacity:.7}
-.usgt{width:100%;border-collapse:collapse;font-size:13px}.usgt th,.usgt td{text-align:right;padding:4px}.usgt th:first-child,.usgt td:first-child{text-align:left}
 body:has(#tbar){padding-top:44px}body:has(#tbar) header{top:calc(44px + env(safe-area-inset-top,0px))}
 #tbar button{border:0;border-radius:20px;background:#e0b04f;color:#3a0a15;font:inherit;font-weight:700;padding:7px 11px}
 .admh{display:flex;align-items:center;gap:8px}.admbar{display:flex;align-items:flex-end;gap:6px;margin:8px 0}.admbar div{flex:1;display:flex;flex-direction:column;align-items:center}.admbar i{width:100%;background:#e0b04f;border-radius:4px}
