@@ -630,7 +630,7 @@ const fd=d=>d?d.split('-').reverse().join('/'):'';
 let tab='home',editId=0,OD=null,W={},WG='',CG='',SHW=new Set(),EM=0,U=null,TF='all',TQ='',RP='d',CE='',VW=0,STM=null,UN=[];
 const CFG=window.MD_FIREBASE,ON=!!(CFG&&CFG.apiKey&&!/^PASTE/.test(CFG.apiKey));
 const KEY=()=>'md3_'+(U?U.uid:'local'),trio=T;
-const APP_VERSION='2026.12.69';
+const APP_VERSION='2026.12.70';
 function draftSave(k,o){try{localStorage.setItem(KEY()+'_'+k,JSON.stringify(o))}catch(_){}}
 function draftLoad(k){try{const r=localStorage.getItem(KEY()+'_'+k);return r?JSON.parse(r):null}catch(_){return null}}
 function draftClear(k){try{localStorage.removeItem(KEY()+'_'+k)}catch(_){}}
@@ -721,8 +721,26 @@ function phPick(inp,i){const f=inp.files&&inp.files[0];inp.value='';if(!f||!/^im
  phDraw(url,640,.75).then(d=>{URL.revokeObjectURL(url);it.pic=d;delete it.rm;saveODraft();vStep2()}).catch(()=>{URL.revokeObjectURL(url);toast('ssbad')})}
 function phRemove(i){const it=OD&&OD.it[i];if(!it)return;delete it.pic;it.rm=1;saveODraft();vStep2()}
 function phBox(it,i){if(!phCan())return '';const img=it.pic||(!it.rm&&it.pid&&PHS[it.pid]?PHS[it.pid].img:'');
- const btn=(cls,icon,key,cam)=>`<label class="btn ${cls}" style="display:block;text-align:center;cursor:pointer;margin:0">${ic(icon)} ${t(key)}<input type="file" accept="image/*"${cam?' capture="environment"':''} style="display:none" onchange="phPick(this,${i})"></label>`;
- return `<div style="margin:8px 0">${ssOk(img)?`<img src="${img}" alt="" style="max-width:100%;max-height:120px;border-radius:8px;display:block;margin:0 auto 6px">`:''}<div class="g2">${btn(img?'sec':'','camera',img?'phretake':'phcam',1)}${btn('sec','eye','phgal')}</div>${img?`<button class="chip" style="color:var(--late);margin-top:6px" onclick="phRemove(${i})">${ic('trash')} ${t('phdel')}</button>`:''}</div>`}
+ const btn=(cls,icon,key)=>`<label class="btn ${cls}" style="display:block;text-align:center;cursor:pointer;margin:0">${ic(icon)} ${t(key)}<input type="file" accept="image/*" style="display:none" onchange="phPick(this,${i})"></label>`;
+ const shoot=`<button class="btn ${img?'sec':''}" style="margin:0" onclick="phCam(${i})">${ic('camera')} ${t(img?'phretake':'phcam')}</button>`;
+ return `<div style="margin:8px 0">${ssOk(img)?`<img src="${img}" alt="" style="max-width:100%;max-height:120px;border-radius:8px;display:block;margin:0 auto 6px">`:''}<div class="g2">${shoot}${btn('sec','eye','phgal')}</div>${img?`<button class="chip" style="color:var(--late);margin-top:6px" onclick="phRemove(${i})">${ic('trash')} ${t('phdel')}</button>`:''}</div>`}
+/* camera inside the app: switching to the phone's camera app lets low-memory phones close this app */
+let CAM=null;
+function phCamClose(fromBack){const c=CAM;if(!c)return;CAM=null;if(c.st)c.st.getTracks().forEach(x=>x.stop());c.el.remove();if(!fromBack&&history.state&&history.state.cam)history.back()}
+addEventListener('popstate',()=>phCamClose(1));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)phCamClose()});
+async function phCam(i){const it=OD&&OD.it[i];if(!it||CAM)return;
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return toast('phdeny');
+ const el=document.createElement('div');el.id='cam';el.style.cssText='position:fixed;inset:0;z-index:10000;background:#000;display:flex;flex-direction:column;padding:12px;gap:10px';
+ el.innerHTML=`<video autoplay playsinline muted style="flex:1;min-height:0;width:100%;object-fit:contain"></video><button class="btn" id="camgo" disabled>${ic('camera')} ${t('phcam')}</button><button class="btn sec" id="camno">${t('phcancel')}</button>`;
+ document.body.appendChild(el);const c=CAM={el,st:null};history.pushState({cam:1},'');
+ const v=el.querySelector('video'),go=el.querySelector('#camgo');el.querySelector('#camno').onclick=()=>phCamClose();
+ v.onloadeddata=()=>{go.disabled=false};
+ go.onclick=()=>{const w=v.videoWidth,ht=v.videoHeight;if(!w)return;const k=Math.min(1,640/Math.max(w,ht)),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(ht*k);cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);it.pic=cv.toDataURL('image/jpeg',.75);delete it.rm;phCamClose();saveODraft();vStep2()};
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}}});
+  if(CAM!==c)return st.getTracks().forEach(x=>x.stop());c.st=st;v.srcObject=st;v.play().catch(()=>{})}
+ catch(_){if(CAM===c){phCamClose();toast('phdeny')}}}
+Object.assign(S,{phcancel:'रद्द करें|Cancel|ਰੱਦ ਕਰੋ|Cancel karein',phdeny:'कैमरा की अनुमति दें, या गैलरी से चुनें|Allow camera, or choose from gallery|ਕੈਮਰੇ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ, ਜਾਂ ਗੈਲਰੀ ਤੋਂ ਚੁਣੋ|Camera allow karein, ya gallery se chunein'});
 Object.assign(S,{phcam:'सूट की फ़ोटो खींचें|Take suit photo|ਸੂਟ ਦੀ ਫੋਟੋ ਖਿੱਚੋ|Suit ki photo kheenchein',phretake:'दोबारा खींचें|Retake|ਦੁਬਾਰਾ ਖਿੱਚੋ|Dobara kheenchein',phgal:'गैलरी से|From gallery|ਗੈਲਰੀ ਤੋਂ|Gallery se'});
 /* a karigar downloads only the photos of orders on screen; pv changes when the owner replaces one */
 let PHW={};
